@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../controllers/product.dart';
+import '../category.dart';
+
+class CategoryTile extends StatefulWidget {
+  const CategoryTile({super.key, required this.category});
+
+  final String category;
+
+  @override
+  State<CategoryTile> createState() => _CategoryTileState();
+}
+
+class _CategoryTileState extends State<CategoryTile> {
+  Product productController = Get.find<Product>();
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        productController.fetchProduct(category: widget.category);
+        Get.to(() => Category(category: widget.category));
+      },
+      child: Container(
+        height: 150,
+        width: 200,
+        margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.brown.shade100,
+          borderRadius: BorderRadius.all(Radius.circular(15)),
+        ),
+        child: Center(
+          child: Text(widget.category, style: TextStyle(fontSize: 24)),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:winery_shop/models/category.dart' as category_model;
+import 'package:winery_shop/screens/components/products_tile.dart';
+import '../controllers/product.dart';
+
+class Category extends StatefulWidget {
+  const Category({super.key, required this.category});
+
+  final String category;
+
+  @override
+  State<Category> createState() => _CategoryState();
+}
+
+class _CategoryState extends State<Category> {
+  final searchKey = GlobalKey<FormState>();
+  Product productController = Get.find<Product>();
+
+  @override
+  void dispose() {
+    super.dispose();
+    productController.searchController.value.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.category)),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+          child: Column(
+            spacing: 20,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Form(
+                        key: searchKey,
+                        child: TextFormField(
+                          controller: productController.searchController.value,
+                          decoration: InputDecoration(
+                            hintText: 'Item name',
+                            labelText: 'Search',
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                            suffix: IconButton(
+                              onPressed: () {
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                productController.searchController.value
+                                    .clear();
+                              },
+                              icon: Icon(Icons.clear),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            if (value.trim().isNotEmpty) {
+                              productController.filteredProducts(
+                                productController.products
+                                    .where(
+                                      (e) => e.name.toLowerCase().contains(
+                                        value.trim().toLowerCase(),
+                                      ),
+                                    )
+                                    .toList(),
+                              );
+                            } else {
+                              productController.filteredProducts(
+                                productController.products,
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Obx(
+                () => productController.loadingProducts.value
+                    ? Center(child: CircularProgressIndicator())
+                    : ListView.separated(
+                        itemCount: productController.filteredProducts.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ProductsTile(
+                            product: productController.filteredProducts[index],
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return SizedBox(height: 20);
+                        },
+                      ),
+              ),
+              SizedBox(height: 40),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

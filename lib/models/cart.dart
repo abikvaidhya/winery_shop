@@ -1,0 +1,40 @@
+import 'package:get/get.dart';
+import 'package:winery_shop/models/product.dart';
+
+class Cart {
+  RxList<Product> products = <Product>[].obs;
+  RxDouble grossTotal = 0.0.obs,
+      total = 0.0.obs,
+      netTotal = 0.0.obs,
+      discount = 0.0.obs,
+      discountAmount = 0.0.obs;
+
+  Cart({
+    required this.products,
+    required this.grossTotal,
+    required this.total,
+    required this.netTotal,
+    required this.discount,
+    required this.discountAmount,
+  });
+
+  Cart.fromJson(Map<String, dynamic> json) {
+    products(json['products']);
+    grossTotal(json['grossTotal']);
+    total(json['total']);
+    netTotal(json['netTotal']);
+    discount(json['discount']);
+    discountAmount(json['discountAmount']);
+  }
+
+  Map<String, dynamic> toJson() {
+    final cart = <String, dynamic>{};
+    cart['products'] = products;
+    cart['grossTotal'] = grossTotal.value;
+    cart['total'] = total.value;
+    cart['netTotal'] = netTotal.value;
+    cart['discount'] = discount.value;
+    cart['discountAmount'] = discountAmount.value;
+    return cart;
+  }
+}

@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:winery_shop/models/cart.dart' as cart_model;
+import 'package:winery_shop/models/product.dart';
+
+class Cart extends GetxController {
+  Rx<cart_model.Cart> cart = cart_model.Cart(
+    products: <Product>[].obs,
+    total: 0.0.obs,
+    grossTotal: 0.0.obs,
+    netTotal: 0.0.obs,
+    discount: 0.0.obs,
+    discountAmount: 0.0.obs,
+  ).obs;
+
+  updateCart({required Product product, bool add = true}) {
+    if (add) {
+      bool exists = false;
+      for (var e in cart.value.products) {
+        if (product.id == e.id) {
+          exists = true;
+          e.qty++;
+          break;
+        }
+      }
+      if (!exists) {
+        product.qty = 1;
+        cart.value.products.add(product);
+      }
+    } else {
+      for (var e in cart.value.products) {
+        if (product.id == e.id) {
+          e.qty--;
+          if (e.qty < 1) cart.value.products.remove(e);
+          break;
+        }
+      }
+    }
+    debugPrint('>> cart item qty: ${cart.value.products.length}');
+    updateTotal();
+  }
+
+  updateTotal() {
+    cart.value.total(0);
+    // cart.value.discount(0);
+    // cart.value.discountAmount(0);
+    cart.value.netTotal(0);
+    cart.value.grossTotal(0);
+
+    for (var product in cart.value.products) {
+      cart.value.total(cart.value.total.value + (product.mrp * product.qty));
+      cart.value.grossTotal(
+        cart.value.grossTotal.value + (product.retailPrice * product.qty),
+      );
+    }
+
+    cart.value.discountAmount(
+      cart.value.total.value -
+          (cart.value.total.value -
+              (cart.value.discount % cart.value.total.value)),
+    );
+    cart.value.netTotal(
+      cart.value.total.value - cart.value.discountAmount.value,
+    );
+    cart.value.products.refresh();
+  }
+
+  removeItem({required Product product}) {
+    cart.value.products.remove(product);
+  }
+
+  clearCart() => cart = cart_model.Cart(
+    products: <Product>[].obs,
+    total: 0.0.obs,
+    grossTotal: 0.0.obs,
+    netTotal: 0.0.obs,
+    discount: 0.0.obs,
+    discountAmount: 0.0.obs,
+  ).obs;
+}
