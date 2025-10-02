@@ -26,6 +26,7 @@ class _ProductsTileState extends State<ProductsTile> {
       title: Text(widget.product.name),
       subtitle: Text('Rs. ${widget.product.mrp}'),
       trailing: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.end,
         children: [
           IconButton(
             onPressed: () => cartController.updateCart(product: widget.product),

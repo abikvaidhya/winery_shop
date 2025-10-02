@@ -19,6 +19,7 @@ class _CategoryTileState extends State<CategoryTile> {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
+        productController.searchController.value.clear();
         productController.fetchProduct(category: widget.category);
         Get.to(() => Category(category: widget.category));
       },

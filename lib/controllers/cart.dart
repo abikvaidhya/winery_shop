@@ -42,8 +42,6 @@ class Cart extends GetxController {
 
   updateTotal() {
     cart.value.total(0);
-    // cart.value.discount(0);
-    // cart.value.discountAmount(0);
     cart.value.netTotal(0);
     cart.value.grossTotal(0);
 
@@ -55,13 +53,13 @@ class Cart extends GetxController {
     }
 
     cart.value.discountAmount(
-      cart.value.total.value -
-          (cart.value.total.value -
-              (cart.value.discount % cart.value.total.value)),
+      (cart.value.discount / 100) * cart.value.total.value,
     );
+
     cart.value.netTotal(
       cart.value.total.value - cart.value.discountAmount.value,
     );
+
     cart.value.products.refresh();
   }
 

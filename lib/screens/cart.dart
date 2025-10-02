@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/cart.dart' as cart_controller;
+import 'package:winery_shop/screens/order.dart';
 
 class Cart extends StatefulWidget {
   const Cart({super.key});
@@ -14,8 +15,38 @@ class _CartState extends State<Cart> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('>> total amount: ${cartController.cart.value.total.value}');
+    debugPrint(
+      '>> retail amount: ${cartController.cart.value.grossTotal.value}',
+    );
+    debugPrint('>> discount %: ${cartController.cart.value.discount.value}');
+    debugPrint(
+      '>> discount amount: ${cartController.cart.value.discountAmount.value}',
+    );
+    debugPrint('>> net amount: ${cartController.cart.value.netTotal.value}');
+
     return Scaffold(
       appBar: AppBar(title: Text('Cart')),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: 10,
+          // spacing: 20,
+          children: [
+            Obx(
+              () => Text(
+                'Total: Rs.${cartController.cart.value.total.toStringAsFixed(2)}/-',
+                style: TextStyle(fontSize: 20),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Get.to(() => OrderConfirmation()),
+              child: Text('Confirm', style: TextStyle(fontSize: 18)),
+            ),
+          ],
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: Column(
@@ -34,6 +65,9 @@ class _CartState extends State<Cart> {
                       hoverColor: Colors.brown,
                       title: Text(
                         cartController.cart.value.products[index].name,
+                      ),
+                      subtitle: Text(
+                        '${cartController.cart.value.products[index].mrp.toStringAsFixed(2)} x ${cartController.cart.value.products[index].qty}',
                       ),
                       leading: IconButton(
                         onPressed: () => cartController.removeItem(
@@ -72,40 +106,6 @@ class _CartState extends State<Cart> {
                   },
                 ),
               ),
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Obx(
-                  () => Text(
-                    'Total: ${cartController.cart.value.total}',
-                    style: TextStyle(fontSize: 20),
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Obx(
-                  () => Text(
-                    'Discount: ${cartController.cart.value.discountAmount}',
-                    style: TextStyle(fontSize: 20),
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Obx(
-                  () => Text(
-                    'Net Total: ${cartController.cart.value.netTotal}',
-                    style: TextStyle(fontSize: 20),
-                  ),
-                ),
-              ],
             ),
           ],
         ),

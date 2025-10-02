@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:winery_shop/misc/constants.dart';
 import 'package:winery_shop/misc/storage_helper.dart';
+import 'package:winery_shop/screens/components/snackbar.dart';
 import 'package:winery_shop/screens/home.dart';
 import '../misc/dependencies.dart';
 
@@ -17,7 +18,6 @@ class Login extends GetxController {
 
   login() async {
     loading(true);
-    // debugPrint('>> login:\n${userId.value.text}\n${password.value.text}');
     try {
       await sb.auth
           .signInWithPassword(
@@ -31,37 +31,21 @@ class Login extends GetxController {
             appUser = e.user;
 
             if (rememberLogin.value) saveCreds();
-
-            Get.snackbar(
-              "Success",
-              'Login successful!',
-              icon: Icon(Icons.person, color: Colors.white),
-              snackPosition: SnackPosition.BOTTOM,
-              backgroundColor: Colors.red,
-              borderRadius: 20,
-              margin: EdgeInsets.all(5),
-              colorText: Colors.white,
-              duration: Duration(seconds: 3),
-              isDismissible: true,
-              forwardAnimationCurve: Curves.easeOutBack,
+            DisplaySnackBar().show(
+              title: 'Success',
+              message: 'Login Successful!',
             );
 
-            Get.offAll(() => Home());
+            Future.delayed(const Duration(seconds: 2), () {
+              Get.offAll(() => Home());
+            });
           });
     } catch (e) {
       debugPrint('>> error logging in: ${e.toString()}');
-      Get.snackbar(
-        "Error",
-        e.toString(),
-        icon: Icon(Icons.person, color: Colors.white),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        borderRadius: 20,
-        margin: EdgeInsets.all(5),
-        colorText: Colors.white,
-        duration: Duration(seconds: 3),
-        isDismissible: true,
-        forwardAnimationCurve: Curves.easeOutBack,
+      DisplaySnackBar().show(
+        title: 'Error',
+        message: e.toString(),
+        error: true,
       );
     } finally {
       loading(false);
@@ -75,26 +59,13 @@ class Login extends GetxController {
       storageHelper.write(password.value.text, appUserPassword);
     } catch (e) {
       debugPrint('>> error saving credentials: ${e.toString()}');
-
-      Get.snackbar(
-        "Error",
-        "Couldn't save your credentials at the moment",
-        icon: Icon(Icons.person, color: Colors.white),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        borderRadius: 20,
-        margin: EdgeInsets.all(5),
-        colorText: Colors.white,
-        duration: Duration(seconds: 3),
-        isDismissible: true,
-        forwardAnimationCurve: Curves.easeOutBack,
+      DisplaySnackBar().show(
+        title: 'Error',
+        message: "Couldn't save your credentials at the moment",
+        error: true,
       );
+
       rethrow;
     }
-  }
-
-  logout() {
-    sb.auth.signOut();
-    Get.offAll(() => Login());
   }
 }

@@ -55,6 +55,9 @@ class _CategoryState extends State<Category> {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 productController.searchController.value
                                     .clear();
+                                productController.filteredProducts(
+                                  productController.products,
+                                );
                               },
                               icon: Icon(Icons.clear),
                             ),
@@ -86,6 +89,7 @@ class _CategoryState extends State<Category> {
                 () => productController.loadingProducts.value
                     ? Center(child: CircularProgressIndicator())
                     : ListView.separated(
+                        physics: NeverScrollableScrollPhysics(),
                         itemCount: productController.filteredProducts.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {

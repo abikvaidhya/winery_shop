@@ -13,6 +13,12 @@ class _LoginState extends State<Login> {
   login_controller.Login loginController = Get.put(login_controller.Login());
 
   @override
+  void dispose() {
+    super.dispose();
+    Get.delete<login_controller.Login>();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(

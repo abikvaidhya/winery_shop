@@ -26,7 +26,7 @@ class Product extends GetxController {
                 val.map((e) => product_model.Product.fromJson(e)).toList(),
               );
             })
-            .catchError((e) => throw e.message);
+            .catchError((e) => throw e);
       } else {
         await sb.supabase.client
             .from('products')
@@ -37,7 +37,7 @@ class Product extends GetxController {
                 val.map((e) => product_model.Product.fromJson(e)).toList(),
               );
             })
-            .catchError((e) => throw e.message);
+            .catchError((e) => throw e);
       }
       debugPrint('>> ${products.length} product found');
     } catch (e) {

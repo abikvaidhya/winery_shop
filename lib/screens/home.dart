@@ -7,20 +7,21 @@ import 'package:winery_shop/models/category.dart';
 import 'package:winery_shop/screens/components/category_tile.dart';
 import 'package:winery_shop/screens/components/products_tile.dart';
 import '../controllers/cart.dart';
+import '../misc/dependencies.dart';
 import '../screens/cart.dart' as cart_screen;
+import 'login.dart';
 
-class Home extends StatefulWidget {
-  const Home({super.key});
+class Home extends StatelessWidget {
+  Home({super.key});
 
-  @override
-  State<Home> createState() => _HomeState();
-}
+  // login_controller.Login loginController = Get.find<login_controller.Login>();
 
-class _HomeState extends State<Home> {
-  login_controller.Login loginController = Get.find<login_controller.Login>();
   final searchKey = GlobalKey<FormState>();
+
   Product productController = Get.put(Product(), permanent: true);
+
   Categories categoriesController = Get.put(Categories(), permanent: true);
+
   Cart cartController = Get.put(Cart(), permanent: true);
 
   @override
@@ -32,7 +33,10 @@ class _HomeState extends State<Home> {
         actions: [
           IconButton(
             icon: Icon(Icons.logout),
-            onPressed: () => loginController.logout(),
+            onPressed: () {
+              SB.instance.supabase.client.auth.signOut();
+              Get.offAll(() => Login());
+            },
           ),
         ],
       ),
@@ -80,6 +84,7 @@ class _HomeState extends State<Home> {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 productController.searchController.value
                                     .clear();
+                                productController.products.clear();
                               },
                               icon: Icon(Icons.clear),
                             ),
@@ -99,23 +104,23 @@ class _HomeState extends State<Home> {
               ),
 
               Obx(
-                () => productController.searchController.value.text.isNotEmpty
-                    ? productController.loadingProducts.value
-                          ? Center(child: CircularProgressIndicator())
-                          : ListView.separated(
-                              itemCount: productController.products.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                return ProductsTile(
-                                  product: productController.products[index],
-                                );
-                              },
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                    return SizedBox(height: 20);
-                                  },
-                            )
-                    : categoriesController.categories.isNotEmpty &&
+                () =>
+                    productController.searchController.value.text.isNotEmpty &&
+                        !productController.loadingProducts.value
+                    ? ListView.separated(
+                        itemCount: productController.products.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ProductsTile(
+                            product: productController.products[index],
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return SizedBox(height: 20);
+                        },
+                      )
+                    : productController.searchController.value.text.isEmpty &&
+                          categoriesController.categories.isNotEmpty &&
                           !categoriesController.loadingCategories.value
                     ? Wrap(
                         alignment: WrapAlignment.center,

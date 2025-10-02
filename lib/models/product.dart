@@ -26,8 +26,8 @@ class Product {
     stock = json['stock'];
     name = json['name'];
     dealer = json['dealer'] ?? '';
-    retailPrice = json['retail'];
-    mrp = json['mrp'];
+    retailPrice = double.parse(json['retail'].toString());
+    mrp = double.parse(json['mrp'].toString());
   }
 
   Map<String, dynamic> toJson() {
