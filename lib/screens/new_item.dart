@@ -1,0 +1,347 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:winery_shop/models/dealer.dart';
+import 'package:winery_shop/models/product.dart';
+import 'package:winery_shop/screens/components/snackbar.dart';
+import '../controllers/categories.dart';
+import '../controllers/inventory.dart';
+import '../models/category.dart';
+
+class NewItem extends StatefulWidget {
+  const NewItem({super.key, this.product});
+
+  final Product? product;
+
+  @override
+  State<NewItem> createState() => _NewItemState();
+}
+
+class _NewItemState extends State<NewItem> {
+  final _formKey = GlobalKey<FormState>();
+  Inventory inventory = Get.find<Inventory>();
+  Categories categories = Get.find<Categories>();
+
+  @override
+  void initState() {
+    super.initState();
+    setItem();
+  }
+
+  setItem() {
+    if (widget.product != null) {
+      inventory.name.value.text = widget.product!.name;
+      inventory.landingPrice.value.text = widget.product!.retailPrice
+          .toStringAsFixed(2);
+      inventory.mrp.value.text = widget.product!.mrp.toStringAsFixed(2);
+      inventory.category.value.text = widget.product!.category;
+      inventory.dealer.value.text = widget.product!.dealer;
+      inventory.stock.value.text = widget.product!.stock.toString();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text((widget.product == null) ? 'New Item' : 'Edit Product'),
+        centerTitle: true,
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 10.0),
+        child: Row(
+          spacing: 30,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+              ),
+              onPressed: () {},
+              child: Text(
+                'Cancel',
+                style: const TextStyle(color: Colors.white, fontSize: 22),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+              ),
+              onPressed: () async {
+                if (widget.product == null) {
+                  await inventory
+                      .addNewItem(
+                        product: Product(
+                          id: -1,
+                          qty: int.parse(inventory.stock.value.text),
+                          stock: int.parse(inventory.stock.value.text),
+                          name: inventory.name.value.text,
+                          dealer: inventory.dealer.value.text,
+                          category: inventory.category.value.text,
+                          retailPrice: double.parse(
+                            inventory.landingPrice.value.text,
+                          ),
+                          mrp: double.parse(inventory.mrp.value.text),
+                        ),
+                      )
+                      .then((e) {
+                        if (e) {
+                          DisplaySnackBar().show(
+                            title: 'Success',
+                            message: 'Product added successfully!',
+                          );
+                          Future.delayed(const Duration(seconds: 1), () {
+                            Get.back();
+                          });
+                        }
+                      });
+                } else {
+                  await inventory
+                      .updateItem(
+                        product: Product(
+                          id: widget.product!.id,
+                          qty: int.parse(inventory.stock.value.text),
+                          stock: int.parse(inventory.stock.value.text),
+                          name: inventory.name.value.text,
+                          dealer: inventory.dealer.value.text,
+                          category: inventory.category.value.text,
+                          retailPrice: double.parse(
+                            inventory.landingPrice.value.text,
+                          ),
+                          mrp: double.parse(inventory.mrp.value.text),
+                        ),
+                      )
+                      .then((e) {
+                        if (e) {
+                          Future.delayed(const Duration(seconds: 1), () {
+                            // DisplaySnackBar().show(
+                            //   title: 'Success',
+                            //   message: 'Product updated successfully!',
+                            // );
+                          });
+                        }
+                      });
+                }
+              },
+              child: Text(
+                (widget.product == null) ? 'Save' : 'Update',
+                style: const TextStyle(color: Colors.white, fontSize: 22),
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            spacing: 20,
+            children: [
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(child: Text('Item Name:', textAlign: TextAlign.end)),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          controller: inventory.name.value,
+                          decoration: InputDecoration(
+                            hintText: 'Barahsinghe Pilsner 330ml',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: Text('Landing Price:', textAlign: TextAlign.end),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          keyboardType: TextInputType.number,
+                          controller: inventory.landingPrice.value,
+                          decoration: InputDecoration(
+                            hintText: '605.67',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(child: Text('MRP:', textAlign: TextAlign.end)),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          keyboardType: TextInputType.number,
+                          controller: inventory.mrp.value,
+                          decoration: InputDecoration(
+                            hintText: '650.00',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(child: Text('Category:', textAlign: TextAlign.end)),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: Obx(
+                          () => DropdownButton(
+                            value: inventory.category.value.text.isEmpty
+                                ? null
+                                : inventory.category.value.text,
+                            padding: EdgeInsets.symmetric(horizontal: 15),
+                            isExpanded: false,
+                            hint: Text(
+                              'Select item category',
+                              style: TextStyle(fontStyle: FontStyle.italic),
+                            ),
+                            icon: const Icon(Icons.keyboard_arrow_down),
+                            items: categories.categories.map((
+                              Category category,
+                            ) {
+                              return DropdownMenuItem(
+                                value: category.name,
+                                child: Text(category.name),
+                              );
+                            }).toList(),
+                            onChanged: (String? newValue) {
+                              inventory.category.value.text = newValue!;
+                              debugPrint(
+                                '>> selected category: ${inventory.category.value.text}',
+                              );
+                              inventory.category.refresh();
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(child: Text('Dealer:', textAlign: TextAlign.end)),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: Obx(
+                          () => DropdownButton(
+                            value: inventory.dealer.value.text.isEmpty
+                                ? null
+                                : inventory.dealer.value.text,
+                            padding: EdgeInsets.symmetric(horizontal: 15),
+                            isExpanded: false,
+                            hint: Text(
+                              'Select vendors',
+                              style: TextStyle(fontStyle: FontStyle.italic),
+                            ),
+                            icon: const Icon(Icons.keyboard_arrow_down),
+                            items: inventory.dealers.map((Dealer dealer) {
+                              return DropdownMenuItem(
+                                value: dealer.name,
+                                child: Text(dealer.name),
+                              );
+                            }).toList(),
+                            onChanged: (String? newValue) {
+                              inventory.dealer.value.text = newValue!;
+                              debugPrint(
+                                '>> selected vendor: ${inventory.dealer.value.text}',
+                              );
+                              inventory.dealer.refresh();
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(child: Text('Stock:', textAlign: TextAlign.end)),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          keyboardType: TextInputType.number,
+                          controller: inventory.stock.value,
+                          decoration: InputDecoration(
+                            hintText: '0, 1, 2, ...',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -13,11 +13,11 @@ class OrderConfirmation extends StatefulWidget {
 }
 
 class _OrderConfirmationState extends State<OrderConfirmation> {
+  final _formKey = GlobalKey<FormState>();
   Cart cartController = Get.find<Cart>();
   TextEditingController discountPerc = TextEditingController(text: '0.0'),
       remarksController = TextEditingController(text: 'fonepay'),
       typeController = TextEditingController(text: 'Store');
-  final _formKey = GlobalKey<FormState>();
   order_controller.Order orderController = Get.put(order_controller.Order());
 
   @override

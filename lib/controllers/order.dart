@@ -22,7 +22,7 @@ class Order extends GetxController {
       discount: cart.discount.value,
       discountAmount: cart.discountAmount.value,
       netTotal: cart.total.value - cart.discountAmount.value,
-      remarks: 'fonepay',
+      remarks: 'cash',
       type: 'store',
       userId: sb.supabase.client.auth.currentUser!.id,
     );

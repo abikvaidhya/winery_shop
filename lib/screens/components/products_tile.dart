@@ -3,11 +3,17 @@ import 'package:get/get.dart';
 import 'package:winery_shop/controllers/cart.dart';
 import 'package:winery_shop/models/product.dart' as product_model;
 import 'package:winery_shop/controllers/product.dart';
+import 'package:winery_shop/screens/new_item.dart';
 
 class ProductsTile extends StatefulWidget {
-  const ProductsTile({super.key, required this.product});
+  const ProductsTile({
+    super.key,
+    required this.product,
+    this.isInventory = false,
+  });
 
   final product_model.Product product;
+  final bool isInventory;
 
   @override
   State<ProductsTile> createState() => _ProductsTileState();
@@ -24,21 +30,33 @@ class _ProductsTileState extends State<ProductsTile> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       hoverColor: Colors.brown,
       title: Text(widget.product.name),
-      subtitle: Text('Rs. ${widget.product.mrp}'),
-      trailing: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.end,
-        children: [
-          IconButton(
-            onPressed: () => cartController.updateCart(product: widget.product),
-            icon: Icon(Icons.add_circle_outline),
-          ),
-          IconButton(
-            onPressed: () =>
-                cartController.updateCart(product: widget.product, add: false),
-            icon: Icon(Icons.remove_circle_outline),
-          ),
-        ],
+      onTap: () => widget.isInventory
+          ? Get.to(() => NewItem(product: widget.product))
+          : null,
+      subtitle: Text(
+        (widget.isInventory)
+            ? 'Rs. ${widget.product.mrp} | Stock: ${widget.product.stock}'
+            : 'Rs. ${widget.product.mrp}',
       ),
+      trailing: (widget.isInventory)
+          ? null
+          : Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                IconButton(
+                  onPressed: () =>
+                      cartController.updateCart(product: widget.product),
+                  icon: Icon(Icons.add_circle_outline),
+                ),
+                IconButton(
+                  onPressed: () => cartController.updateCart(
+                    product: widget.product,
+                    add: false,
+                  ),
+                  icon: Icon(Icons.remove_circle_outline),
+                ),
+              ],
+            ),
     );
   }
 }

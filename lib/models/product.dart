@@ -1,12 +1,10 @@
-import 'dart:convert';
-
 Product getProductFromJson(Map<String, dynamic> str) => Product.fromJson(str);
 
-String productToJson(Product data) => json.encode(data.toJson());
+Map<String, dynamic> productToJson(Product data) => (data.toJson());
 
 class Product {
   int id = -1, qty = 0, stock = 0;
-  String name = '', dealer = '';
+  String name = '', dealer = '', category = '';
   double retailPrice = 0.0, mrp = 0.0;
   DateTime restocked = DateTime.now();
 
@@ -16,6 +14,7 @@ class Product {
     required this.stock,
     required this.name,
     required this.dealer,
+    required this.category,
     required this.retailPrice,
     required this.mrp,
   });
@@ -26,6 +25,7 @@ class Product {
     stock = json['stock'];
     name = json['name'];
     dealer = json['dealer'] ?? '';
+    category = json['type'] ?? '';
     retailPrice = double.parse(json['retail'].toString());
     mrp = double.parse(json['mrp'].toString());
   }
@@ -33,13 +33,13 @@ class Product {
   Map<String, dynamic> toJson() {
     final product = <String, dynamic>{};
 
-    product['id'] = id;
-    product['stock'] = stock;
-    product['name'] = name;
-    product['dealer'] = dealer;
-    product['retail'] = retailPrice;
-    product['mrp'] = mrp;
-    // product['restocked'] = restocked;
+    // product['id'] = id;
+    product['name'] = name.toString();
+    product['retail'] = retailPrice.toString();
+    product['mrp'] = mrp.toString();
+    product['stock'] = stock.toString();
+    product['dealer'] = dealer.toString();
+    product['type'] = category.toString();
 
     return product;
   }

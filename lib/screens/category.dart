@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/models/category.dart' as category_model;
+// import 'package:winery_shop/models/category.dart' as category_model;
 import 'package:winery_shop/screens/components/products_tile.dart';
 import '../controllers/product.dart';
 
@@ -17,10 +17,12 @@ class _CategoryState extends State<Category> {
   final searchKey = GlobalKey<FormState>();
   Product productController = Get.find<Product>();
 
+
   @override
   void dispose() {
-    super.dispose();
     productController.searchController.value.clear();
+    productController.filteredProducts.clear();
+    super.dispose();
   }
 
   @override

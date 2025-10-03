@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/categories.dart';
 import 'package:winery_shop/controllers/product.dart';
-import 'package:winery_shop/controllers/login.dart' as login_controller;
 import 'package:winery_shop/models/category.dart';
 import 'package:winery_shop/screens/components/category_tile.dart';
 import 'package:winery_shop/screens/components/products_tile.dart';
+import 'package:winery_shop/screens/inventory.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
 import '../screens/cart.dart' as cart_screen;
@@ -14,14 +14,9 @@ import 'login.dart';
 class Home extends StatelessWidget {
   Home({super.key});
 
-  // login_controller.Login loginController = Get.find<login_controller.Login>();
-
   final searchKey = GlobalKey<FormState>();
-
   Product productController = Get.put(Product(), permanent: true);
-
   Categories categoriesController = Get.put(Categories(), permanent: true);
-
   Cart cartController = Get.put(Cart(), permanent: true);
 
   @override
@@ -50,7 +45,10 @@ class Home extends StatelessWidget {
                 title: Text('Cart'),
                 onTap: () => Get.to(() => cart_screen.Cart()),
               ),
-              ListTile(title: Text('Inventory')),
+              ListTile(
+                title: Text('Inventory'),
+                onTap: () => Get.to(() => Inventory()),
+              ),
               ListTile(title: Text('Orders')),
             ],
           ),
@@ -104,8 +102,7 @@ class Home extends StatelessWidget {
               ),
 
               Obx(
-                () =>
-                    productController.searchController.value.text.isNotEmpty
+                () => productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
                         itemCount: productController.products.length,
                         shrinkWrap: true,
