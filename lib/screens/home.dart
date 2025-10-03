@@ -105,8 +105,7 @@ class Home extends StatelessWidget {
 
               Obx(
                 () =>
-                    productController.searchController.value.text.isNotEmpty &&
-                        !productController.loadingProducts.value
+                    productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
                         itemCount: productController.products.length,
                         shrinkWrap: true,

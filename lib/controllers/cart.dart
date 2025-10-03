@@ -13,6 +13,7 @@ class Cart extends GetxController {
     discountAmount: 0.0.obs,
   ).obs;
 
+
   updateCart({required Product product, bool add = true}) {
     if (add) {
       bool exists = false;

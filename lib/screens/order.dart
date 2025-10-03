@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:winery_shop/controllers/order.dart' as order_controller;
 import 'package:winery_shop/screens/home.dart';
 import '../controllers/cart.dart';
+import 'components/snackbar.dart';
 
 class OrderConfirmation extends StatefulWidget {
   const OrderConfirmation({super.key});
@@ -29,29 +30,22 @@ class _OrderConfirmationState extends State<OrderConfirmation> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Checkout'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            onPressed: () {
-              cartController.clearCart();
-            },
-            icon: Icon(Icons.clear),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text('Checkout'), centerTitle: true),
       floatingActionButton: Obx(
         () => orderController.processing.value
             ? CircularProgressIndicator()
             : ElevatedButton(
                 onPressed: () async {
-                  if (await orderController.confirmOrder(
-                    cart: cartController.cart.value,
-                  )) {
-                    cartController.clearCart();
-                    Get.offAll(() => Home());
-                  }
+                  await orderController
+                      .confirmOrder(cart: cartController.cart.value)
+                      .then((response) {
+                        DisplaySnackBar().show(
+                          title: 'Success',
+                          message: 'Order Completed!',
+                        );
+                        cartController.clearCart();
+                        Get.offAll(() => Home());
+                      });
                 },
                 child: Icon(Icons.done_all, color: Colors.green, size: 30),
               ),
@@ -94,6 +88,7 @@ class _OrderConfirmationState extends State<OrderConfirmation> {
                         border: Border.all(color: Colors.brown),
                       ),
                       child: TextFormField(
+                        enabled: !orderController.processing.value,
                         controller: discountPerc,
                         keyboardType: TextInputType.number,
                         validator: (value) {

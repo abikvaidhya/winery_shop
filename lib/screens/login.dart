@@ -83,9 +83,12 @@ class _LoginState extends State<Login> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Checkbox(
-                    value: loginController.rememberLogin.value,
-                    onChanged: (value) => loginController.rememberLogin(value),
+                  Obx(
+                    () => Checkbox(
+                      value: loginController.rememberLogin.value,
+                      onChanged: (value) =>
+                          loginController.rememberLogin(value),
+                    ),
                   ),
                   Text('Save credentials'),
                 ],

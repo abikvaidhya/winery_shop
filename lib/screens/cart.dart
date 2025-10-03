@@ -26,13 +26,24 @@ class _CartState extends State<Cart> {
     debugPrint('>> net amount: ${cartController.cart.value.netTotal.value}');
 
     return Scaffold(
-      appBar: AppBar(title: Text('Cart')),
+      appBar: AppBar(
+        title: Text('Cart'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () {
+              cartController.clearCart();
+              Get.back();
+            },
+            icon: Icon(Icons.cancel_outlined),
+          ),
+        ],
+      ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           spacing: 10,
-          // spacing: 20,
           children: [
             Obx(
               () => Text(

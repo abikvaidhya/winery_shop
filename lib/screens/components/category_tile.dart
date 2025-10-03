@@ -25,14 +25,19 @@ class _CategoryTileState extends State<CategoryTile> {
       },
       child: Container(
         height: 150,
-        width: 200,
+        width: 150,
         margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: Colors.brown.shade100,
           borderRadius: BorderRadius.all(Radius.circular(15)),
         ),
         child: Center(
-          child: Text(widget.category, style: TextStyle(fontSize: 24)),
+          child: Text(
+            widget.category.capitalizeFirst!,
+            style: TextStyle(fontSize: 24),
+            textAlign: TextAlign.center,
+          ),
         ),
       ),
     );

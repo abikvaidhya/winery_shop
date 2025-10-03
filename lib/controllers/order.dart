@@ -34,14 +34,11 @@ class Order extends GetxController {
           .from('orders')
           .insert(order_model.orderToJson(order))
           .then((s) {
-            debugPrint('>> order success');
-            DisplaySnackBar().show(
-              title: 'Success',
-              message: 'Order Completed!',
-            );
-            Future.delayed(const Duration(seconds: 2), () {
+            Future.delayed(const Duration(seconds: 1), () {
               return true;
             });
+            debugPrint('>> order success');
+            updateStock(cart: cart);
           })
           .catchError((e) => throw e);
     } catch (e) {
@@ -51,5 +48,18 @@ class Order extends GetxController {
       processing(false);
     }
     return false;
+  }
+
+  updateStock({required Cart cart}) async {
+    debugPrint('>> updating stock price');
+    for (var item in cart.products) {
+      debugPrint(
+        '>> updating for ${item.name}: ${item.stock} - ${item.qty} = ${item.stock - item.qty}',
+      );
+      await sb.supabase.client
+          .from('products')
+          .update({'stock': (item.stock - item.qty).toString()})
+          .eq('id', item.id);
+    }
   }
 }

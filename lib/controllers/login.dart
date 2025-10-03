@@ -12,7 +12,7 @@ class Login extends GetxController {
       password = TextEditingController().obs;
   User? appUser;
   Session? appSession;
-  RxBool loading = false.obs, rememberLogin = true.obs;
+  RxBool loading = false.obs, rememberLogin = false.obs;
 
   final sb = SB.instance.supabase.client; // supabase instance
 
