@@ -7,16 +7,16 @@ import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
 import '../models/category.dart';
 
-class NewItem extends StatefulWidget {
-  const NewItem({super.key, this.product});
+class ProductDetail extends StatefulWidget {
+  const ProductDetail({super.key, this.product});
 
   final Product? product;
 
   @override
-  State<NewItem> createState() => _NewItemState();
+  State<ProductDetail> createState() => _ProductDetailState();
 }
 
-class _NewItemState extends State<NewItem> {
+class _ProductDetailState extends State<ProductDetail> {
   final _formKey = GlobalKey<FormState>();
   Inventory inventory = Get.find<Inventory>();
   Categories categories = Get.find<Categories>();
@@ -57,7 +57,15 @@ class _NewItemState extends State<NewItem> {
                 backgroundColor: Colors.red,
                 padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
               ),
-              onPressed: () {},
+              onPressed: () {
+                inventory.name.value.clear();
+                inventory.landingPrice.value.clear();
+                inventory.mrp.value.clear();
+                inventory.category.value.clear();
+                inventory.dealer.value.clear();
+                inventory.stock.value.clear();
+                Get.back();
+              },
               child: Text(
                 'Cancel',
                 style: const TextStyle(color: Colors.white, fontSize: 22),
@@ -87,9 +95,12 @@ class _NewItemState extends State<NewItem> {
                       )
                       .then((e) {
                         if (e) {
-                          DisplaySnackBar().show(
-                            title: 'Success',
-                            message: 'Product added successfully!',
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text(
+                                'Yay! Item updated successfully!',
+                              ),
+                            ),
                           );
                           Future.delayed(const Duration(seconds: 1), () {
                             Get.back();
@@ -113,14 +124,14 @@ class _NewItemState extends State<NewItem> {
                         ),
                       )
                       .then((e) {
-                        if (e) {
-                          Future.delayed(const Duration(seconds: 1), () {
-                            // DisplaySnackBar().show(
-                            //   title: 'Success',
-                            //   message: 'Product updated successfully!',
-                            // );
-                          });
-                        }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: const Text('Item updated!')),
+                        );
+                      })
+                      .catchError((e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error! ${e.toString()}')),
+                        );
                       });
                 }
               },
@@ -153,6 +164,7 @@ class _NewItemState extends State<NewItem> {
                       child: Obx(
                         () => TextFormField(
                           controller: inventory.name.value,
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             hintText: 'Barahsinghe Pilsner 330ml',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),
@@ -182,6 +194,7 @@ class _NewItemState extends State<NewItem> {
                         () => TextFormField(
                           keyboardType: TextInputType.number,
                           controller: inventory.landingPrice.value,
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             hintText: '605.67',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),
@@ -209,6 +222,7 @@ class _NewItemState extends State<NewItem> {
                         () => TextFormField(
                           keyboardType: TextInputType.number,
                           controller: inventory.mrp.value,
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             hintText: '650.00',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),
@@ -326,6 +340,7 @@ class _NewItemState extends State<NewItem> {
                         () => TextFormField(
                           keyboardType: TextInputType.number,
                           controller: inventory.stock.value,
+                          textInputAction: TextInputAction.done,
                           decoration: InputDecoration(
                             hintText: '0, 1, 2, ...',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),

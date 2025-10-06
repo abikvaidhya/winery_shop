@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/login.dart' as login_controller;
+import 'package:winery_shop/screens/home.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -47,9 +48,6 @@ class _LoginState extends State<Login> {
                 contentPadding: EdgeInsets.all(15),
                 border: InputBorder.none,
               ),
-              onChanged: (value) {
-                // Do something
-              },
             ),
           ),
 
@@ -71,38 +69,56 @@ class _LoginState extends State<Login> {
                 contentPadding: EdgeInsets.all(15),
                 border: InputBorder.none,
               ),
-              onChanged: (value) {
-                // Do something
-              },
+              onSubmitted: (value) => submitLogin(),
             ),
           ),
 
-          Column(
-            spacing: 5,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Obx(
-                    () => Checkbox(
-                      value: loginController.rememberLogin.value,
-                      onChanged: (value) =>
-                          loginController.rememberLogin(value),
-                    ),
+          Obx(
+            () => loginController.processing.value
+                ? Center(child: CircularProgressIndicator())
+                : Column(
+                    spacing: 5,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Obx(
+                            () => Checkbox(
+                              value: loginController.rememberLogin.value,
+                              onChanged: (value) =>
+                                  loginController.rememberLogin(value),
+                            ),
+                          ),
+                          Text('Save credentials'),
+                        ],
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          submitLogin();
+                        },
+                        child: Text('Login'),
+                      ),
+                    ],
                   ),
-                  Text('Save credentials'),
-                ],
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  loginController.login();
-                },
-                child: Text('Login'),
-              ),
-            ],
           ),
         ],
       ),
     );
+  }
+
+  submitLogin() async {
+    await loginController
+        .login()
+        .then((e) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: const Text('Yay! Login success!')));
+          Get.offAll(() => Home());
+        })
+        .catchError((e) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
+        });
   }
 }

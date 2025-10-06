@@ -33,6 +33,9 @@ class _CartState extends State<Cart> {
           IconButton(
             onPressed: () {
               cartController.clearCart();
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: const Text('Cart cleared')));
               Get.back();
             },
             icon: Icon(Icons.cancel_outlined),

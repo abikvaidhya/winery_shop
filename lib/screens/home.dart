@@ -102,7 +102,11 @@ class Home extends StatelessWidget {
               ),
 
               Obx(
-                () => productController.searchController.value.text.isNotEmpty
+                () =>
+                    productController.loadingProducts.value ||
+                        categoriesController.loadingCategories.value
+                    ? Center(child: CircularProgressIndicator())
+                    : productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
                         itemCount: productController.products.length,
                         shrinkWrap: true,
@@ -115,17 +119,13 @@ class Home extends StatelessWidget {
                           return SizedBox(height: 20);
                         },
                       )
-                    : productController.searchController.value.text.isEmpty &&
-                          categoriesController.categories.isNotEmpty &&
-                          !categoriesController.loadingCategories.value
-                    ? Wrap(
+                    : Wrap(
                         alignment: WrapAlignment.center,
                         children: [
                           for (Category i in categoriesController.categories)
                             CategoryTile(category: i.name),
                         ],
-                      )
-                    : Center(child: CircularProgressIndicator()),
+                      ),
               ),
 
               SizedBox(height: 40),

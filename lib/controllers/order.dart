@@ -43,11 +43,11 @@ class Order extends GetxController {
           .catchError((e) => throw e);
     } catch (e) {
       debugPrint('>> error placing order: ${e.toString()}');
-      DisplaySnackBar().show(title: 'Error', message: e.toString());
+      rethrow;
     } finally {
       processing(false);
     }
-    return false;
+    return true;
   }
 
   updateStock({required Cart cart}) async {

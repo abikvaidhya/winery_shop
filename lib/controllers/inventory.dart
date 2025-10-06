@@ -64,10 +64,6 @@ class Inventory extends GetxController {
   Future<bool> updateItem({required Product product}) async {
     processing(true);
     try {
-      // debugPrint(
-      //   '>> product ID: ${product.id}\nname: ${product.name.toString()}\nretail: ${product.retailPrice.toString()}\nmrp: ${product.mrp.toString()}\ntype: ${product.category.toString()}\ndealer: ${product.dealer.toString()}\nstock: ${product.stock.toString()}\n',
-      // );
-
       await sb.supabase.client
           .from('products')
           .update({
@@ -81,13 +77,13 @@ class Inventory extends GetxController {
           .eq('id', product.id)
           .catchError((e) => throw e);
       debugPrint('>> updated successfully!');
-      return true;
     } catch (e) {
       debugPrint('>> error updating product: ${e.toString()}');
+      rethrow;
     } finally {
       processing(false);
     }
 
-    return false;
+    return true;
   }
 }

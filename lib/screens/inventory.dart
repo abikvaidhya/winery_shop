@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart' as controller;
-import 'package:winery_shop/screens/new_item.dart';
+import 'package:winery_shop/screens/product_detail.dart';
 import '../controllers/product.dart';
 import 'components/products_tile.dart';
 
@@ -33,7 +33,7 @@ class _InventoryState extends State<Inventory> {
         centerTitle: true,
         actions: [
           IconButton(
-            onPressed: () => Get.to(() => NewItem()),
+            onPressed: () => Get.to(() => ProductDetail()),
             icon: Icon(Icons.add, size: 25),
           ),
         ],

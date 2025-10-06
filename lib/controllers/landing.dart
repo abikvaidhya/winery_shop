@@ -25,9 +25,7 @@ class Landing extends GetxController {
       try {
         await sb.auth.signInWithPassword(email: id, password: pass).then((e) {
           if (e.user == null) throw 'User not found';
-          Future.delayed(const Duration(seconds: 2), () {
-            Get.offAll(() => Home());
-          });
+          Get.offAll(() => Home());
         });
       } catch (e) {
         debugPrint('>> error logging in: ${e.toString()}');

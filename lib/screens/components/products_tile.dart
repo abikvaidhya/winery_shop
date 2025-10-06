@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:winery_shop/controllers/cart.dart';
 import 'package:winery_shop/models/product.dart' as product_model;
 import 'package:winery_shop/controllers/product.dart';
-import 'package:winery_shop/screens/new_item.dart';
+import 'package:winery_shop/screens/product_detail.dart';
 
 class ProductsTile extends StatefulWidget {
   const ProductsTile({
@@ -31,7 +31,7 @@ class _ProductsTileState extends State<ProductsTile> {
       hoverColor: Colors.brown,
       title: Text(widget.product.name),
       onTap: () => widget.isInventory
-          ? Get.to(() => NewItem(product: widget.product))
+          ? Get.to(() => ProductDetail(product: widget.product))
           : null,
       subtitle: Text(
         (widget.isInventory)

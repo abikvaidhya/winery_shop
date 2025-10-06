@@ -39,12 +39,18 @@ class _OrderConfirmationState extends State<OrderConfirmation> {
                   await orderController
                       .confirmOrder(cart: cartController.cart.value)
                       .then((response) {
-                        DisplaySnackBar().show(
-                          title: 'Success',
-                          message: 'Order Completed!',
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('Yay! Order Completed!'),
+                          ),
                         );
                         cartController.clearCart();
                         Get.offAll(() => Home());
+                      })
+                      .catchError((e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error! ${e.toString()}')),
+                        );
                       });
                 },
                 child: Icon(Icons.done_all, color: Colors.green, size: 30),

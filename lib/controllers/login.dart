@@ -12,12 +12,12 @@ class Login extends GetxController {
       password = TextEditingController().obs;
   User? appUser;
   Session? appSession;
-  RxBool loading = false.obs, rememberLogin = false.obs;
+  RxBool processing = false.obs, rememberLogin = false.obs;
 
   final sb = SB.instance.supabase.client; // supabase instance
 
-  login() async {
-    loading(true);
+  Future<bool> login() async {
+    processing(true);
     try {
       await sb.auth
           .signInWithPassword(
@@ -31,25 +31,14 @@ class Login extends GetxController {
             appUser = e.user;
 
             if (rememberLogin.value) saveCreds();
-            DisplaySnackBar().show(
-              title: 'Success',
-              message: 'Login Successful!',
-            );
-
-            Future.delayed(const Duration(seconds: 2), () {
-              Get.offAll(() => Home());
-            });
           });
     } catch (e) {
       debugPrint('>> error logging in: ${e.toString()}');
-      DisplaySnackBar().show(
-        title: 'Error',
-        message: e.toString(),
-        error: true,
-      );
+      rethrow;
     } finally {
-      loading(false);
+      processing(false);
     }
+    return true;
   }
 
   saveCreds() {
@@ -59,12 +48,6 @@ class Login extends GetxController {
       storageHelper.write(password.value.text, appUserPassword);
     } catch (e) {
       debugPrint('>> error saving credentials: ${e.toString()}');
-      DisplaySnackBar().show(
-        title: 'Error',
-        message: "Couldn't save your credentials at the moment",
-        error: true,
-      );
-
       rethrow;
     }
   }

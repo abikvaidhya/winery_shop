@@ -13,32 +13,36 @@ class Cart extends GetxController {
     discountAmount: 0.0.obs,
   ).obs;
 
-
   updateCart({required Product product, bool add = true}) {
-    if (add) {
-      bool exists = false;
-      for (var e in cart.value.products) {
-        if (product.id == e.id) {
-          exists = true;
-          e.qty++;
-          break;
+    try {
+      if (add) {
+        bool exists = false;
+        for (var e in cart.value.products) {
+          if (product.id == e.id) {
+            exists = true;
+            e.qty++;
+            break;
+          }
+        }
+        if (!exists) {
+          product.qty = 1;
+          cart.value.products.add(product);
+        }
+      } else {
+        for (var e in cart.value.products) {
+          if (product.id == e.id) {
+            e.qty--;
+            if (e.qty < 1) cart.value.products.remove(e);
+            break;
+          }
         }
       }
-      if (!exists) {
-        product.qty = 1;
-        cart.value.products.add(product);
-      }
-    } else {
-      for (var e in cart.value.products) {
-        if (product.id == e.id) {
-          e.qty--;
-          if (e.qty < 1) cart.value.products.remove(e);
-          break;
-        }
-      }
+      debugPrint('>> cart item qty: ${cart.value.products.length}');
+    } catch (e) {
+      debugPrint('>> error adding to cart: ${e.toString()}');
+    } finally {
+      updateTotal();
     }
-    debugPrint('>> cart item qty: ${cart.value.products.length}');
-    updateTotal();
   }
 
   updateTotal() {
