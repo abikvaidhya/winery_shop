@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/categories.dart';
 import 'package:winery_shop/controllers/product.dart';
+import 'package:winery_shop/screens/sales_order.dart';
 import 'package:winery_shop/models/category.dart';
 import 'package:winery_shop/screens/components/category_tile.dart';
 import 'package:winery_shop/screens/components/products_tile.dart';
+import 'package:winery_shop/screens/expenses.dart';
 import 'package:winery_shop/screens/inventory.dart';
+import 'package:winery_shop/screens/inventory_report.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
 import '../screens/cart.dart' as cart_screen;
@@ -22,19 +25,11 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Winery POS'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.logout),
-            onPressed: () {
-              SB.instance.supabase.client.auth.signOut();
-              Get.offAll(() => Login());
-            },
-          ),
-        ],
+      floatingActionButton: ElevatedButton(
+        child: Icon(Icons.shopping_cart),
+        onPressed: () => Get.to(() => cart_screen.Cart()),
       ),
+      appBar: AppBar(title: Text('Winery POS'), centerTitle: true),
       drawer: SafeArea(
         child: Drawer(
           child: Column(
@@ -42,14 +37,34 @@ class Home extends StatelessWidget {
             children: [
               SizedBox(height: 20),
               ListTile(
-                title: Text('Cart'),
-                onTap: () => Get.to(() => cart_screen.Cart()),
+                title: Text('Sales Orders'),
+                onTap: () => Get.to(() => SalesOrder()),
               ),
               ListTile(
                 title: Text('Inventory'),
                 onTap: () => Get.to(() => Inventory()),
               ),
-              ListTile(title: Text('Orders')),
+              ListTile(
+                title: Text('Inventory Report'),
+                onTap: () => Get.to(() => InventoryReport()),
+              ),
+              ListTile(
+                title: Text('Expenses'),
+                onTap: () => Get.to(() => Expense()),
+              ),
+              Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      SB.instance.supabase.client.auth.signOut();
+                      Get.offAll(() => Login());
+                    },
+                    icon: Icon(Icons.logout),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

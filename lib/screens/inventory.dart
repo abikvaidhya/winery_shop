@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/inventory.dart' as controller;
+import 'package:winery_shop/controllers/inventory.dart' as controller_inventory;
+import 'package:winery_shop/controllers/dealer.dart' as controller_dealer;
 import 'package:winery_shop/screens/product_detail.dart';
 import '../controllers/product.dart';
 import 'components/products_tile.dart';
@@ -15,14 +16,17 @@ class Inventory extends StatefulWidget {
 class _InventoryState extends State<Inventory> {
   final searchKey = GlobalKey<FormState>();
   Product productController = Get.find<Product>();
-  controller.Inventory inventory = Get.put(controller.Inventory());
+  controller_inventory.Inventory inventory = Get.put(
+    controller_inventory.Inventory(),
+  );
+  controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
 
   @override
   void dispose() {
     super.dispose();
     productController.products.clear();
-    // productController.searchController.value.clear();
-    Get.delete<controller.Inventory>();
+    Get.delete<controller_inventory.Inventory>();
+    Get.delete<controller_dealer.Dealer>();
   }
 
   @override

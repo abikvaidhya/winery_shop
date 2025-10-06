@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/misc/dependencies.dart';
-import 'package:winery_shop/models/dealer.dart';
 import 'package:winery_shop/models/product.dart';
 
 class Inventory extends GetxController {
@@ -12,34 +11,7 @@ class Inventory extends GetxController {
       category = TextEditingController().obs,
       dealer = TextEditingController().obs,
       stock = TextEditingController().obs;
-  RxList<Dealer> dealers = <Dealer>[].obs;
-  RxBool loadingDealers = true.obs, processing = false.obs;
-
-  @override
-  onInit() {
-    super.onInit();
-    getDealers();
-  }
-
-  getDealers() async {
-    dealers.clear();
-    loadingDealers(true);
-    try {
-      await sb.supabase.client
-          .from('dealers')
-          .select()
-          .then((val) {
-            dealers(val.map((e) => Dealer.fromJson(e)).toList());
-          })
-          .catchError((e) => throw e);
-    } catch (e) {
-      debugPrint('>> error getting dealers: ${e.toString()}');
-      dealers.clear();
-    } finally {
-      dealers.refresh();
-      loadingDealers(false);
-    }
-  }
+  RxBool processing = false.obs;
 
   Future<bool> addNewItem({required Product product}) async {
     processing(true);

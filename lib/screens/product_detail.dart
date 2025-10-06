@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/expenses.dart';
 import 'package:winery_shop/models/dealer.dart';
 import 'package:winery_shop/models/product.dart';
 import 'package:winery_shop/screens/components/snackbar.dart';
@@ -20,6 +21,7 @@ class _ProductDetailState extends State<ProductDetail> {
   final _formKey = GlobalKey<FormState>();
   Inventory inventory = Get.find<Inventory>();
   Categories categories = Get.find<Categories>();
+  Expense expenses = Get.find<Expense>();
 
   @override
   void initState() {
@@ -171,6 +173,12 @@ class _ProductDetailState extends State<ProductDetail> {
                             contentPadding: EdgeInsets.all(15),
                             border: InputBorder.none,
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter name of the dealer!';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),
@@ -201,6 +209,12 @@ class _ProductDetailState extends State<ProductDetail> {
                             contentPadding: EdgeInsets.all(15),
                             border: InputBorder.none,
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter rate for the item!';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),
@@ -229,6 +243,12 @@ class _ProductDetailState extends State<ProductDetail> {
                             contentPadding: EdgeInsets.all(15),
                             border: InputBorder.none,
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter MRP for the item';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),
@@ -305,7 +325,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                             icon: const Icon(Icons.keyboard_arrow_down),
-                            items: inventory.dealers.map((Dealer dealer) {
+                            items: expenses.dealers.map((Dealer dealer) {
                               return DropdownMenuItem(
                                 value: dealer.name,
                                 child: Text(dealer.name),
@@ -347,6 +367,12 @@ class _ProductDetailState extends State<ProductDetail> {
                             contentPadding: EdgeInsets.all(15),
                             border: InputBorder.none,
                           ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter the stock quantity!';
+                            }
+                            return null;
+                          },
                         ),
                       ),
                     ),

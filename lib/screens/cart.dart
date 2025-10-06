@@ -38,7 +38,7 @@ class _CartState extends State<Cart> {
               ).showSnackBar(SnackBar(content: const Text('Cart cleared')));
               Get.back();
             },
-            icon: Icon(Icons.cancel_outlined),
+            icon: Icon(Icons.cleaning_services_rounded),
           ),
         ],
       ),
