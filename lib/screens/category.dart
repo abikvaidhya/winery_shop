@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-// import 'package:winery_shop/models/category.dart' as category_model;
-import 'package:winery_shop/screens/components/products_tile.dart';
+import '../screens/components/products_tile.dart';
 import '../controllers/product.dart';
 
 class Category extends StatefulWidget {

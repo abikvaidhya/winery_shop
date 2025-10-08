@@ -1,12 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/misc/dependencies.dart';
-import 'package:winery_shop/models/product.dart';
+import '../misc/dependencies.dart';
+import '../models/product.dart';
 
 class Inventory extends GetxController {
   SB sb = SB.instance;
   Rx<TextEditingController> name = TextEditingController().obs,
       landingPrice = TextEditingController().obs,
+      retailPrice = TextEditingController().obs,
       mrp = TextEditingController().obs,
       category = TextEditingController().obs,
       dealer = TextEditingController().obs,
@@ -55,7 +56,6 @@ class Inventory extends GetxController {
     } finally {
       processing(false);
     }
-
     return true;
   }
 }

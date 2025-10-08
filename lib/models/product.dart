@@ -33,7 +33,6 @@ class Product {
   Map<String, dynamic> toJson() {
     final product = <String, dynamic>{};
 
-    // product['id'] = id;
     product['name'] = name.toString();
     product['retail'] = retailPrice.toString();
     product['mrp'] = mrp.toString();

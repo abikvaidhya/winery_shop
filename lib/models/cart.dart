@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:winery_shop/models/product.dart';
+import '../models/product.dart';
 
 class Cart {
   RxList<Product> products = <Product>[].obs;

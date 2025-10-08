@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/order.dart' as order_controller;
-import 'package:winery_shop/screens/home.dart';
+import '../controllers/order.dart' as order_controller;
+import '../screens/home.dart';
 import '../controllers/cart.dart';
-import 'components/snackbar.dart';
 
 class OrderConfirmation extends StatefulWidget {
   const OrderConfirmation({super.key});
@@ -159,7 +158,6 @@ class _OrderConfirmationState extends State<OrderConfirmation> {
                       ),
                       child: Center(
                         child: TextFormField(
-                          maxLines: 2,
                           maxLength: 15,
                           controller: remarksController,
                           decoration: InputDecoration(
@@ -183,7 +181,6 @@ class _OrderConfirmationState extends State<OrderConfirmation> {
                       ),
                       child: Center(
                         child: TextFormField(
-                          maxLines: 2,
                           maxLength: 15,
                           controller: typeController,
                           decoration: InputDecoration(

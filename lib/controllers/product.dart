@@ -5,10 +5,38 @@ import '../models/product.dart' as product_model;
 
 class Product extends GetxController {
   RxList<product_model.Product> products = <product_model.Product>[].obs,
+      allProducts = <product_model.Product>[].obs,
       filteredProducts = <product_model.Product>[].obs;
   RxBool loadingProducts = false.obs;
   SB sb = SB.instance;
   Rx<TextEditingController> searchController = TextEditingController().obs;
+
+  @override
+  onInit() {
+    super.onInit();
+    getAllItems();
+  }
+
+  getAllItems() async {
+    loadingProducts(true);
+    allProducts.clear();
+    try {
+      await sb.supabase.client
+          .from('products')
+          .select()
+          .then((val) {
+            allProducts(
+              val.map((e) => product_model.Product.fromJson(e)).toList(),
+            );
+          })
+          .catchError((e) => throw e);
+    } catch (e) {
+      allProducts.clear();
+      debugPrint('>> error getting all products');
+    } finally {
+      loadingProducts(false);
+    }
+  }
 
   Future<void> fetchProduct({String? category}) async {
     loadingProducts(true);

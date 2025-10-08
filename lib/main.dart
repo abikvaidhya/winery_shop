@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/screens/landing.dart';
-
+import 'package:universal_platform/universal_platform.dart';
+import 'screens/landing.dart';
 import 'misc/dependencies.dart';
 
 Future<void> main() async {
@@ -22,7 +22,10 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
       ),
-      home: Landing(isDesktop: true),
+      initialRoute: '/',
+      home: Landing(
+        isDesktop: UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb,
+      ),
     );
   }
 }

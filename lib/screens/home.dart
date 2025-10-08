@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/categories.dart';
-import 'package:winery_shop/controllers/product.dart';
-import 'package:winery_shop/screens/sales_order.dart';
-import 'package:winery_shop/models/category.dart';
-import 'package:winery_shop/screens/components/category_tile.dart';
-import 'package:winery_shop/screens/components/products_tile.dart';
-import 'package:winery_shop/screens/expenses.dart';
-import 'package:winery_shop/screens/inventory.dart';
-import 'package:winery_shop/screens/inventory_report.dart';
+import 'package:universal_platform/universal_platform.dart';
+import '../controllers/categories.dart';
+import '../controllers/product.dart';
+import '../screens/expense.dart';
+import '../screens/expense_report.dart';
+import '../screens/sales_order.dart';
+import '../models/category.dart';
+import '../screens/components/category_tile.dart';
+import '../screens/components/products_tile.dart';
+import '../screens/purchase_order.dart';
+import '../screens/inventory.dart';
+import '../screens/inventory_report.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
 import '../screens/cart.dart' as cart_screen;
 import 'login.dart';
 
-class Home extends StatelessWidget {
-  Home({super.key});
+class Home extends StatefulWidget {
+  const Home({super.key});
 
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
   final searchKey = GlobalKey<FormState>();
   Product productController = Get.put(Product(), permanent: true);
   Categories categoriesController = Get.put(Categories(), permanent: true);
@@ -25,9 +33,9 @@ class Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: ElevatedButton(
-        child: Icon(Icons.shopping_cart),
+      floatingActionButton: IconButton(
         onPressed: () => Get.to(() => cart_screen.Cart()),
+        icon: Icon(Icons.shopping_cart, size: 35),
       ),
       appBar: AppBar(title: Text('Winery POS'), centerTitle: true),
       drawer: SafeArea(
@@ -36,26 +44,55 @@ class Home extends StatelessWidget {
             spacing: 10,
             children: [
               SizedBox(height: 20),
-              ListTile(
-                title: Text('Sales Orders'),
-                onTap: () => Get.to(() => SalesOrder()),
-              ),
+              Text('Menu', style: TextStyle(fontSize: 20)),
+              Divider(indent: 50, endIndent: 50),
               ListTile(
                 title: Text('Inventory'),
+                trailing: Icon(Icons.edit),
                 onTap: () => Get.to(() => Inventory()),
               ),
-              ListTile(
-                title: Text('Inventory Report'),
-                onTap: () => Get.to(() => InventoryReport()),
-              ),
-              ListTile(
-                title: Text('Expenses'),
-                onTap: () => Get.to(() => Expense()),
-              ),
+              if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                Column(
+                  spacing: 10,
+                  children: [
+                    ListTile(
+                      title: Text('Inventory Report'),
+                      trailing: Icon(Icons.line_axis_sharp),
+                      onTap: () => Get.to(() => InventoryReport()),
+                    ),
+                    Divider(indent: 20, endIndent: 20),
+                    ListTile(
+                      title: Text('Purchase/Sales Order'),
+                      trailing: Icon(Icons.add),
+                      onTap: () => Get.to(() => PurchaseOrder()),
+                    ),
+                    ListTile(
+                      title: Text('Purchase/Sales Order Report'),
+                      trailing: Icon(Icons.line_axis_sharp),
+                      onTap: () => Get.to(() => SalesOrder()),
+                    ),
+
+                    Divider(indent: 20, endIndent: 20),
+                    ListTile(
+                      title: Text('Expense'),
+                      trailing: Icon(Icons.add),
+                      onTap: () => Get.to(() => Expense()),
+                    ),
+                    ListTile(
+                      title: Text('Expense Report'),
+                      trailing: Icon(Icons.line_axis_sharp),
+                      onTap: () => Get.to(() => ExpensesReport()),
+                    ),
+                  ],
+                ),
               Spacer(),
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  IconButton(
+                    onPressed: () => productController.getAllItems(),
+                    icon: Icon(Icons.refresh),
+                  ),
                   IconButton(
                     onPressed: () {
                       SB.instance.supabase.client.auth.signOut();

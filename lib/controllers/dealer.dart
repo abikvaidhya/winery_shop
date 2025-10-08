@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/misc/dependencies.dart';
-import 'package:winery_shop/models/dealer.dart' as model_dealer;
+import '../misc/dependencies.dart';
+import '../models/dealer.dart' as model_dealer;
 
 class Dealer extends GetxController {
   SB sb = SB.instance;

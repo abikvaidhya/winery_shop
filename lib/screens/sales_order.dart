@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/sales_order.dart'
+import '../controllers/sales_order.dart'
     as sales_order_controller;
 
 class SalesOrder extends StatefulWidget {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/inventory.dart' as controller_inventory;
-import 'package:winery_shop/controllers/dealer.dart' as controller_dealer;
-import 'package:winery_shop/screens/product_detail.dart';
+import '../controllers/inventory.dart' as controller_inventory;
+import '../controllers/dealer.dart' as controller_dealer;
+import '../screens/product_detail.dart';
 import '../controllers/product.dart';
 import 'components/products_tile.dart';
 

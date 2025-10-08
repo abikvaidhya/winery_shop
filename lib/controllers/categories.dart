@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/models/category.dart';
+import '../models/category.dart';
 import '../misc/dependencies.dart';
 
 class Categories extends GetxController {

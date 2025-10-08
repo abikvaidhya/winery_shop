@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/login.dart' as login_controller;
-import 'package:winery_shop/screens/home.dart';
+import 'package:universal_platform/universal_platform.dart';
+import '../controllers/login.dart' as login_controller;
+import '../screens/home.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -11,7 +12,7 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  login_controller.Login loginController = Get.put(login_controller.Login());
+  login_controller.Login login = Get.put(login_controller.Login());
 
   @override
   void dispose() {
@@ -42,7 +43,7 @@ class _LoginState extends State<Login> {
               ),
             ),
             child: TextField(
-              controller: loginController.userId.value,
+              controller: login.userId.value,
               decoration: const InputDecoration(
                 hintText: 'username',
                 contentPadding: EdgeInsets.all(15),
@@ -61,37 +62,51 @@ class _LoginState extends State<Login> {
                 style: BorderStyle.solid,
               ),
             ),
-            child: TextField(
-              obscureText: true,
-              controller: loginController.password.value,
-              decoration: const InputDecoration(
-                hintText: 'password',
-                contentPadding: EdgeInsets.all(15),
-                border: InputBorder.none,
+            child: Obx(
+              () => TextField(
+                obscureText: login.obscure.value,
+                controller: login.password.value,
+                decoration: InputDecoration(
+                  suffix: InkWell(
+                    onTap: () => login.obscure(!login.obscure.value),
+                    child: Icon(
+                      login.obscure.value
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                      size: 16,
+                    ),
+                  ),
+                  hintText: 'password',
+                  contentPadding: EdgeInsets.all(15),
+                  border: InputBorder.none,
+                ),
+                onSubmitted: (value) => submitLogin(),
               ),
-              onSubmitted: (value) => submitLogin(),
             ),
           ),
 
           Obx(
-            () => loginController.processing.value
+            () => login.processing.value
                 ? Center(child: CircularProgressIndicator())
                 : Column(
                     spacing: 5,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Obx(
-                            () => Checkbox(
-                              value: loginController.rememberLogin.value,
-                              onChanged: (value) =>
-                                  loginController.rememberLogin(value),
+                      (UniversalPlatform.isWeb ||
+                              UniversalPlatform.isDesktopOrWeb)
+                          ? SizedBox.shrink()
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Obx(
+                                  () => Checkbox(
+                                    value: login.rememberLogin.value,
+                                    onChanged: (value) =>
+                                        login.rememberLogin(value),
+                                  ),
+                                ),
+                                Text('Save credentials'),
+                              ],
                             ),
-                          ),
-                          Text('Save credentials'),
-                        ],
-                      ),
                       ElevatedButton(
                         onPressed: () {
                           submitLogin();
@@ -107,7 +122,7 @@ class _LoginState extends State<Login> {
   }
 
   submitLogin() async {
-    await loginController
+    await login
         .login()
         .then((e) {
           ScaffoldMessenger.of(

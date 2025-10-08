@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:winery_shop/misc/constants.dart';
-import 'package:winery_shop/misc/storage_helper.dart';
-import 'package:winery_shop/screens/components/snackbar.dart';
-import 'package:winery_shop/screens/home.dart';
+import '../misc/constants.dart';
+import '../misc/storage_helper.dart';
 import '../misc/dependencies.dart';
 
 class Login extends GetxController {
@@ -12,7 +10,7 @@ class Login extends GetxController {
       password = TextEditingController().obs;
   User? appUser;
   Session? appSession;
-  RxBool processing = false.obs, rememberLogin = false.obs;
+  RxBool processing = false.obs, rememberLogin = false.obs, obscure = true.obs;
 
   final sb = SB.instance.supabase.client; // supabase instance
 

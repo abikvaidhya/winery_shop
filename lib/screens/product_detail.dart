@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/expenses.dart';
-import 'package:winery_shop/models/dealer.dart';
-import 'package:winery_shop/models/product.dart';
-import 'package:winery_shop/screens/components/snackbar.dart';
+import '../controllers/dealer.dart' as controller_dealer;
+import '../models/dealer.dart';
+import '../models/product.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
 import '../models/category.dart';
@@ -21,7 +20,7 @@ class _ProductDetailState extends State<ProductDetail> {
   final _formKey = GlobalKey<FormState>();
   Inventory inventory = Get.find<Inventory>();
   Categories categories = Get.find<Categories>();
-  Expense expenses = Get.find<Expense>();
+  controller_dealer.Dealer dealer = Get.find<controller_dealer.Dealer>();
 
   @override
   void initState() {
@@ -34,6 +33,10 @@ class _ProductDetailState extends State<ProductDetail> {
       inventory.name.value.text = widget.product!.name;
       inventory.landingPrice.value.text = widget.product!.retailPrice
           .toStringAsFixed(2);
+      inventory.retailPrice.value.text = (
+        double.parse(inventory.landingPrice.value.text) +
+            (0.13 * double.parse(inventory.landingPrice.value.text)),
+      ).toString();
       inventory.mrp.value.text = widget.product!.mrp.toStringAsFixed(2);
       inventory.category.value.text = widget.product!.category;
       inventory.dealer.value.text = widget.product!.dealer;
@@ -209,6 +212,58 @@ class _ProductDetailState extends State<ProductDetail> {
                             contentPadding: EdgeInsets.all(15),
                             border: InputBorder.none,
                           ),
+                          onFieldSubmitted: (v) {
+                            inventory.retailPrice.value.text = (
+                              double.parse(v) + (0.13 * double.parse(v)),
+                            ).toString();
+                          },
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter rate for the item!';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              Row(
+                spacing: 10,
+                children: [
+                  Expanded(
+                    child: Text('Retail Price:', textAlign: TextAlign.end),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          onTap: () {
+                            inventory.retailPrice.value.text = (
+                              double.parse(inventory.landingPrice.value.text) +
+                                  (0.13 *
+                                      double.parse(
+                                        inventory.landingPrice.value.text,
+                                      )),
+                            ).toString();
+                          },
+                          keyboardType: TextInputType.number,
+                          controller: inventory.retailPrice.value,
+                          textInputAction: TextInputAction.next,
+                          readOnly: true,
+                          decoration: InputDecoration(
+                            hintText: '605.67',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter rate for the item!';
@@ -325,7 +380,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                             icon: const Icon(Icons.keyboard_arrow_down),
-                            items: expenses.dealers.map((Dealer dealer) {
+                            items: this.dealer.dealers.map((Dealer dealer) {
                               return DropdownMenuItem(
                                 value: dealer.name,
                                 child: Text(dealer.name),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/cart.dart' as cart_controller;
-import 'package:winery_shop/screens/order.dart';
+import '../controllers/cart.dart' as cart_controller;
+import '../screens/order.dart';
 
 class Cart extends StatefulWidget {
   const Cart({super.key});
@@ -43,14 +43,15 @@ class _CartState extends State<Cart> {
         ],
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        padding: const EdgeInsets.all(10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.end,
           spacing: 10,
           children: [
             Obx(
               () => Text(
-                'Total: Rs.${cartController.cart.value.total.toStringAsFixed(2)}/-',
+                'Total: Rs ${cartController.cart.value.total.toStringAsFixed(2)}/-',
                 style: TextStyle(fontSize: 20),
               ),
             ),
@@ -76,12 +77,22 @@ class _CartState extends State<Cart> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 5,
+                        horizontal: 10,
+                      ),
                       hoverColor: Colors.brown,
                       title: Text(
-                        cartController.cart.value.products[index].name,
+                        cartController
+                            .cart
+                            .value
+                            .products[index]
+                            .name
+                            .capitalizeFirst!,
+                        style: TextStyle(fontSize: 20),
                       ),
                       subtitle: Text(
-                        '${cartController.cart.value.products[index].mrp.toStringAsFixed(2)} x ${cartController.cart.value.products[index].qty}',
+                        'Per piece: ${cartController.cart.value.products[index].mrp.toStringAsFixed(2)}\nItem total: ${(cartController.cart.value.products[index].mrp * cartController.cart.value.products[index].qty).toStringAsFixed(2)}',
                       ),
                       leading: IconButton(
                         onPressed: () => cartController.removeItem(

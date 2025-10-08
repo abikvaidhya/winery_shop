@@ -1,26 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/models/dealer.dart';
-import 'package:winery_shop/models/expense.dart' as model_expense;
-import 'package:winery_shop/controllers/expenses.dart' as controller_expense;
-import 'package:winery_shop/controllers/dealer.dart' as controller_dealer;
+import '../controllers/inventory.dart' as controller_inventory;
+import '../controllers/product.dart';
+import '../models/dealer.dart';
+import '../models/product.dart' as model_product;
+import '../models/purchase_order.dart' as model_purchase;
+import '../controllers/purchase_order.dart' as controller_purchase_order;
+import '../controllers/dealer.dart' as controller_dealer;
+import '../screens/home.dart';
 
-class Expense extends StatefulWidget {
-  const Expense({super.key});
+class PurchaseOrder extends StatefulWidget {
+  const PurchaseOrder({super.key});
 
   @override
-  State<Expense> createState() => _ExpenseState();
+  State<PurchaseOrder> createState() => _PurchaseOrderState();
 }
 
-class _ExpenseState extends State<Expense> {
+class _PurchaseOrderState extends State<PurchaseOrder> {
   final _formKey = GlobalKey<FormState>();
-  controller_expense.Expense expense = Get.put(controller_expense.Expense());
+  Product product = Get.find<Product>();
+  controller_purchase_order.PurchaseOrder purchaseOrder = Get.put(
+    controller_purchase_order.PurchaseOrder(),
+  );
   controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
+  controller_inventory.Inventory inventory = Get.put(
+    controller_inventory.Inventory(),
+  );
 
   @override
   void dispose() {
     super.dispose();
-    Get.delete<controller_expense.Expense>();
+    Get.delete<controller_purchase_order.PurchaseOrder>();
     Get.delete<controller_dealer.Dealer>();
   }
 
@@ -28,7 +38,7 @@ class _ExpenseState extends State<Expense> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Expenses'),
+        title: Text('Purchase Order'),
         centerTitle: true,
         actions: [Icon(Icons.history)],
       ),
@@ -36,11 +46,16 @@ class _ExpenseState extends State<Expense> {
         padding: const EdgeInsets.only(bottom: 20.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 30,
           children: [
-            TextButton(
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+              ),
               onPressed: () async {
-                if (expense.expense.value.items.isNotEmpty) {
-                  await expense
+                if (purchaseOrder.expense.value.items.isNotEmpty) {
+                  await purchaseOrder
                       .postSummary()
                       .then((e) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -48,7 +63,7 @@ class _ExpenseState extends State<Expense> {
                             content: const Text('Order summary posted!'),
                           ),
                         );
-                        Get.back();
+                        Get.offAll(() => Home());
                       })
                       .catchError((e) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -59,7 +74,28 @@ class _ExpenseState extends State<Expense> {
                       });
                 }
               },
-              child: Text('Save'),
+              icon: Icon(Icons.save, color: Colors.white, size: 24),
+              label: Text(
+                'Save',
+                style: const TextStyle(color: Colors.white, fontSize: 22),
+              ),
+            ),
+
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
+              ),
+              onPressed: purchaseOrder.calculateSummary,
+              icon: Icon(
+                Icons.calculate_outlined,
+                color: Colors.white,
+                size: 24,
+              ),
+              label: Text(
+                'Summarize',
+                style: const TextStyle(color: Colors.white, fontSize: 22),
+              ),
             ),
           ],
         ),
@@ -89,9 +125,19 @@ class _ExpenseState extends State<Expense> {
                             child: DropdownButtonHideUnderline(
                               child: Obx(
                                 () => DropdownButton(
-                                  value: expense.dealer.value.text.isEmpty
+                                  value:
+                                      purchaseOrder
+                                          .expense
+                                          .value
+                                          .dealer
+                                          .value
+                                          .isEmpty
                                       ? null
-                                      : expense.dealer.value.text,
+                                      : purchaseOrder
+                                            .expense
+                                            .value
+                                            .dealer
+                                            .value,
                                   padding: EdgeInsets.symmetric(horizontal: 15),
                                   isExpanded: false,
                                   hint: Text(
@@ -108,14 +154,12 @@ class _ExpenseState extends State<Expense> {
                                     );
                                   }).toList(),
                                   onChanged: (String? newValue) {
-                                    expense.dealer.value.text = newValue!;
-                                    expense.expense.value.dealer(
-                                      expense.dealer.value.text,
+                                    purchaseOrder.expense.value.dealer(
+                                      newValue,
                                     );
                                     debugPrint(
-                                      '>> selected vendor: ${expense.dealer.value.text}',
+                                      '>> selected vendor: ${purchaseOrder.expense.value.dealer.value}',
                                     );
-                                    expense.dealer.refresh();
                                   },
                                 ),
                               ),
@@ -135,7 +179,7 @@ class _ExpenseState extends State<Expense> {
                                 child: Obx(
                                   () => TextFormField(
                                     keyboardType: TextInputType.number,
-                                    controller: expense.bill.value,
+                                    controller: purchaseOrder.bill.value,
                                     textInputAction: TextInputAction.next,
                                     decoration: InputDecoration(
                                       labelText: 'Bill No',
@@ -157,7 +201,7 @@ class _ExpenseState extends State<Expense> {
                                 child: Obx(
                                   () => TextFormField(
                                     keyboardType: TextInputType.number,
-                                    controller: expense.cheque.value,
+                                    controller: purchaseOrder.cheque.value,
                                     textInputAction: TextInputAction.next,
                                     decoration: InputDecoration(
                                       labelText: 'Cheque Number',
@@ -203,8 +247,11 @@ class _ExpenseState extends State<Expense> {
                                 ),
                                 Obx(
                                   () => ListView.builder(
-                                    itemCount:
-                                        expense.expense.value.items.length,
+                                    itemCount: purchaseOrder
+                                        .expense
+                                        .value
+                                        .items
+                                        .length,
                                     shrinkWrap: true,
                                     physics: AlwaysScrollableScrollPhysics(),
                                     itemBuilder: (BuildContext context, int index) {
@@ -212,28 +259,32 @@ class _ExpenseState extends State<Expense> {
                                         leading: IconButton(
                                           icon: Icon(Icons.delete),
                                           onPressed: () {
-                                            expense.expense.value.items
+                                            purchaseOrder.expense.value.items
                                                 .removeAt(index);
                                           },
                                         ),
                                         title: Text(
-                                          expense
+                                          purchaseOrder
                                               .expense
                                               .value
                                               .items[index]
-                                              .name
-                                              .value,
+                                              .name,
                                           style: TextStyle(fontSize: 18),
                                         ),
                                         subtitle: Text(
-                                          '${expense.expense.value.items[index].rate.toStringAsFixed(2)} (x${expense.expense.value.items[index].qty.toString()})',
+                                          '${purchaseOrder.expense.value.items[index].retailPrice.toStringAsFixed(2)} (x${purchaseOrder.expense.value.items[index].qty.toString()})',
                                         ),
                                         trailing: Text(
-                                          expense
-                                              .expense
-                                              .value
-                                              .items[index]
-                                              .total
+                                          (purchaseOrder
+                                                      .expense
+                                                      .value
+                                                      .items[index]
+                                                      .retailPrice *
+                                                  purchaseOrder
+                                                      .expense
+                                                      .value
+                                                      .items[index]
+                                                      .qty)
                                               .toStringAsFixed(2),
                                           style: TextStyle(fontSize: 18),
                                         ),
@@ -245,178 +296,168 @@ class _ExpenseState extends State<Expense> {
                             ),
                           ),
                           Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              spacing: 10,
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      keyboardType: TextInputType.number,
-                                      controller: expense.grossTotal.value,
-                                      textInputAction: TextInputAction.next,
-                                      readOnly: true,
-                                      decoration: InputDecoration(
-                                        hintText: '34567.45',
-                                        labelText: 'Gross Total',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                spacing: 10,
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
+                                    ),
+                                    child: Obx(
+                                      () => TextFormField(
+                                        keyboardType: TextInputType.number,
+                                        controller:
+                                            purchaseOrder.grossTotal.value,
+                                        textInputAction: TextInputAction.next,
+                                        readOnly: true,
+                                        decoration: InputDecoration(
+                                          hintText: '34567.45',
+                                          labelText: 'Gross Total',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
                                         ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      keyboardType: TextInputType.number,
-                                      controller: expense.totalDiscount.value,
-                                      textInputAction: TextInputAction.next,
-                                      decoration: InputDecoration(
-                                        labelText: 'Discount (%)',
-                                        hintText: '2.5',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
-                                      ),
-                                      onFieldSubmitted: (v) =>
-                                          expense.calculateSummary,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
                                     ),
-                                  ),
-                                ),
-
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      keyboardType: TextInputType.number,
-                                      controller:
-                                          expense.totalDiscountAmount.value,
-                                      textInputAction: TextInputAction.next,
-                                      readOnly: true,
-                                      onTap: expense.calculateSummary,
-                                      decoration: InputDecoration(
-                                        labelText: 'Discount Amount',
-                                        hintText: '345',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
+                                    child: Obx(
+                                      () => TextFormField(
+                                        keyboardType: TextInputType.number,
+                                        controller:
+                                            purchaseOrder.totalDiscount.value,
+                                        textInputAction: TextInputAction.next,
+                                        decoration: InputDecoration(
+                                          labelText: 'Discount (%)',
+                                          hintText: '2.5',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
                                         ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
+                                        onFieldSubmitted: (v) =>
+                                            purchaseOrder.calculateSummary,
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      keyboardType: TextInputType.number,
-                                      controller: expense.vatAmount.value,
-                                      textInputAction: TextInputAction.next,
-                                      onFieldSubmitted: (v) =>
-                                          expense.calculateSummary,
-                                      decoration: InputDecoration(
-                                        hintText: '125.5',
-                                        labelText: 'VAT (13%)',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
+                                    ),
+                                    child: Obx(
+                                      () => TextFormField(
+                                        keyboardType: TextInputType.number,
+                                        controller: purchaseOrder
+                                            .totalDiscountAmount
+                                            .value,
+                                        textInputAction: TextInputAction.next,
+                                        readOnly: true,
+                                        onTap: purchaseOrder.calculateSummary,
+                                        decoration: InputDecoration(
+                                          labelText: 'Discount Amount',
+                                          hintText: '345',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
                                         ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      keyboardType: TextInputType.number,
-                                      controller: expense.roundOff.value,
-                                      textInputAction: TextInputAction.next,
-                                      onFieldSubmitted: (v) =>
-                                          expense.calculateSummary,
-                                      decoration: InputDecoration(
-                                        labelText: 'Round Off',
-                                        hintText: '265.7',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
+                                    ),
+                                    child: Obx(
+                                      () => TextFormField(
+                                        keyboardType: TextInputType.number,
+                                        controller:
+                                            purchaseOrder.vatAmount.value,
+                                        textInputAction: TextInputAction.next,
+                                        onFieldSubmitted: (v) =>
+                                            purchaseOrder.calculateSummary,
+                                        decoration: InputDecoration(
+                                          hintText: '125.5',
+                                          labelText: 'VAT (13%)',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
                                         ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Obx(
-                                    () => TextFormField(
-                                      onTap: expense.calculateSummary,
-                                      keyboardType: TextInputType.number,
-                                      controller: expense.grossTotal.value,
-                                      textInputAction: TextInputAction.done,
-                                      readOnly: true,
-                                      decoration: InputDecoration(
-                                        hintText: '46500.00',
-                                        labelText: 'Net Total',
-                                        hintStyle: TextStyle(
-                                          fontStyle: FontStyle.italic,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
+                                    ),
+                                    child: Obx(
+                                      () => TextFormField(
+                                        keyboardType: TextInputType.number,
+                                        controller:
+                                            purchaseOrder.roundOff.value,
+                                        textInputAction: TextInputAction.next,
+                                        onFieldSubmitted: (v) =>
+                                            purchaseOrder.calculateSummary,
+                                        decoration: InputDecoration(
+                                          labelText: 'Round Off',
+                                          hintText: '265.7',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
                                         ),
-                                        contentPadding: EdgeInsets.all(15),
-                                        border: InputBorder.none,
                                       ),
                                     ),
                                   ),
-                                ),
 
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 15,
-                                      horizontal: 30,
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
+                                    ),
+                                    child: Obx(
+                                      () => TextFormField(
+                                        onTap: purchaseOrder.calculateSummary,
+                                        keyboardType: TextInputType.number,
+                                        controller:
+                                            purchaseOrder.netTotal.value,
+                                        textInputAction: TextInputAction.done,
+                                        readOnly: true,
+                                        decoration: InputDecoration(
+                                          hintText: '46500.00',
+                                          labelText: 'Net Total',
+                                          hintStyle: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                          contentPadding: EdgeInsets.all(15),
+                                          border: InputBorder.none,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  onPressed: expense.calculateSummary,
-                                  child: Text(
-                                    'Summarize',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 22,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -426,7 +467,7 @@ class _ExpenseState extends State<Expense> {
                 ),
               ),
             ),
-            SizedBox(height: 40),
+            // SizedBox(height: 40),
           ],
         ),
       ),
@@ -441,7 +482,10 @@ class _ExpenseState extends State<Expense> {
         disc = TextEditingController(text: '0.0').obs,
         total = TextEditingController().obs;
 
-    controller_expense.Expense expenses = Get.put(controller_expense.Expense());
+    controller_purchase_order.PurchaseOrder expenses = Get.put(
+      controller_purchase_order.PurchaseOrder(),
+    );
+    model_product.Product? tempProduct;
 
     Get.bottomSheet(
       SingleChildScrollView(
@@ -460,22 +504,35 @@ class _ExpenseState extends State<Expense> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.brown),
                         ),
-                        child: TextFormField(
-                          controller: name.value,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            hintText: 'Barahsinghe Pilsner 650ml',
-                            labelText: 'Name',
-                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                            contentPadding: EdgeInsets.all(15),
-                            border: InputBorder.none,
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter item name!';
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 5,
+                        ),
+                        child: Autocomplete<model_product.Product>(
+                          optionsBuilder: (TextEditingValue textEditingValue) {
+                            if (textEditingValue.text == '') {
+                              return const Iterable<
+                                model_product.Product
+                              >.empty();
                             }
-                            return null;
+                            return product.allProducts.where((
+                              model_product.Product product,
+                            ) {
+                              return (product.name.toLowerCase().contains(
+                                textEditingValue.text.toLowerCase(),
+                              ));
+                            });
                           },
+                          displayStringForOption:
+                              (model_product.Product product) => product.name,
+                          onSelected: (model_product.Product selection) {
+                            tempProduct = selection;
+                            name.value.text = selection.name;
+                            rate.value.text = selection.retailPrice
+                                .toStringAsFixed(2);
+                            debugPrint('You just selected ${selection.name}');
+                          },
+                          // textEditingController: name.value,
                         ),
                       ),
                       Container(
@@ -613,16 +670,16 @@ class _ExpenseState extends State<Expense> {
                               ),
                             ),
                             onPressed: () {
-                              if (formKey.currentState!.validate()) {
-                                model_expense.ExpenseProduct
-                                item = model_expense.ExpenseProduct(
-                                  name: name.value.text.obs,
-                                  qty: (int.parse(qty.value.text)).obs,
-                                  rate: (double.parse(rate.value.text)).obs,
-                                  discount: (double.parse(disc.value.text)).obs,
-                                  total: (double.parse(total.value.text)).obs,
-                                );
-                                expenses.expense.value.items.add(item);
+                              if (formKey.currentState!.validate() &&
+                                  tempProduct != null) {
+                                tempProduct!.stock =
+                                    int.tryParse(qty.value.text) ??
+                                    tempProduct!.stock;
+                                tempProduct!.retailPrice =
+                                    double.tryParse(rate.value.text) ??
+                                    tempProduct!.retailPrice;
+
+                                expenses.expense.value.items.add(tempProduct!);
                                 expenses.calculateSummary();
                                 expenses.expense.refresh();
                                 Get.back();
