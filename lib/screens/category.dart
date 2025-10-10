@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/product.dart';
+import 'cart.dart';
 
 class Category extends StatefulWidget {
   const Category({super.key, required this.category});
@@ -16,7 +17,6 @@ class _CategoryState extends State<Category> {
   final searchKey = GlobalKey<FormState>();
   Product productController = Get.find<Product>();
 
-
   @override
   void dispose() {
     productController.searchController.value.clear();
@@ -27,7 +27,15 @@ class _CategoryState extends State<Category> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category)),
+      appBar: AppBar(
+        title: Text(widget.category),
+        actions: [
+          IconButton(
+            onPressed: () => Get.off(() => Cart()),
+            icon: Icon(Icons.shopping_cart, size: 35),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0),

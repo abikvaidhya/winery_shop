@@ -4,7 +4,6 @@ import '../controllers/inventory.dart' as controller_inventory;
 import '../controllers/product.dart';
 import '../models/dealer.dart';
 import '../models/product.dart' as model_product;
-import '../models/purchase_order.dart' as model_purchase;
 import '../controllers/purchase_order.dart' as controller_purchase_order;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../screens/home.dart';
@@ -476,6 +475,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
 
   displayBottomSheet() {
     final formKey = GlobalKey<FormState>();
+    FocusNode focusNode = FocusNode();
     Rx<TextEditingController> name = TextEditingController().obs,
         qty = TextEditingController().obs,
         rate = TextEditingController().obs,
@@ -532,7 +532,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 .toStringAsFixed(2);
                             debugPrint('You just selected ${selection.name}');
                           },
-                          // textEditingController: name.value,
+                          focusNode: focusNode,
+                          textEditingController: name.value,
                         ),
                       ),
                       Container(

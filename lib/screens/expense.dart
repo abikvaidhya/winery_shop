@@ -15,6 +15,7 @@ class Expense extends StatefulWidget {
 
 class _ExpenseState extends State<Expense> {
   final _formKey = GlobalKey<FormState>();
+  final FocusNode _focusNode = FocusNode();
   controller_expense.Expense expense = Get.put(controller_expense.Expense());
   controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
 
@@ -58,6 +59,8 @@ class _ExpenseState extends State<Expense> {
                           ),
                         );
                       });
+                } else {
+                  debugPrint('>> ${expense.dealer.value.text}');
                 }
               },
               child: Text('Save'),
@@ -87,35 +90,36 @@ class _ExpenseState extends State<Expense> {
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: Colors.brown),
                             ),
-                            child: DropdownButtonHideUnderline(
-                              child: Obx(
-                                () => DropdownButton(
-                                  value: expense.expense.dealer.value.isEmpty
-                                      ? null
-                                      : expense.expense.dealer.value,
-                                  padding: EdgeInsets.symmetric(horizontal: 15),
-                                  isExpanded: false,
-                                  hint: Text(
-                                    'Select vendor',
-                                    style: TextStyle(
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                  icon: const Icon(Icons.keyboard_arrow_down),
-                                  items: dealer.dealers.map((Dealer dealer) {
-                                    return DropdownMenuItem(
-                                      value: dealer.name,
-                                      child: Text(dealer.name),
-                                    );
-                                  }).toList(),
-                                  onChanged: (String? newValue) {
-                                    expense.expense.dealer(newValue);
-                                    debugPrint(
-                                      '>> selected vendor: ${expense.expense.dealer.value}',
-                                    );
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 5,
+                            ),
+                            child: Autocomplete<Dealer>(
+                              focusNode: _focusNode,
+                              textEditingController: expense.dealer.value,
+                              optionsBuilder:
+                                  (TextEditingValue textEditingValue) {
+                                    if (textEditingValue.text == '') {
+                                      return const Iterable<Dealer>.empty();
+                                    }
+                                    return dealer.dealers.where((
+                                      Dealer dealer,
+                                    ) {
+                                      return (dealer.name
+                                          .toLowerCase()
+                                          .contains(
+                                            textEditingValue.text.toLowerCase(),
+                                          ));
+                                    });
                                   },
-                                ),
-                              ),
+                              displayStringForOption: (Dealer dealer) =>
+                                  dealer.name,
+                              onSelected: (Dealer selection) {
+                                expense.expense.dealer.value = selection.name;
+                                debugPrint(
+                                  'You just selected ${selection.name}',
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -410,7 +414,7 @@ class _ExpenseState extends State<Expense> {
                           controller: name.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            hintText: 'Barahsinghe Pilsner 650ml',
+                            hintText: 'Yonex Stapler',
                             labelText: 'Name',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),
                             contentPadding: EdgeInsets.all(15),
@@ -434,7 +438,7 @@ class _ExpenseState extends State<Expense> {
                           controller: qty.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            hintText: '24',
+                            hintText: '2',
                             labelText: 'Quantity',
                             hintStyle: TextStyle(fontStyle: FontStyle.italic),
                             contentPadding: EdgeInsets.all(15),

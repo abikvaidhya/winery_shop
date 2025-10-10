@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/dependencies.dart';
-import '../models/dealer.dart';
 import '../models/expense.dart' as model_expense;
 
 class Expense extends GetxController {
@@ -9,7 +8,8 @@ class Expense extends GetxController {
       grossTotalSummary = 0.0.obs,
       discTotalSummary = 0.0.obs;
   SB sb = SB.instance;
-  Rx<TextEditingController> bill = TextEditingController().obs,
+  Rx<TextEditingController> dealer = TextEditingController().obs,
+      bill = TextEditingController().obs,
       grossTotal = TextEditingController().obs,
       totalDiscount = TextEditingController(text: '0.0').obs,
       totalDiscountAmount = TextEditingController(text: '0.0').obs,

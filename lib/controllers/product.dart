@@ -14,10 +14,10 @@ class Product extends GetxController {
   @override
   onInit() {
     super.onInit();
-    getAllItems();
+    fetchAllProducts();
   }
 
-  getAllItems() async {
+  fetchAllProducts() async {
     loadingProducts(true);
     allProducts.clear();
     try {

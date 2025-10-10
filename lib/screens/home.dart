@@ -62,12 +62,20 @@ class _HomeState extends State<Home> {
                     ),
                     Divider(indent: 20, endIndent: 20),
                     ListTile(
-                      title: Text('Purchase/Sales Order'),
+                      title: Text('Purchase Order'),
                       trailing: Icon(Icons.add),
                       onTap: () => Get.to(() => PurchaseOrder()),
                     ),
                     ListTile(
-                      title: Text('Purchase/Sales Order Report'),
+                      title: Text('Purchase Order Report'),
+                      trailing: Icon(Icons.line_axis_sharp),
+                      onTap: () => Get.to(() => SalesOrder()),
+                    ),
+
+                    Divider(indent: 20, endIndent: 20),
+
+                    ListTile(
+                      title: Text('Sales Order Report'),
                       trailing: Icon(Icons.line_axis_sharp),
                       onTap: () => Get.to(() => SalesOrder()),
                     ),
@@ -90,7 +98,10 @@ class _HomeState extends State<Home> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    onPressed: () => productController.getAllItems(),
+                    onPressed: () {
+                      categoriesController.fetchAllCategories();
+                      productController.fetchAllProducts();
+                    },
                     icon: Icon(Icons.refresh),
                   ),
                   IconButton(
@@ -140,7 +151,9 @@ class _HomeState extends State<Home> {
                             ),
                           ),
                           onFieldSubmitted: (value) {
-                            if (value.trim().isNotEmpty) {
+                            if (value
+                                .trim()
+                                .isNotEmpty) {
                               productController.fetchProduct();
                             } else {
                               productController.products.clear();
@@ -154,30 +167,30 @@ class _HomeState extends State<Home> {
               ),
 
               Obx(
-                () =>
-                    productController.loadingProducts.value ||
-                        categoriesController.loadingCategories.value
+                    () =>
+                productController.loadingProducts.value ||
+                    categoriesController.loadingCategories.value
                     ? Center(child: CircularProgressIndicator())
                     : productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
-                        itemCount: productController.products.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          return ProductsTile(
-                            product: productController.products[index],
-                          );
-                        },
-                        separatorBuilder: (BuildContext context, int index) {
-                          return SizedBox(height: 20);
-                        },
-                      )
+                  itemCount: productController.products.length,
+                  shrinkWrap: true,
+                  itemBuilder: (BuildContext context, int index) {
+                    return ProductsTile(
+                      product: productController.products[index],
+                    );
+                  },
+                  separatorBuilder: (BuildContext context, int index) {
+                    return SizedBox(height: 20);
+                  },
+                )
                     : Wrap(
-                        alignment: WrapAlignment.center,
-                        children: [
-                          for (Category i in categoriesController.categories)
-                            CategoryTile(category: i.name),
-                        ],
-                      ),
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (Category i in categoriesController.categories)
+                      CategoryTile(category: i.name),
+                  ],
+                ),
               ),
 
               SizedBox(height: 40),

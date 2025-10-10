@@ -125,9 +125,11 @@ class _LoginState extends State<Login> {
     await login
         .login()
         .then((e) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: const Text('Yay! Login success!')));
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: const Text('Yay! Login success!')),
+            );
+          }
           Get.offAll(() => Home());
         })
         .catchError((e) {

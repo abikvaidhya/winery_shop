@@ -33,10 +33,10 @@ class _ProductDetailState extends State<ProductDetail> {
       inventory.name.value.text = widget.product!.name;
       inventory.landingPrice.value.text = widget.product!.retailPrice
           .toStringAsFixed(2);
-      inventory.retailPrice.value.text = (
-        double.parse(inventory.landingPrice.value.text) +
-            (0.13 * double.parse(inventory.landingPrice.value.text)),
-      ).toString();
+      inventory.retailPrice.value.text =
+          (double.parse(inventory.landingPrice.value.text) +
+                  (0.13 * double.parse(inventory.landingPrice.value.text)))
+              .toStringAsFixed(2);
       inventory.mrp.value.text = widget.product!.mrp.toStringAsFixed(2);
       inventory.category.value.text = widget.product!.category;
       inventory.dealer.value.text = widget.product!.dealer;
@@ -53,99 +53,130 @@ class _ProductDetailState extends State<ProductDetail> {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 10.0),
-        child: Row(
-          spacing: 30,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
-              ),
-              onPressed: () {
-                inventory.name.value.clear();
-                inventory.landingPrice.value.clear();
-                inventory.mrp.value.clear();
-                inventory.category.value.clear();
-                inventory.dealer.value.clear();
-                inventory.stock.value.clear();
-                Get.back();
-              },
-              child: Text(
-                'Cancel',
-                style: const TextStyle(color: Colors.white, fontSize: 22),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                padding: EdgeInsets.symmetric(vertical: 15, horizontal: 30),
-              ),
-              onPressed: () async {
-                if (widget.product == null) {
-                  await inventory
-                      .addNewItem(
-                        product: Product(
-                          id: -1,
-                          qty: int.parse(inventory.stock.value.text),
-                          stock: int.parse(inventory.stock.value.text),
-                          name: inventory.name.value.text,
-                          dealer: inventory.dealer.value.text,
-                          category: inventory.category.value.text,
-                          retailPrice: double.parse(
-                            inventory.landingPrice.value.text,
-                          ),
-                          mrp: double.parse(inventory.mrp.value.text),
+        child: Obx(
+          () => Row(
+            spacing: 30,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: (inventory.processing.value)
+                ? [CircularProgressIndicator()]
+                : [
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        padding: EdgeInsets.symmetric(
+                          vertical: 15,
+                          horizontal: 30,
                         ),
-                      )
-                      .then((e) {
-                        if (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: const Text(
-                                'Yay! Item updated successfully!',
-                              ),
-                            ),
-                          );
-                          Future.delayed(const Duration(seconds: 1), () {
-                            Get.back();
-                          });
+                      ),
+                      onPressed: () {
+                        inventory.name.value.clear();
+                        inventory.landingPrice.value.clear();
+                        inventory.mrp.value.clear();
+                        inventory.category.value.clear();
+                        inventory.dealer.value.clear();
+                        inventory.stock.value.clear();
+                        Get.back();
+                      },
+                      child: Text(
+                        'Cancel',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        padding: EdgeInsets.symmetric(
+                          vertical: 15,
+                          horizontal: 30,
+                        ),
+                      ),
+                      onPressed: () async {
+                        if (widget.product == null) {
+                          await inventory
+                              .addNewItem(
+                                product: Product(
+                                  id: -1,
+                                  qty: int.parse(inventory.stock.value.text),
+                                  stock: int.parse(inventory.stock.value.text),
+                                  name: inventory.name.value.text,
+                                  dealer: inventory.dealer.value.text,
+                                  category: inventory.category.value.text,
+                                  retailPrice: double.parse(
+                                    inventory.landingPrice.value.text,
+                                  ),
+                                  mrp: double.parse(inventory.mrp.value.text),
+                                ),
+                              )
+                              .then((e) {
+                                if (e) {
+                                  inventory.name.value.clear();
+                                  inventory.landingPrice.value.clear();
+                                  inventory.mrp.value.clear();
+                                  inventory.category.value.clear();
+                                  inventory.dealer.value.clear();
+                                  inventory.stock.value.clear();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Text(
+                                        'Yay! New item added!',
+                                      ),
+                                    ),
+                                  );
+                                  Get.back();
+                                }
+                              });
+                        } else {
+                          await inventory
+                              .updateItem(
+                                product: Product(
+                                  id: widget.product!.id,
+                                  qty: int.parse(inventory.stock.value.text),
+                                  stock: int.parse(inventory.stock.value.text),
+                                  name: inventory.name.value.text,
+                                  dealer: inventory.dealer.value.text,
+                                  category: inventory.category.value.text,
+                                  retailPrice: double.parse(
+                                    inventory.landingPrice.value.text,
+                                  ),
+                                  mrp: double.parse(inventory.mrp.value.text),
+                                ),
+                              )
+                              .then((e) {
+                                inventory.name.value.clear();
+                                inventory.landingPrice.value.clear();
+                                inventory.mrp.value.clear();
+                                inventory.category.value.clear();
+                                inventory.dealer.value.clear();
+                                inventory.stock.value.clear();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: const Text('Item updated!'),
+                                  ),
+                                );
+                                Get.back();
+                              })
+                              .catchError((e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error! ${e.toString()}'),
+                                  ),
+                                );
+                              });
                         }
-                      });
-                } else {
-                  await inventory
-                      .updateItem(
-                        product: Product(
-                          id: widget.product!.id,
-                          qty: int.parse(inventory.stock.value.text),
-                          stock: int.parse(inventory.stock.value.text),
-                          name: inventory.name.value.text,
-                          dealer: inventory.dealer.value.text,
-                          category: inventory.category.value.text,
-                          retailPrice: double.parse(
-                            inventory.landingPrice.value.text,
-                          ),
-                          mrp: double.parse(inventory.mrp.value.text),
+                      },
+                      child: Text(
+                        (widget.product == null) ? 'Save' : 'Update',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
                         ),
-                      )
-                      .then((e) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: const Text('Item updated!')),
-                        );
-                      })
-                      .catchError((e) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Error! ${e.toString()}')),
-                        );
-                      });
-                }
-              },
-              child: Text(
-                (widget.product == null) ? 'Save' : 'Update',
-                style: const TextStyle(color: Colors.white, fontSize: 22),
-              ),
-            ),
-          ],
+                      ),
+                    ),
+                  ],
+          ),
         ),
       ),
       body: Padding(
@@ -246,13 +277,15 @@ class _ProductDetailState extends State<ProductDetail> {
                       child: Obx(
                         () => TextFormField(
                           onTap: () {
-                            inventory.retailPrice.value.text = (
-                              double.parse(inventory.landingPrice.value.text) +
-                                  (0.13 *
-                                      double.parse(
-                                        inventory.landingPrice.value.text,
-                                      )),
-                            ).toString();
+                            inventory.retailPrice.value.text =
+                                (double.parse(
+                                          inventory.landingPrice.value.text,
+                                        ) +
+                                        (0.13 *
+                                            double.parse(
+                                              inventory.landingPrice.value.text,
+                                            )))
+                                    .toStringAsFixed(2);
                           },
                           keyboardType: TextInputType.number,
                           controller: inventory.retailPrice.value,
@@ -380,7 +413,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                             icon: const Icon(Icons.keyboard_arrow_down),
-                            items: this.dealer.dealers.map((Dealer dealer) {
+                            items: dealer.dealers.map((Dealer dealer) {
                               return DropdownMenuItem(
                                 value: dealer.name,
                                 child: Text(dealer.name),
