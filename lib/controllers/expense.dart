@@ -15,7 +15,7 @@ class Expense extends GetxController {
       totalDiscountAmount = TextEditingController(text: '0.0').obs,
       roundOff = TextEditingController(text: '0.0').obs,
       netTotal = TextEditingController().obs;
-  RxBool loading = true.obs, processing = false.obs;
+  RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
   RxList<model_expense.Expense> expenseList = <model_expense.Expense>[].obs;
   model_expense.Expense expense = model_expense.Expense(
     netTotal: 0.0.obs,
@@ -31,12 +31,17 @@ class Expense extends GetxController {
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
+  RxDouble netOut = 0.0.obs; // total net amount
+  RxInt totalItems =
+          0.obs, // total of all items, not their quantity
+      totalQuantity = 0.obs; // sum of total quantity of each items sold
 
   Future<bool> postExpense() async {
     processing(true);
     debugPrint('>> preparing expense model');
     try {
       expense.billNumber(bill.value.text);
+      expense.dealer(dealer.value.text);
       expense.grossTotal(double.parse(grossTotal.value.text));
       expense.discount(double.parse(totalDiscount.value.text));
       expense.discountAmount(double.parse(totalDiscountAmount.value.text));
@@ -77,7 +82,7 @@ class Expense extends GetxController {
     netTotal.value.text = discountedTotal.toStringAsFixed(2);
   }
 
-  Future<bool> fetchReport() async {
+  Future<bool> fetchSummary() async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
@@ -86,12 +91,16 @@ class Expense extends GetxController {
       await sb.supabase.client
           .from('expense_summary')
           .select()
-          .gte('created_at', dateRange.value.start.toIso8601String())
-          .lte('created_at', dateRange.value.end.toIso8601String())
+          .gte('created_at', dateRange.value.start.toString())
+          .lte(
+            'created_at',
+            dateRange.value.end.add(Duration(days: 1)).toString(),
+          )
           .then((val) {
             expenseList(
               val.map((e) => model_expense.Expense.fromJson(e)).toList(),
             );
+            createSummary();
           })
           .catchError((e) => throw e);
     } catch (e) {
@@ -108,5 +117,28 @@ class Expense extends GetxController {
       }
     }
     return true;
+  }
+
+  createSummary() {
+    netOut(0.0);
+
+    totalItems(0);
+    totalQuantity(0);
+
+    for (var o in expenseList) {
+      netOut.value += o.netTotal.value;
+
+      totalItems.value += o.items.length;
+
+      for (var i in o.items) {
+        totalQuantity.value += i.qty.value;
+      }
+    }
+
+    debugPrint('>> Sales Order Summary:');
+    debugPrint('>> total orders: ${expenseList.length}');
+    debugPrint('>> total items: ${totalItems.value}');
+    debugPrint('>> total quantity: ${totalQuantity.value}');
+    debugPrint('>> net total: ${netOut.value}');
   }
 }

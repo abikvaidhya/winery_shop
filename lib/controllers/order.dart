@@ -21,11 +21,12 @@ class Order extends GetxController {
         grossTotal: cart.grossTotal.value + (0.13 * cart.grossTotal.value),
         total: cart.total.value,
         discount: cart.discount.value,
-        discountAmount: cart.discountAmount.value,
+        // discountAmount: cart.discountAmount.value,
         netTotal: cart.total.value - cart.discountAmount.value,
         remarks: 'cash',
         type: 'store',
         userId: sb.supabase.client.auth.currentUser!.id,
+        createdAt: DateTime.now(),
       );
 
       await sb.supabase.client

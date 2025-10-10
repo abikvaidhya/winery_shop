@@ -7,12 +7,14 @@ class Order {
   Map<String, int> products = {};
   double total = 0.0,
       discount = 0.0,
-      discountAmount = 0.0,
-      netTotal = 0.0,
+          // discountAmount = 0.0,
+          netTotal =
+          0.0,
       grossTotal = 0.0;
 
   String remarks = '', type = '';
   late var userId;
+  DateTime createdAt = DateTime.now();
 
   Order({
     required this.id,
@@ -20,24 +22,28 @@ class Order {
     required this.products,
     required this.total,
     required this.discount,
-    required this.discountAmount,
+    // required this.discountAmount,
     required this.netTotal,
     required this.grossTotal,
     required this.remarks,
     required this.type,
+    required this.createdAt,
   });
 
   Order.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     userId = json['by'];
-    products = {for (var v in json["items"]) v[0]: int.parse(v[1].toString())};
-    total = json['total'];
-    discount = json['discount'];
-    discountAmount = json['discount_amount'];
-    netTotal = json['net_total'];
-    grossTotal = json['gross_total'];
-    remarks = json['remarks'];
-    type = json['type'];
+    products = {
+      for (String v in json["items"])
+        v.split(':')[0]: int.parse(v.split(':')[1].toString()),
+    };
+    total = double.parse(json['total'].toString());
+    discount = double.parse(json['discount'].toString());
+    createdAt = DateTime.parse(json['created_at']);
+    netTotal = double.parse(json['net_total'].toString());
+    grossTotal = double.parse((json['gross_total'] ?? 0.0).toString());
+    remarks = json['remarks'].toString();
+    type = json['type'].toString();
   }
 
   Map<String, dynamic> toJson() {

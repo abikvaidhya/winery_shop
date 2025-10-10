@@ -16,13 +16,42 @@ class _ExpensesReportState extends State<ExpensesReport> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    expense.fetchReport();
+    expense.fetchSummary();
+  }
+
+  show() async {
+    await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(2025, 9, 25),
+          lastDate: DateTime.now(),
+          currentDate: DateTime.now(),
+          saveText: 'Done',
+        )
+        .then((result) {
+          if (result != null) {
+            expense.dateSelected(true);
+            debugPrint(
+              '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
+            );
+            expense.dateRange.value = result;
+            expense.fetchSummary();
+          }
+        })
+        .catchError((e) {
+          debugPrint('>> error picking date: ${e.toString()}');
+        });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Expense Report'), centerTitle: true),
+      appBar: AppBar(
+        title: Text('Expense Report'),
+        centerTitle: true,
+        actions: [
+          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
+        ],
+      ),
       body: Obx(
         () => expense.loading.value
             ? Center(child: CircularProgressIndicator())
@@ -31,7 +60,95 @@ class _ExpensesReportState extends State<ExpensesReport> {
                 child: Column(
                   spacing: 10,
                   children: [
-                    // Text('Net Total: ${}')
+                    SizedBox(
+                      height: 160,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              height: 130,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Total Days'),
+                                  Text(
+                                    '${expense.dateRange.value.duration.inDays + 1}',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              height: 130,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Net Expense'),
+                                  Text(
+                                    'Rs. ${expense.netOut.toStringAsFixed(2)}',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              height: 130,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Total Items Consumed'),
+                                  Text(
+                                    '${expense.totalItems.toString()} (${expense.totalQuantity.toString()})',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              height: 130,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Total Expenses Count'),
+                                  Text(expense.expenseList.length.toString()),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     Expanded(
                       child: ListView.separated(
                         itemCount: expense.expenseList.length,
