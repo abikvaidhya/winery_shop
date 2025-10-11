@@ -58,7 +58,8 @@ class _ExpensesReportState extends State<ExpensesReport> {
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 child: Column(
-                  spacing: 10,
+                  spacing: 20,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
                       height: 160,
@@ -149,6 +150,9 @@ class _ExpensesReportState extends State<ExpensesReport> {
                         ],
                       ),
                     ),
+                    Divider(endIndent: 10, indent: 10),
+                    Text(' Expenses', style: TextStyle(fontSize: 18)),
+                    // Divider(endIndent: 20, indent: 20),
                     Expanded(
                       child: ListView.separated(
                         itemCount: expense.expenseList.length,
