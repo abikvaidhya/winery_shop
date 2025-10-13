@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/constants.dart';
 import '../misc/dependencies.dart';
 import '../models/expense.dart' as model_expense;
 
@@ -49,7 +50,7 @@ class Expense extends GetxController {
       expense.netTotal(double.parse(netTotal.value.text));
 
       await sb.supabase.client
-          .from('expense_summary')
+          .from(expenses)
           .insert(model_expense.expenseToJson(expense))
           .catchError((e) => throw e);
       debugPrint('>> expense posted');
@@ -89,7 +90,7 @@ class Expense extends GetxController {
     netTotalSummary(0.0);
     try {
       await sb.supabase.client
-          .from('expense_summary')
+          .from(expenses)
           .select()
           .gte('created_at', dateRange.value.start.toString())
           .lte(

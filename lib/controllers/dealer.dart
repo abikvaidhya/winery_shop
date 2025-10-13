@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/dependencies.dart';
+import '../misc/constants.dart' as constants;
 import '../models/dealer.dart' as model_dealer;
 
 class Dealer extends GetxController {
@@ -19,7 +20,7 @@ class Dealer extends GetxController {
     loadingDealers(true);
     try {
       await sb.supabase.client
-          .from('dealers')
+          .from(constants.dealers)
           .select()
           .then((val) {
             dealers(val.map((e) => model_dealer.Dealer.fromJson(e)).toList());

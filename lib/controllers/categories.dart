@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/category.dart';
 import '../misc/dependencies.dart';
+import '../misc/constants.dart' as constants;
 
 class Categories extends GetxController {
   SB sb = SB.instance;
@@ -20,7 +21,7 @@ class Categories extends GetxController {
 
     try {
       await sb.supabase.client
-          .from('category')
+          .from(constants.categories)
           .select()
           .then((val) {
             categories(val.map((e) => getCategoryFromJson(e)).toList());

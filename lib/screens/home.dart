@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'profit_loss_report.dart';
+import '../screens/purchase_order_report.dart';
 import '../controllers/categories.dart';
 import '../controllers/product.dart';
 import '../screens/expense.dart';
 import '../screens/expense_report.dart';
-import '../screens/sales_order.dart';
+import '../screens/sales_order_report.dart';
 import '../models/category.dart';
 import '../screens/components/category_tile.dart';
 import '../screens/components/products_tile.dart';
@@ -41,9 +43,8 @@ class _HomeState extends State<Home> {
       drawer: SafeArea(
         child: Drawer(
           child: Column(
-            spacing: 10,
             children: [
-              SizedBox(height: 20),
+              SizedBox(height: 10),
               Text('Menu', style: TextStyle(fontSize: 20)),
               Divider(indent: 50, endIndent: 50),
               ListTile(
@@ -52,8 +53,8 @@ class _HomeState extends State<Home> {
                 onTap: () => Get.to(() => Inventory()),
               ),
               if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                Column(
-                  spacing: 10,
+                ListView(
+                  shrinkWrap: true,
                   children: [
                     ListTile(
                       title: Text('Inventory Report'),
@@ -69,15 +70,15 @@ class _HomeState extends State<Home> {
                     ListTile(
                       title: Text('Purchase Order Report'),
                       trailing: Icon(Icons.line_axis_sharp),
-                      onTap: () => Get.to(() => SalesOrder()),
+                      onTap: () => Get.to(() => PurchaseOrderReport()),
                     ),
 
                     Divider(indent: 20, endIndent: 20),
 
                     ListTile(
                       title: Text('Sales Order Report'),
-                      trailing: Icon(Icons.line_axis_sharp),
-                      onTap: () => Get.to(() => SalesOrder()),
+                      trailing: Icon(Icons.point_of_sale_sharp),
+                      onTap: () => Get.to(() => SalesOrderReport()),
                     ),
 
                     Divider(indent: 20, endIndent: 20),
@@ -91,27 +92,38 @@ class _HomeState extends State<Home> {
                       trailing: Icon(Icons.line_axis_sharp),
                       onTap: () => Get.to(() => ExpensesReport()),
                     ),
+
+                    Divider(indent: 20, endIndent: 20),
+                    ListTile(
+                      title: Text('Debit Note'),
+                      trailing: Icon(Icons.add),
+                      onTap: () => Get.to(() => Expense()),
+                    ),
+                    ListTile(
+                      title: Text('Debit Note History'),
+                      trailing: Icon(Icons.assignment_return),
+                      onTap: () => Get.to(() => Expense()),
+                    ),
                   ],
                 ),
               Spacer(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      categoriesController.fetchAllCategories();
-                      productController.fetchAllProducts();
-                    },
-                    icon: Icon(Icons.refresh),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      SB.instance.supabase.client.auth.signOut();
-                      Get.offAll(() => Login());
-                    },
-                    icon: Icon(Icons.logout),
-                  ),
-                ],
+              ListTile(
+                leading: IconButton(
+                  onPressed: () {
+                    categoriesController.fetchAllCategories();
+                  },
+                  icon: Icon(Icons.refresh),
+                ),
+
+                title: Text('P/L Report',textAlign: TextAlign.center,),
+                onTap: () => Get.to(() => ProfitLossReport()),
+                trailing: IconButton(
+                  onPressed: () {
+                    SB.instance.supabase.client.auth.signOut();
+                    Get.offAll(() => Login());
+                  },
+                  icon: Icon(Icons.logout),
+                ),
               ),
             ],
           ),
@@ -151,9 +163,7 @@ class _HomeState extends State<Home> {
                             ),
                           ),
                           onFieldSubmitted: (value) {
-                            if (value
-                                .trim()
-                                .isNotEmpty) {
+                            if (value.trim().isNotEmpty) {
                               productController.fetchProduct();
                             } else {
                               productController.products.clear();
@@ -167,30 +177,30 @@ class _HomeState extends State<Home> {
               ),
 
               Obx(
-                    () =>
-                productController.loadingProducts.value ||
-                    categoriesController.loadingCategories.value
+                () =>
+                    productController.loadingProducts.value ||
+                        categoriesController.loadingCategories.value
                     ? Center(child: CircularProgressIndicator())
                     : productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
-                  itemCount: productController.products.length,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return ProductsTile(
-                      product: productController.products[index],
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 20);
-                  },
-                )
+                        itemCount: productController.products.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ProductsTile(
+                            product: productController.products[index],
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return SizedBox(height: 20);
+                        },
+                      )
                     : Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (Category i in categoriesController.categories)
-                      CategoryTile(category: i.name),
-                  ],
-                ),
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (Category i in categoriesController.categories)
+                            CategoryTile(category: i.name),
+                        ],
+                      ),
               ),
 
               SizedBox(height: 40),

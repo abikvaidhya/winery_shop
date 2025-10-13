@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
-import '../controllers/sales_order.dart' as sales_order_controller;
+import '../controllers/order.dart' as order_controller;
+import '../screens/home.dart';
+import '../controllers/cart.dart';
 
 class SalesOrder extends StatefulWidget {
   const SalesOrder({super.key});
@@ -11,300 +12,190 @@ class SalesOrder extends StatefulWidget {
 }
 
 class _SalesOrderState extends State<SalesOrder> {
-  sales_order_controller.SalesOrder salesOrder = Get.put(
-    sales_order_controller.SalesOrder(),
-  );
-
-  @override
-  initState() {
-    super.initState();
-    salesOrder.fetchSummary();
-  }
-
-  show() async {
-    await showDateRangePicker(
-          context: context,
-          firstDate: DateTime(2025, 9, 25),
-          lastDate: DateTime.now(),
-          currentDate: DateTime.now(),
-          saveText: 'Done',
-        )
-        .then((result) {
-          if (result != null) {
-            salesOrder.dateSelected(true);
-            debugPrint(
-              '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
-            );
-            salesOrder.selectedDateRange.value = result;
-            salesOrder.fetchSummary();
-          }
-        })
-        .catchError((e) {
-          debugPrint('>> error picking date: ${e.toString()}');
-        });
-  }
+  final _formKey = GlobalKey<FormState>();
+  Cart cartController = Get.find<Cart>();
+  order_controller.Order orderController = Get.put(order_controller.Order());
 
   @override
   void dispose() {
+    // TODO: implement dispose
     super.dispose();
-    Get.delete<sales_order_controller.SalesOrder>();
+    Get.delete<order_controller.Order>();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Sales Order'),
-        centerTitle: true,
-        actions: [
-          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
-        ],
+      appBar: AppBar(title: Text('Checkout'), centerTitle: true),
+      floatingActionButton: Obx(
+        () => orderController.processing.value
+            ? CircularProgressIndicator()
+            : ElevatedButton(
+                onPressed: () async {
+                  await orderController
+                      .confirmOrder(cart: cartController.cart.value)
+                      .then((response) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('Yay! Order Completed!'),
+                          ),
+                        );
+                        cartController.clearCart();
+                        Get.offAll(() => Home());
+                      })
+                      .catchError((e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error! ${e.toString()}')),
+                        );
+                      });
+                },
+                child: Icon(Icons.done_all, color: Colors.green, size: 30),
+              ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0),
-          child: Obx(
-            () => (salesOrder.loading.value)
-                ? Center(child: CircularProgressIndicator())
-                : Column(
-                    spacing: 20,
-                    children: [
-                      Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          salesOrder.dateSelected.value
-                              ? Text(
-                                  'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
-                                  style: TextStyle(fontSize: 18),
-                                )
-                              : Text(
-                                  'Summary for today',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                          SizedBox(
-                            height: 160,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Days'),
-                                        Text(
-                                          '${salesOrder.selectedDateRange.value!.duration.inDays + 1}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Gross Sales'),
-                                        Text(
-                                          'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Net Sales'),
-                                        Text(
-                                          'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Profit'),
-                                        Text(
-                                          'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Items Sold'),
-                                        Text(
-                                          '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Orders'),
-                                        Text(
-                                          salesOrder.salesOrders.length
-                                              .toString(),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Divider(endIndent: 10, indent: 10),
-                      Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Orders', style: TextStyle(fontSize: 18)),
-                          ListView.separated(
-                            physics: NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: salesOrder.salesOrders.length,
-                            itemBuilder: (BuildContext context, int orderIndex) {
-                              return ListTile(
-                                minTileHeight: 50,
-                                title: Text(
-                                  'Order number : ${salesOrder.salesOrders[orderIndex].id}',
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 10,
-                                  children: [
-                                    Text(
-                                      'Gross total : Rs. ${salesOrder.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.salesOrders[orderIndex].netTotal - salesOrder.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
-                                    ),
-
-                                    ListView.builder(
-                                      itemCount: salesOrder
-                                          .salesOrders[orderIndex]
-                                          .products
-                                          .keys
-                                          .length,
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemBuilder:
-                                          (
-                                            BuildContext context,
-                                            int productIndex,
-                                          ) {
-                                            return Text(
-                                              '${productIndex + 1}. ${salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.salesOrders[orderIndex].products[salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]]}',
-                                            );
-                                          },
-                                    ),
-                                    Text(
-                                      'Remarks : ${salesOrder.salesOrders[orderIndex].remarks} | ${salesOrder.salesOrders[orderIndex].type}',
-                                    ),
-                                  ],
-                                ),
-                                trailing: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  spacing: 5,
-                                  children: [
-                                    Text(
-                                      textAlign: TextAlign.center,
-                                      '${(salesOrder.salesOrders[orderIndex].createdAt).day}/${(salesOrder.salesOrders[orderIndex].createdAt).month}/${(salesOrder.salesOrders[orderIndex].createdAt).year}\n${(salesOrder.salesOrders[orderIndex].createdAt).hour}:${(salesOrder.salesOrders[orderIndex].createdAt).minute}',
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                            separatorBuilder:
-                                (BuildContext context, int index) {
-                                  return Divider(endIndent: 30, indent: 30);
-                                },
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 20),
-                    ],
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        child: SingleChildScrollView(
+          child: Column(
+            spacing: 20,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Item Count: ${cartController.cart.value.products.length}',
+                    style: TextStyle(fontSize: 20),
                   ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Total: Rs.${cartController.cart.value.total.toStringAsFixed(2)}',
+                    style: TextStyle(fontSize: 20),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  Text('Discount:', style: TextStyle(fontSize: 20)),
+                  Form(
+                    key: _formKey,
+                    child: Container(
+                      width: 80,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: TextFormField(
+                        enabled: !orderController.processing.value,
+                        controller: orderController.discountPerc.value,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            orderController.discountPerc.value.text = '0.0';
+                          } else if (!value.isNum || double.parse(value) < 0) {
+                            orderController.discountPerc.value.text = '0.0';
+                            return 'Invalid number!';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (value) {
+                          if (_formKey.currentState!.validate()) {
+                            cartController.cart.value.discount(
+                              double.parse(
+                                orderController.discountPerc.value.text,
+                              ),
+                            );
+                            cartController.updateTotal();
+                          }
+                        },
+                        textAlign: TextAlign.center,
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.all(15),
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text('%', style: TextStyle(fontSize: 20)),
+                ],
+              ),
+              Divider(indent: 10, endIndent: 10),
+              Column(
+                spacing: 5,
+                children: [
+                  Text(
+                    'Grand Total',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  Divider(indent: 30, endIndent: 30),
+                  Obx(
+                    () => Text(
+                      'Rs.${cartController.cart.value.netTotal.toStringAsFixed(2)}/-',
+                      style: TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Divider(indent: 10, endIndent: 10),
+              Row(
+                spacing: 20,
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 85,
+                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Center(
+                        child: TextFormField(
+                          maxLength: 15,
+                          controller: orderController.remarksController.value,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                            ),
+                            hintText: 'fonepay',
+                            labelText: 'Remarks',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 85,
+                      padding: EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Center(
+                        child: TextFormField(
+                          maxLength: 15,
+                          controller: orderController.typeController.value,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                            ),
+                            hintText: 'store',
+                            labelText: 'Type',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

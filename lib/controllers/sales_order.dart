@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/order.dart';
 import '../misc/dependencies.dart';
+import '../misc/constants.dart' as constants;
 
 class SalesOrder extends GetxController {
   SB sb = SB.instance;
@@ -25,7 +26,7 @@ class SalesOrder extends GetxController {
     salesOrders.clear();
     try {
       await sb.supabase.client
-          .from('orders')
+          .from(constants.salesOrders)
           .select()
           .gte('created_at', selectedDateRange.value!.start.toString())
           .lte(

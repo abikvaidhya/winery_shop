@@ -78,7 +78,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Total Days'),
+                                  Text('Days'),
                                   Text(
                                     '${expense.dateRange.value.duration.inDays + 1}',
                                   ),

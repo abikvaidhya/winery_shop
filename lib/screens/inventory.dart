@@ -91,6 +91,7 @@ class _InventoryState extends State<Inventory> {
 
               Obx(
                 () => ListView.separated(
+                  padding: EdgeInsets.only(bottom: 20),
                   physics: NeverScrollableScrollPhysics(),
                   itemCount: productController.products.length,
                   shrinkWrap: true,

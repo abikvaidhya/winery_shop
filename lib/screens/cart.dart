@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/cart.dart' as cart_controller;
-import '../screens/order.dart';
+import '../screens/sales_order.dart';
 
 class Cart extends StatefulWidget {
   const Cart({super.key});
@@ -56,7 +56,7 @@ class _CartState extends State<Cart> {
               ),
             ),
             ElevatedButton(
-              onPressed: () => Get.to(() => OrderConfirmation()),
+              onPressed: () => Get.to(() => SalesOrder()),
               child: Text('Confirm', style: TextStyle(fontSize: 18)),
             ),
           ],

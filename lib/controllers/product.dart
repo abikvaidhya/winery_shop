@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/dependencies.dart';
+import '../misc/constants.dart' as constants;
 import '../models/product.dart' as product_model;
 
 class Product extends GetxController {
@@ -11,33 +12,6 @@ class Product extends GetxController {
   SB sb = SB.instance;
   Rx<TextEditingController> searchController = TextEditingController().obs;
 
-  @override
-  onInit() {
-    super.onInit();
-    fetchAllProducts();
-  }
-
-  fetchAllProducts() async {
-    loadingProducts(true);
-    allProducts.clear();
-    try {
-      await sb.supabase.client
-          .from('products')
-          .select()
-          .then((val) {
-            allProducts(
-              val.map((e) => product_model.Product.fromJson(e)).toList(),
-            );
-          })
-          .catchError((e) => throw e);
-    } catch (e) {
-      allProducts.clear();
-      debugPrint('>> error getting all products');
-    } finally {
-      loadingProducts(false);
-    }
-  }
-
   Future<void> fetchProduct({String? category}) async {
     loadingProducts(true);
     products.clear();
@@ -45,7 +19,7 @@ class Product extends GetxController {
     try {
       if (category != null) {
         await sb.supabase.client
-            .from('products')
+            .from(constants.products)
             .select()
             .like('name', '%${searchController.value.text}%')
             .filter('type', 'eq', category)
@@ -57,7 +31,7 @@ class Product extends GetxController {
             .catchError((e) => throw e);
       } else {
         await sb.supabase.client
-            .from('products')
+            .from(constants.products)
             .select()
             .ilike('name', '%${searchController.value.text}%')
             .then((val) {

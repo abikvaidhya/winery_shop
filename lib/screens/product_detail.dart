@@ -244,9 +244,9 @@ class _ProductDetailState extends State<ProductDetail> {
                             border: InputBorder.none,
                           ),
                           onFieldSubmitted: (v) {
-                            inventory.retailPrice.value.text = (
-                              double.parse(v) + (0.13 * double.parse(v)),
-                            ).toString();
+                            inventory.retailPrice.value.text =
+                                (double.parse(v) + (0.13 * double.parse(v)))
+                                    .toStringAsFixed(2);
                           },
                           validator: (value) {
                             if (value == null || value.isEmpty) {

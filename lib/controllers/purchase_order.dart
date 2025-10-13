@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/constants.dart' as constants;
 import '../models/product.dart' as product_model;
 import '../misc/dependencies.dart';
 import '../models/product.dart';
@@ -16,8 +17,10 @@ class PurchaseOrder extends GetxController {
       roundOff = TextEditingController(text: '0.0').obs,
       vatAmount = TextEditingController(text: '0.0').obs,
       netTotal = TextEditingController().obs;
-  RxBool loading = true.obs, processing = false.obs;
-  Rx<model_purchase_order.PurchaseOrder> expense =
+  RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
+  RxList<model_purchase_order.PurchaseOrder> purchaseOrders =
+      <model_purchase_order.PurchaseOrder>[].obs;
+  Rx<model_purchase_order.PurchaseOrder> purchaseOrder =
       model_purchase_order.PurchaseOrder(
         netTotal: 0.0.obs,
         grossTotal: 0.0.obs,
@@ -27,29 +30,106 @@ class PurchaseOrder extends GetxController {
         roundOff: 0.0.obs,
         billNumber: ''.obs,
         dealer: ''.obs,
-        items: <Product>[].obs,
+        items: <model_purchase_order.PurchaseOrderProduct>[].obs,
         cheque: ''.obs,
       ).obs;
+  Rx<DateTimeRange> dateRange = DateTimeRange(
+    start: DateTime.now().subtract(Duration(days: 1)),
+    end: DateTime.now(),
+  ).obs;
+  RxDouble netOut =
+          0.0.obs, // total net amount
+      netTotalSummary = 0.0.obs,
+      grossTotalSummary = 0.0.obs,
+      discTotalSummary = 0.0.obs;
+  RxInt totalItems =
+          0.obs, // total of all items, not their quantity
+      totalQuantity = 0.obs; // sum of total quantity of each items sold
+
+  Future<bool> fetchSummary() async {
+    loading(true);
+    grossTotalSummary(0.0);
+    discTotalSummary(0.0);
+    netTotalSummary(0.0);
+    try {
+      await sb.supabase.client
+          .from(constants.purchaseOrders)
+          .select()
+          .gte('created_at', dateRange.value.start.toString())
+          .lte(
+            'created_at',
+            dateRange.value.end.add(Duration(days: 1)).toString(),
+          )
+          .then((val) {
+            purchaseOrders(
+              val
+                  .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
+                  .toList(),
+            );
+            createSummary();
+          })
+          .catchError((e) => throw e);
+    } catch (e) {
+      debugPrint('>> error getting purchase orders: ${e.toString()}');
+    } finally {
+      loading(false);
+    }
+    debugPrint('>> purchase order list: ${purchaseOrders.length}');
+    if (purchaseOrders.isNotEmpty) {
+      for (var e in purchaseOrders) {
+        grossTotalSummary.value += e.grossTotal.value;
+        discTotalSummary.value += e.discountAmount.value;
+        netTotalSummary.value += e.netTotal.value;
+      }
+    }
+    return true;
+  }
+
+  createSummary() {
+    netOut(0.0);
+
+    totalItems(0);
+    totalQuantity(0);
+
+    for (var o in purchaseOrders) {
+      netOut.value += o.netTotal.value;
+
+      totalItems.value += o.items.length;
+
+      for (var i in o.items) {
+        totalQuantity.value += i.qty.value;
+      }
+    }
+
+    debugPrint('>> Purchase Order Summary:');
+    debugPrint('>> total orders: ${purchaseOrders.length}');
+    debugPrint('>> total items: ${totalItems.value}');
+    debugPrint('>> total quantity: ${totalQuantity.value}');
+    debugPrint('>> net total: ${netOut.value}');
+
+    netTotal.value.text = netTotalSummary.value.toStringAsFixed(2);
+  }
 
   Future<bool> postSummary() async {
     processing(true);
     try {
-      expense.value.billNumber(bill.value.text);
-      expense.value.grossTotal(double.parse(grossTotal.value.text));
-      expense.value.discount(double.parse(totalDiscount.value.text));
-      expense.value.discountAmount(
+      purchaseOrder.value.billNumber(bill.value.text);
+      purchaseOrder.value.cheque(cheque.value.text);
+      purchaseOrder.value.grossTotal(double.parse(grossTotal.value.text));
+      purchaseOrder.value.discount(double.parse(totalDiscount.value.text));
+      purchaseOrder.value.discountAmount(
         double.parse(totalDiscountAmount.value.text),
       );
-      expense.value.roundOff(double.parse(roundOff.value.text));
-      expense.value.netTotal(double.parse(netTotal.value.text));
+      purchaseOrder.value.roundOff(double.parse(roundOff.value.text));
+      purchaseOrder.value.netTotal(double.parse(netTotal.value.text));
 
-      for (var item in expense.value.items) {
+      for (var item in purchaseOrder.value.items) {
         await updateItem(product: item);
       }
 
       await sb.supabase.client
-          .from('order_summary')
-          .insert(model_purchase_order.purchaseOrderToJson(expense.value))
+          .from(constants.purchaseOrders)
+          .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))
           .catchError((e) => throw e);
     } catch (e) {
       debugPrint('>> error placing order summary: ${e.toString()}');
@@ -63,59 +143,68 @@ class PurchaseOrder extends GetxController {
   calculateSummary() {
     grossTotal.value.clear();
     double temp = 0.0;
+    totalItems(0);
+    totalQuantity(0);
 
-    for (var e in expense.value.items) {
-      temp += e.retailPrice;
+    for (var e in purchaseOrder.value.items) {
+      temp += (e.rate.value * e.qty.value);
     }
 
     grossTotal.value.text = temp.toStringAsFixed(2);
 
-    vatAmount.value.text = (temp * (13 / 100)).toStringAsFixed(2);
-    double vatAddedTotal = temp + (temp * (13 / 100));
+    // totalDiscountAmount.value.text =
+    //     (temp * ((double.parse(totalDiscount.value.text) / 100)))
+    //         .toStringAsFixed(2);
 
-    totalDiscountAmount.value.text =
-        (vatAddedTotal * ((double.parse(totalDiscount.value.text) / 100)))
-            .toStringAsFixed(2);
     double discountedTotal =
-        vatAddedTotal - double.parse(totalDiscountAmount.value.text);
+        temp - double.parse(totalDiscountAmount.value.text);
 
-    netTotal.value.text = discountedTotal.toStringAsFixed(2);
-  }
+    vatAmount.value.text = (discountedTotal * (13 / 100)).toStringAsFixed(2);
+    double vatAddedTotal = discountedTotal + (discountedTotal * (13 / 100));
 
-  Future<bool> addNewItem({required Product product}) async {
-    processing(true);
-    try {
-      await sb.supabase.client
-          .from('products')
-          .insert(productToJson(product))
-          .then((val) {
-            debugPrint('>> product added successfully!');
-            return true;
-          })
-          .catchError((e) => throw e);
-    } catch (e) {
-      debugPrint('>> error adding product: ${e.toString()}');
-    } finally {
-      processing(false);
+    netTotal.value.text =
+        (vatAddedTotal - (double.tryParse(roundOff.value.text) ?? 0))
+            .toStringAsFixed(2);
+
+    totalItems.value += purchaseOrder.value.items.length;
+    for (var o in purchaseOrder.value.items) {
+      totalQuantity.value += o.qty.value;
     }
-
-    return false;
   }
 
-  Future<bool> updateItem({required Product product}) async {
+  // Future<bool> addNewItem({required Product product}) async {
+  //   processing(true);
+  //   try {
+  //     await sb.supabase.client
+  //         .from(constants.products)
+  //         .insert(productToJson(product))
+  //         .then((val) {
+  //           debugPrint('>> product added successfully!');
+  //           return true;
+  //         })
+  //         .catchError((e) => throw e);
+  //   } catch (e) {
+  //     debugPrint('>> error adding product: ${e.toString()}');
+  //   } finally {
+  //     processing(false);
+  //   }
+  //
+  //   return false;
+  // }
+
+  Future<bool> updateItem({
+    required model_purchase_order.PurchaseOrderProduct product,
+  }) async {
     processing(true);
     try {
       await sb.supabase.client
-          .from('products')
+          .from(constants.products)
           .update({
             'name': product.name.toString(),
-            'retail': product.retailPrice.toString(),
-            'mrp': product.mrp.toString(),
-            'type': product.category.toString(),
-            'dealer': product.dealer.toString(),
-            'stock': product.stock.toString(),
+            'retail': product.rate.toString(),
+            'stock': (product.qty.value + product.stock.value).toString(),
           })
-          .eq('id', product.id)
+          .eq('name', product.name)
           .catchError((e) => throw e);
       debugPrint('>> updated successfully!');
     } catch (e) {

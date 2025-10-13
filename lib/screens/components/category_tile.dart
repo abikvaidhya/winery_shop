@@ -17,7 +17,7 @@ class _CategoryTileState extends State<CategoryTile> {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: () {
         productController.searchController.value.clear();
         productController.fetchProduct(category: widget.category);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:graphic/graphic.dart';
 import 'package:universal_platform/universal_platform.dart';
 import '../controllers/login.dart' as login_controller;
 import '../screens/home.dart';
@@ -67,7 +68,7 @@ class _LoginState extends State<Login> {
                 obscureText: login.obscure.value,
                 controller: login.password.value,
                 decoration: InputDecoration(
-                  suffix: InkWell(
+                  suffix: GestureDetector(
                     onTap: () => login.obscure(!login.obscure.value),
                     child: Icon(
                       login.obscure.value

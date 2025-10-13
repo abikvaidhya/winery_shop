@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/misc/constants.dart';
 import '../models/cart.dart';
 import '../misc/dependencies.dart';
 import '../models/order.dart' as order_model;
@@ -7,6 +8,11 @@ import '../models/order.dart' as order_model;
 class Order extends GetxController {
   SB sb = SB.instance;
   RxBool processing = false.obs;
+  Rx<TextEditingController> discountPerc = TextEditingController(
+        text: '0.0',
+      ).obs,
+      remarksController = TextEditingController(text: 'fonepay').obs,
+      typeController = TextEditingController(text: 'Store').obs;
 
   Future<bool> confirmOrder({required Cart cart}) async {
     processing(true);
@@ -21,16 +27,15 @@ class Order extends GetxController {
         grossTotal: cart.grossTotal.value + (0.13 * cart.grossTotal.value),
         total: cart.total.value,
         discount: cart.discount.value,
-        // discountAmount: cart.discountAmount.value,
         netTotal: cart.total.value - cart.discountAmount.value,
-        remarks: 'cash',
-        type: 'store',
+        remarks: remarksController.value.text,
+        type: typeController.value.text,
         userId: sb.supabase.client.auth.currentUser!.id,
         createdAt: DateTime.now(),
       );
 
       await sb.supabase.client
-          .from('orders')
+          .from(salesOrders)
           .insert(order_model.orderToJson(order))
           .catchError((e) => throw e);
     } catch (e) {
