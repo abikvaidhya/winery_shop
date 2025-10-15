@@ -241,7 +241,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         spacing: 10,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Orders', style: TextStyle(fontSize: 18)),
+                          Text('Sales Orders', style: TextStyle(fontSize: 18)),
                           ListView.separated(
                             physics: NeverScrollableScrollPhysics(),
                             shrinkWrap: true,

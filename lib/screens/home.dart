@@ -39,7 +39,14 @@ class _HomeState extends State<Home> {
         onPressed: () => Get.to(() => cart_screen.Cart()),
         icon: Icon(Icons.shopping_cart, size: 35),
       ),
-      appBar: AppBar(title: Text('Winery POS'), centerTitle: true),
+      appBar: AppBar(
+        title: Text('Winery POS'),
+        centerTitle: true,
+        actions: [
+          Obx(()=> Text('Cart Total: ${cartController.cart.value.netTotal}')),
+          SizedBox(width: 15),
+        ],
+      ),
       drawer: SafeArea(
         child: Drawer(
           child: Column(
@@ -115,7 +122,7 @@ class _HomeState extends State<Home> {
                   icon: Icon(Icons.refresh),
                 ),
 
-                title: Text('P/L Report',textAlign: TextAlign.center,),
+                title: Text('P/L Report', textAlign: TextAlign.center),
                 onTap: () => Get.to(() => ProfitLossReport()),
                 trailing: IconButton(
                   onPressed: () {

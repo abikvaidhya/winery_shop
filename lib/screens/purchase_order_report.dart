@@ -155,7 +155,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                       ),
                     ),
                     Divider(endIndent: 10, indent: 10),
-                    Text(' Expenses', style: TextStyle(fontSize: 18)),
+                    Text(' Purchase Orders', style: TextStyle(fontSize: 18)),
                     Expanded(
                       child: ListView.separated(
                         padding: EdgeInsets.only(bottom: 20),

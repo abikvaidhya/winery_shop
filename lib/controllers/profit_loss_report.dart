@@ -1,56 +1,153 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/constants.dart' as constants;
-
 import '../misc/dependencies.dart';
+import '../models/expense.dart';
+import '../models/order.dart';
+import '../models/purchase_order.dart';
 
 class ProfitLossReport extends GetxController {
   SB sb = SB.instance;
-  RxDouble netExpense = 0.0.obs, netPurchase = 0.0.obs, netSales = 0.0.obs;
+  RxBool loadingPurchase = true.obs,
+      loadingSales = true.obs,
+      loadingExpenses = true.obs,
+      dateSelected = false.obs;
+  RxDouble netExpense = 0.0.obs,
+      netPurchase = 0.0.obs,
+      netSales = 0.0.obs,
+      grossExpense = 0.0.obs,
+      grossPurchase = 0.0.obs,
+      grossSales = 0.0.obs,
+      netProfit = 0.0.obs;
   Rx<DateTimeRange> dateRange = DateTimeRange(
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
+  RxList<PurchaseOrder> purchaseOrders = <PurchaseOrder>[].obs;
+  RxList<Order> salesOrders = <Order>[].obs;
+  RxList<Expense> expenses = <Expense>[].obs;
 
-  createSummary() async {}
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+    createSummary();
+  }
 
+  createSummary() async {
+    await fetchPurchaseSummary();
+    await fetchSalesSummary();
+    await fetchExpenseSummary();
 
-  // Future<bool> fetchPurchaseSummary() async {
-  //   // loading(true);
-  //   // grossTotalSummary(0.0);
-  //   // discTotalSummary(0.0);
-  //   // netTotalSummary(0.0);
-  //   try {
-  //     await sb.supabase.client
-  //         .from(constants.purchaseOrders)
-  //         .select()
-  //         .gte('created_at', dateRange.value.start.toString())
-  //         .lte(
-  //       'created_at',
-  //       dateRange.value.end.add(Duration(days: 1)).toString(),
-  //     )
-  //         .then((val) {
-  //       // purchaseOrders(
-  //       //   val
-  //       //       .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
-  //       //       .toList(),
-  //       // );
-  //       // createSummary();
-  //     })
-  //         .catchError((e) => throw e);
-  //   } catch (e) {
-  //     debugPrint('>> error getting purchase orders: ${e.toString()}');
-  //   } finally {
-  //     // loading(false);
-  //   }
-  //   // debugPrint('>> purchase order list: ${purchaseOrders.length}');
-  //   if (purchaseOrders.isNotEmpty) {
-  //     for (var e in purchaseOrders) {
-  //       grossTotalSummary.value += e.grossTotal.value;
-  //       // discTotalSummary.value += e.discountAmount.value;
-  //       netTotalSummary.value += e.netTotal.value;
-  //     }
-  //   }
-  //   return true;
-  // }
+    netProfit(0.0);
+
+    netProfit(netSales.value - (netPurchase.value + netExpense.value));
+    debugPrint('>> net sales: ${netSales.value}');
+    debugPrint('>> net purchase: ${netPurchase.value}');
+    debugPrint('>> net expense: ${netExpense.value}');
+    debugPrint('>> net profit: ${netProfit.value}');
+  }
+
+  fetchPurchaseSummary() async {
+    loadingPurchase(true);
+    netPurchase(0.0);
+    grossPurchase(0.0);
+    purchaseOrders.clear();
+    try {
+      await sb.supabase.client
+          .from(constants.purchaseOrders)
+          .select()
+          .gte('created_at', dateRange.value.start.toString())
+          .lte(
+            'created_at',
+            dateRange.value.end.add(Duration(days: 1)).toString(),
+          )
+          .then((val) {
+            purchaseOrders(val.map((e) => PurchaseOrder.fromJson(e)).toList());
+          })
+          .catchError((e) => throw e);
+    } catch (e) {
+      debugPrint('>> error getting purchase orders: ${e.toString()}');
+    } finally {
+      loadingPurchase(false);
+    }
+    debugPrint('>> purchase order list: ${purchaseOrders.length}');
+    if (purchaseOrders.isNotEmpty) {
+      for (var e in purchaseOrders) {
+        grossPurchase.value += e.grossTotal.value;
+        netPurchase.value += e.netTotal.value;
+      }
+    }
+    // return true;
+  }
+
+  fetchSalesSummary() async {
+    loadingSales(true);
+    netSales(0.0);
+    grossSales(0.0);
+    salesOrders.clear();
+    try {
+      await sb.supabase.client
+          .from(constants.salesOrders)
+          .select()
+          .gte('created_at', dateRange.value.start.toString())
+          .lte(
+            'created_at',
+            dateRange.value.end.add(Duration(days: 1)).toString(),
+          )
+          .order('created_at', ascending: false)
+          .then((val) {
+            salesOrders(val.map((e) => Order.fromJson(e)).toList());
+          })
+          .catchError((e) => throw e);
+    } catch (e) {
+      debugPrint('>> error getting sales orders: ${e.toString()}');
+      rethrow;
+    } finally {
+      loadingSales(false);
+    }
+    debugPrint('>> sales order list: ${salesOrders.length}');
+    if (salesOrders.isNotEmpty) {
+      for (var e in salesOrders) {
+        grossSales.value += e.grossTotal;
+        netSales.value += e.netTotal;
+      }
+    }
+    // return true;
+  }
+
+  fetchExpenseSummary() async {
+    loadingExpenses(true);
+
+    grossExpense(0.0);
+    netExpense(0.0);
+
+    expenses.clear();
+    try {
+      await sb.supabase.client
+          .from(constants.expenses)
+          .select()
+          .gte('created_at', dateRange.value.start.toString())
+          .lte(
+            'created_at',
+            dateRange.value.end.add(Duration(days: 1)).toString(),
+          )
+          .then((val) {
+            expenses(val.map((e) => Expense.fromJson(e)).toList());
+          })
+          .catchError((e) => throw e);
+    } catch (e) {
+      debugPrint('>> error getting expense summary: ${e.toString()}');
+    } finally {
+      loadingExpenses(false);
+    }
+    debugPrint('>> expense list: ${expenses.length}');
+    if (expenses.isNotEmpty) {
+      for (var e in expenses) {
+        grossExpense.value += e.grossTotal.value;
+        netExpense.value += e.netTotal.value;
+      }
+    }
+    // return true;
+  }
 }
