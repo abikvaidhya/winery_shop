@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/order.dart' as order_controller;
+import '../models/order.dart';
 import '../screens/home.dart';
 import '../controllers/cart.dart';
 
@@ -148,47 +149,107 @@ class _SalesOrderState extends State<SalesOrder> {
                 spacing: 20,
                 children: [
                   Expanded(
-                    child: Container(
-                      height: 85,
-                      padding: EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Center(
-                        child: TextFormField(
-                          maxLength: 15,
-                          controller: orderController.remarksController.value,
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 15,
+                    child: Obx(
+                      () => RadioGroup<Payment>(
+                        groupValue: orderController.payment.value,
+                        onChanged: (Payment? value) {
+                          orderController.payment(value);
+                        },
+                        child: Column(
+                          children: [
+                            ListTile(
+                              title: const Text('Cash'),
+                              leading: Radio<Payment>(value: Payment.cash),
                             ),
-                            hintText: 'fonepay',
-                            labelText: 'Remarks',
-                          ),
+                            ListTile(
+                              title: const Text('FonePay'),
+                              leading: Radio<Payment>(value: Payment.fonepay),
+                            ),
+                            ListTile(
+                              title: TextFormField(
+                                maxLength: 15,
+                                readOnly:
+                                    orderController.payment.value !=
+                                    Payment.mix,
+                                controller:
+                                    orderController.remarksController.value,
+                                onTap: () {
+                                  orderController.remarksController.value
+                                      .clear();
+                                  orderController.payment(Payment.mix);
+                                },
+                                decoration: InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 15,
+                                  ),
+                                  hintText: 'cash 200',
+                                  hintStyle: TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                              leading: Radio<Payment>(value: Payment.mix),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Container(
-                      height: 85,
-                      padding: EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Center(
-                        child: TextFormField(
-                          maxLength: 15,
-                          controller: orderController.typeController.value,
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 15,
+                    child: Obx(
+                      () => RadioGroup<Type>(
+                        groupValue: orderController.type.value,
+                        onChanged: (Type? value) {
+                          orderController.type(value);
+                          switch (value) {
+                            case Type.lc:
+                              orderController.typeController.value.text = 'lc';
+                            case Type.delivery:
+                              orderController.typeController.value.text =
+                                  'delivery';
+                            default:
+                              orderController.typeController.value.text =
+                                  'store';
+                          }
+                        },
+                        child: Column(
+                          children: [
+                            ListTile(
+                              title: const Text('Store'),
+                              leading: Radio<Type>(value: Type.store),
                             ),
-                            hintText: 'store',
-                            labelText: 'Type',
-                          ),
+                            ListTile(
+                              title: const Text('Lamachour'),
+                              leading: Radio<Type>(value: Type.lc),
+                            ),
+                            ListTile(
+                              title: const Text('delivery'),
+                              leading: Radio<Type>(value: Type.delivery),
+                            ),
+
+                            // Container(
+                            //   height: 85,
+                            //   padding: EdgeInsets.symmetric(horizontal: 5),
+                            //   decoration: BoxDecoration(
+                            //     borderRadius: BorderRadius.circular(20),
+                            //     border: Border.all(color: Colors.brown),
+                            //   ),
+                            //   child: Center(
+                            //     child: TextFormField(
+                            //       maxLength: 15,
+                            //       controller:
+                            //           orderController.typeController.value,
+                            //       decoration: InputDecoration(
+                            //         contentPadding: EdgeInsets.symmetric(
+                            //           horizontal: 15,
+                            //         ),
+                            //         hintText: 'store',
+                            //         labelText: 'Type',
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
+                          ],
                         ),
                       ),
                     ),

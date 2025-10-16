@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../misc/constants.dart' as constants;
 import '../models/product.dart' as product_model;
 import '../misc/dependencies.dart';
-import '../models/product.dart';
 import '../models/purchase_order.dart' as model_purchase_order;
 
 class PurchaseOrder extends GetxController {
@@ -33,7 +32,7 @@ class PurchaseOrder extends GetxController {
         items: <model_purchase_order.PurchaseOrderProduct>[].obs,
         cheque: ''.obs,
       ).obs;
-  Rx<DateTimeRange> dateRange = DateTimeRange(
+  Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
@@ -55,10 +54,10 @@ class PurchaseOrder extends GetxController {
       await sb.supabase.client
           .from(constants.purchaseOrders)
           .select()
-          .gte('created_at', dateRange.value.start.toString())
+          .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
             'created_at',
-            dateRange.value.end.add(Duration(days: 1)).toString(),
+            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
           )
           .then((val) {
             purchaseOrders(

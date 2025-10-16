@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:universal_platform/universal_platform.dart';
 import '../controllers/expense.dart';
 
 class ExpensesReport extends StatefulWidget {
@@ -33,7 +35,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
             debugPrint(
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
-            expense.dateRange.value = result;
+            expense.selectedDateRange.value = result;
             expense.fetchSummary();
           }
         })
@@ -61,15 +63,41 @@ class _ExpensesReportState extends State<ExpensesReport> {
                   spacing: 20,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      height: 160,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
+                    Column(
+                      children: [
+                        Obx(
+                          () => Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              expense.dateSelected.value
+                                  ? Expanded(
+                                    child: Text(
+                                        (expense.selectedDateRange.value!.start
+                                                .isAtSameMomentAs(
+                                                  expense
+                                                      .selectedDateRange
+                                                      .value!
+                                                      .end,
+                                                ))
+                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.start)}'
+                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.end)}',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
+                                  )
+                                  : Text(
+                                      'Summary for today',
+                                      style: TextStyle(fontSize: 18),
+                                    ),
+                            ],
+                          ),
+                        ),
+                        Wrap(
+                          children: [
+                            Container(
                               padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              margin: EdgeInsets.all(10),
                               height: 130,
+                              width: 200,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: Colors.brown),
@@ -78,19 +106,20 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Days'),
+                                  Text('Day(s)'),
                                   Text(
-                                    '${expense.dateRange.value.duration.inDays + 1}',
+                                    (expense.dateSelected.value)
+                                        ? '${expense.selectedDateRange.value!.duration.inDays + 1}'
+                                        : '1'
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: Container(
+                            Container(
                               padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              margin: EdgeInsets.all(10),
                               height: 130,
+                              width: 200,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: Colors.brown),
@@ -106,12 +135,11 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                 ],
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: Container(
+                            Container(
                               padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              margin: EdgeInsets.all(10),
                               height: 130,
+                              width: 200,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: Colors.brown),
@@ -127,12 +155,11 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                 ],
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: Container(
+                            Container(
                               padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.symmetric(horizontal: 10),
+                              margin: EdgeInsets.all(10),
                               height: 130,
+                              width: 200,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: Colors.brown),
@@ -146,32 +173,45 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                 ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                        Divider(endIndent: 10, indent: 10),
+                      ],
                     ),
-                    Divider(endIndent: 10, indent: 10),
-                    Text(' Expenses', style: TextStyle(fontSize: 18)),
-                    // Divider(endIndent: 20, indent: 20),
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: expense.expenseList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Dealer: ${expense.expenseList[index].dealer.value}\nBill number: ${expense.expenseList[index].billNumber.value}\nNet Total: Rs ${expense.expenseList[index].netTotal.value}/-',
+
+                    if (UniversalPlatform.isWeb ||
+                        UniversalPlatform.isDesktopOrWeb)
+                      Expanded(
+                        child: Column(
+                          spacing: 10,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(' Expenses', style: TextStyle(fontSize: 18)),
+                            // Divider(endIndent: 20, indent: 20),
+                            Expanded(
+                              child: ListView.separated(
+                                itemCount: expense.expenseList.length,
+                                shrinkWrap: true,
+                                itemBuilder: (BuildContext context, int index) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Dealer: ${expense.expenseList[index].dealer.value}\nBill number: ${expense.expenseList[index].billNumber.value}\nNet Total: Rs ${expense.expenseList[index].netTotal.value}/-',
+                                      ),
+                                    ],
+                                  );
+                                },
+                                separatorBuilder:
+                                    (BuildContext context, int index) {
+                                      return Divider(indent: 20, endIndent: 30);
+                                    },
                               ),
-                            ],
-                          );
-                        },
-                        separatorBuilder: (BuildContext context, int index) {
-                          return Divider(indent: 20, endIndent: 30);
-                        },
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

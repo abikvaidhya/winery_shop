@@ -19,7 +19,7 @@ class ProfitLossReport extends GetxController {
       grossPurchase = 0.0.obs,
       grossSales = 0.0.obs,
       netProfit = 0.0.obs;
-  Rx<DateTimeRange> dateRange = DateTimeRange(
+  Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
@@ -57,10 +57,10 @@ class ProfitLossReport extends GetxController {
       await sb.supabase.client
           .from(constants.purchaseOrders)
           .select()
-          .gte('created_at', dateRange.value.start.toString())
+          .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
             'created_at',
-            dateRange.value.end.add(Duration(days: 1)).toString(),
+            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
           )
           .then((val) {
             purchaseOrders(val.map((e) => PurchaseOrder.fromJson(e)).toList());
@@ -90,10 +90,10 @@ class ProfitLossReport extends GetxController {
       await sb.supabase.client
           .from(constants.salesOrders)
           .select()
-          .gte('created_at', dateRange.value.start.toString())
+          .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
             'created_at',
-            dateRange.value.end.add(Duration(days: 1)).toString(),
+            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
           )
           .order('created_at', ascending: false)
           .then((val) {
@@ -127,10 +127,10 @@ class ProfitLossReport extends GetxController {
       await sb.supabase.client
           .from(constants.expenses)
           .select()
-          .gte('created_at', dateRange.value.start.toString())
+          .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
             'created_at',
-            dateRange.value.end.add(Duration(days: 1)).toString(),
+            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
           )
           .then((val) {
             expenses(val.map((e) => Expense.fromJson(e)).toList());

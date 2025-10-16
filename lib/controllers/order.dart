@@ -11,8 +11,10 @@ class Order extends GetxController {
   Rx<TextEditingController> discountPerc = TextEditingController(
         text: '0.0',
       ).obs,
-      remarksController = TextEditingController(text: 'fonepay').obs,
-      typeController = TextEditingController(text: 'Store').obs;
+      remarksController = TextEditingController().obs,
+      typeController = TextEditingController(text: 'store').obs;
+  Rx<order_model.Payment> payment = order_model.Payment.cash.obs;
+  Rx<order_model.Type> type = order_model.Type.store.obs;
 
   Future<bool> confirmOrder({required Cart cart}) async {
     processing(true);

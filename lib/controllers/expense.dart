@@ -28,7 +28,7 @@ class Expense extends GetxController {
     dealer: ''.obs,
     items: <model_expense.ExpenseProduct>[].obs,
   );
-  Rx<DateTimeRange> dateRange = DateTimeRange(
+  Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
@@ -92,10 +92,10 @@ class Expense extends GetxController {
       await sb.supabase.client
           .from(expenses)
           .select()
-          .gte('created_at', dateRange.value.start.toString())
+          .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
             'created_at',
-            dateRange.value.end.add(Duration(days: 1)).toString(),
+            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
           )
           .then((val) {
             expenseList(

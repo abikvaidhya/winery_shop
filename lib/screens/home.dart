@@ -43,7 +43,7 @@ class _HomeState extends State<Home> {
         title: Text('Winery POS'),
         centerTitle: true,
         actions: [
-          Obx(()=> Text('Cart Total: ${cartController.cart.value.netTotal}')),
+          Obx(() => Text('Cart Total: ${cartController.cart.value.netTotal}')),
           SizedBox(width: 15),
         ],
       ),
@@ -59,60 +59,73 @@ class _HomeState extends State<Home> {
                 trailing: Icon(Icons.edit),
                 onTap: () => Get.to(() => Inventory()),
               ),
-              if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                ListView(
-                  shrinkWrap: true,
-                  children: [
+              ListView(
+                shrinkWrap: true,
+                children: [
+                  if (UniversalPlatform.isWeb ||
+                      UniversalPlatform.isDesktopOrWeb)
                     ListTile(
                       title: Text('Inventory Report'),
                       trailing: Icon(Icons.line_axis_sharp),
                       onTap: () => Get.to(() => InventoryReport()),
                     ),
-                    Divider(indent: 20, endIndent: 20),
+
+                  Divider(indent: 20, endIndent: 20),
+
+                  if (UniversalPlatform.isWeb ||
+                      UniversalPlatform.isDesktopOrWeb)
                     ListTile(
                       title: Text('Purchase Order'),
                       trailing: Icon(Icons.add),
                       onTap: () => Get.to(() => PurchaseOrder()),
                     ),
-                    ListTile(
-                      title: Text('Purchase Order Report'),
-                      trailing: Icon(Icons.line_axis_sharp),
-                      onTap: () => Get.to(() => PurchaseOrderReport()),
-                    ),
+                  ListTile(
+                    title: Text('Purchase Order Report'),
+                    trailing: Icon(Icons.line_axis_sharp),
+                    onTap: () => Get.to(() => PurchaseOrderReport()),
+                  ),
 
-                    Divider(indent: 20, endIndent: 20),
+                  Divider(indent: 20, endIndent: 20),
 
-                    ListTile(
-                      title: Text('Sales Order Report'),
-                      trailing: Icon(Icons.point_of_sale_sharp),
-                      onTap: () => Get.to(() => SalesOrderReport()),
-                    ),
+                  ListTile(
+                    title: Text('Sales Order Report'),
+                    trailing: Icon(Icons.point_of_sale_sharp),
+                    onTap: () => Get.to(() => SalesOrderReport()),
+                  ),
 
-                    Divider(indent: 20, endIndent: 20),
+                  Divider(indent: 20, endIndent: 20),
+
+                  if (UniversalPlatform.isWeb ||
+                      UniversalPlatform.isDesktopOrWeb)
                     ListTile(
                       title: Text('Expense'),
                       trailing: Icon(Icons.add),
                       onTap: () => Get.to(() => Expense()),
                     ),
-                    ListTile(
-                      title: Text('Expense Report'),
-                      trailing: Icon(Icons.line_axis_sharp),
-                      onTap: () => Get.to(() => ExpensesReport()),
-                    ),
+                  ListTile(
+                    title: Text('Expense Report'),
+                    trailing: Icon(Icons.line_axis_sharp),
+                    onTap: () => Get.to(() => ExpensesReport()),
+                  ),
 
-                    Divider(indent: 20, endIndent: 20),
+                  Divider(indent: 20, endIndent: 20),
+
+                  if (UniversalPlatform.isWeb ||
+                      UniversalPlatform.isDesktopOrWeb)
                     ListTile(
                       title: Text('Debit Note'),
                       trailing: Icon(Icons.add),
                       onTap: () => Get.to(() => Expense()),
                     ),
+                  if (UniversalPlatform.isWeb ||
+                      UniversalPlatform.isDesktopOrWeb)
                     ListTile(
                       title: Text('Debit Note History'),
                       trailing: Icon(Icons.assignment_return),
                       onTap: () => Get.to(() => Expense()),
                     ),
-                  ],
-                ),
+                ],
+              ),
               Spacer(),
               ListTile(
                 leading: IconButton(
@@ -121,7 +134,6 @@ class _HomeState extends State<Home> {
                   },
                   icon: Icon(Icons.refresh),
                 ),
-
                 title: Text('P/L Report', textAlign: TextAlign.center),
                 onTap: () => Get.to(() => ProfitLossReport()),
                 trailing: IconButton(

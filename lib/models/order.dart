@@ -60,6 +60,6 @@ class Order {
   }
 }
 
-enum Payment { cash, credit, fonepay }
+enum Payment { cash, fonepay, mix }
 
-enum Type { delivery, store }
+enum Type { store, lc, delivery }

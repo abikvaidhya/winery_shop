@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:universal_platform/universal_platform.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 
 class SalesOrderReport extends StatefulWidget {
@@ -68,240 +69,248 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 ? Center(child: CircularProgressIndicator())
                 : Column(
                     spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // header
                       Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          salesOrder.dateSelected.value
-                              ? Text(
-                                  'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
-                                  style: TextStyle(fontSize: 18),
-                                )
-                              : Text(
-                                  'Summary for today',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                          SizedBox(
-                            height: 160,
-                            child: Row(
+                          Obx(
+                            () => Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Days'),
-                                        Text(
-                                          '${salesOrder.selectedDateRange.value!.duration.inDays + 1}',
+                                salesOrder.dateSelected.value
+                                    ? Expanded(
+                                      child: Text(
+                                          (salesOrder
+                                                  .selectedDateRange
+                                                  .value!
+                                                  .start
+                                                  .isAtSameMomentAs(
+                                                    salesOrder
+                                                        .selectedDateRange
+                                                        .value!
+                                                        .end,
+                                                  ))
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
+                                          style: TextStyle(fontSize: 18),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Gross Sales'),
-                                        Text(
-                                          'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Net Sales'),
-                                        Text(
-                                          'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Profit'),
-                                        Text(
-                                          'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Items Sold'),
-                                        Text(
-                                          '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                    ),
-                                    height: 130,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Orders'),
-                                        Text(
-                                          salesOrder.salesOrders.length
-                                              .toString(),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                                    )
+                                    : Text(
+                                        'Summary for today',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                      Divider(endIndent: 10, indent: 10),
-                      Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Sales Orders', style: TextStyle(fontSize: 18)),
-                          ListView.separated(
-                            physics: NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: salesOrder.salesOrders.length,
-                            itemBuilder: (BuildContext context, int orderIndex) {
-                              return ListTile(
-                                minTileHeight: 50,
-                                title: Text(
-                                  'Order number : ${salesOrder.salesOrders[orderIndex].id}',
+
+                          // sales order summary
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
                                 ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   spacing: 10,
                                   children: [
+                                    Text('Day(s)'),
                                     Text(
-                                      'Gross total : Rs. ${salesOrder.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.salesOrders[orderIndex].netTotal - salesOrder.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
-                                    ),
-
-                                    ListView.builder(
-                                      itemCount: salesOrder
-                                          .salesOrders[orderIndex]
-                                          .products
-                                          .keys
-                                          .length,
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemBuilder:
-                                          (
-                                            BuildContext context,
-                                            int productIndex,
-                                          ) {
-                                            return Text(
-                                              '${productIndex + 1}. ${salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.salesOrders[orderIndex].products[salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]]}',
-                                            );
-                                          },
-                                    ),
-                                    Text(
-                                      'Remarks : ${salesOrder.salesOrders[orderIndex].remarks} | ${salesOrder.salesOrders[orderIndex].type}',
+                                      (salesOrder.dateSelected.value)
+                                          ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
+                                          : '1',
                                     ),
                                   ],
                                 ),
-                                trailing: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  spacing: 5,
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
                                   children: [
+                                    Text('Gross Sales'),
                                     Text(
-                                      textAlign: TextAlign.center,
-                                      '${(salesOrder.salesOrders[orderIndex].createdAt).day}/${(salesOrder.salesOrders[orderIndex].createdAt).month}/${(salesOrder.salesOrders[orderIndex].createdAt).year}\n${(salesOrder.salesOrders[orderIndex].createdAt).hour}:${(salesOrder.salesOrders[orderIndex].createdAt).minute}',
+                                      'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
                                     ),
                                   ],
                                 ),
-                              );
-                            },
-                            separatorBuilder:
-                                (BuildContext context, int index) {
-                                  return Divider(endIndent: 30, indent: 30);
-                                },
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Net Sales'),
+                                    Text(
+                                      'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Profit'),
+                                    Text(
+                                      'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Items Sold'),
+                                    Text(
+                                      '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Orders'),
+                                    Text(
+                                      salesOrder.salesOrders.length.toString(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
+                          Divider(endIndent: 10, indent: 10),
                         ],
                       ),
+
+                      if (UniversalPlatform.isWeb ||
+                          UniversalPlatform.isDesktopOrWeb)
+                        Column(
+                          spacing: 10,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sales Orders',
+                              style: TextStyle(fontSize: 18),
+                            ),
+
+                            // sales order list
+                            ListView.separated(
+                              physics: NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: salesOrder.salesOrders.length,
+                              itemBuilder: (BuildContext context, int orderIndex) {
+                                return ListTile(
+                                  minTileHeight: 50,
+                                  title: Text(
+                                    'Order number : ${salesOrder.salesOrders[orderIndex].id}',
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        'Gross total : Rs. ${salesOrder.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.salesOrders[orderIndex].netTotal - salesOrder.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
+                                      ),
+
+                                      ListView.builder(
+                                        itemCount: salesOrder
+                                            .salesOrders[orderIndex]
+                                            .products
+                                            .keys
+                                            .length,
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        itemBuilder:
+                                            (
+                                              BuildContext context,
+                                              int productIndex,
+                                            ) {
+                                              return Text(
+                                                '${productIndex + 1}. ${salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.salesOrders[orderIndex].products[salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]]}',
+                                              );
+                                            },
+                                      ),
+                                      Text(
+                                        'Remarks : ${salesOrder.salesOrders[orderIndex].remarks} | ${salesOrder.salesOrders[orderIndex].type}',
+                                      ),
+                                    ],
+                                  ),
+                                  trailing: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    spacing: 5,
+                                    children: [
+                                      Text(
+                                        textAlign: TextAlign.center,
+                                        '${(salesOrder.salesOrders[orderIndex].createdAt).day}/${(salesOrder.salesOrders[orderIndex].createdAt).month}/${(salesOrder.salesOrders[orderIndex].createdAt).year}\n${(salesOrder.salesOrders[orderIndex].createdAt).hour}:${(salesOrder.salesOrders[orderIndex].createdAt).minute}',
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return Divider(endIndent: 30, indent: 30);
+                                  },
+                            ),
+                          ],
+                        ),
                       SizedBox(height: 20),
                     ],
                   ),
