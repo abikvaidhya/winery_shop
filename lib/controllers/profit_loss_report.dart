@@ -41,7 +41,7 @@ class ProfitLossReport extends GetxController {
 
     netProfit(0.0);
 
-    netProfit(netSales.value - (netPurchase.value + netExpense.value));
+    netProfit(netSales.value - (grossSales.value + netExpense.value));
     debugPrint('>> net sales: ${netSales.value}');
     debugPrint('>> net purchase: ${netPurchase.value}');
     debugPrint('>> net expense: ${netExpense.value}');

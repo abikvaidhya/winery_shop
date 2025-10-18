@@ -65,19 +65,19 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                     children: [
                       profitLossReport.dateSelected.value
                           ? Expanded(
-                            child: Text(
-                                (profitLossReport.selectedDateRange.value!.start
+                              child: Text(
+                                (profitLossReport.selectedDateRange.value.start
                                         .isAtSameMomentAs(
                                           profitLossReport
                                               .selectedDateRange
-                                              .value!
+                                              .value
                                               .end,
                                         ))
-                                    ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value!.start)}'
-                                    : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value!.end)}',
+                                    ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)}'
+                                    : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.end)}',
                                 style: TextStyle(fontSize: 18),
                               ),
-                          )
+                            )
                           : Text(
                               'Summary for today',
                               style: TextStyle(fontSize: 18),
@@ -88,31 +88,32 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
-                    if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      margin: EdgeInsets.all(10),
-                      height: 130,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text('Day(s)'),
-                          Obx(
-                            () => Text(
-                              (profitLossReport.dateSelected.value)
-                                  ? '${profitLossReport.selectedDateRange.value!.duration.inDays + 1}'
-                                  : '1',
+                    if (UniversalPlatform.isWeb ||
+                        UniversalPlatform.isDesktopOrWeb)
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        margin: EdgeInsets.all(10),
+                        height: 130,
+                        width: 200,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Text('Day(s)'),
+                            Obx(
+                              () => Text(
+                                (profitLossReport.dateSelected.value)
+                                    ? '${profitLossReport.selectedDateRange.value.duration.inDays + 1}'
+                                    : '1',
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     Container(
                       padding: EdgeInsets.symmetric(vertical: 10),
                       margin: EdgeInsets.all(10),
@@ -210,20 +211,20 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                   style: TextStyle(
                                     color:
                                         (profitLossReport.netProfit.value
-                                            .isLowerThan(1000))
+                                            .isLowerThan(500))
                                         ? Colors.red
                                         : Colors.green,
                                   ),
                                 ),
                                 Icon(
                                   (profitLossReport.netProfit.value.isLowerThan(
-                                        1000,
+                                        500,
                                       ))
                                       ? Icons.arrow_drop_down_outlined
                                       : Icons.arrow_drop_up_outlined,
                                   color:
                                       (profitLossReport.netProfit.value
-                                          .isLowerThan(1000))
+                                          .isLowerThan(500))
                                       ? Colors.red
                                       : Colors.green,
                                 ),

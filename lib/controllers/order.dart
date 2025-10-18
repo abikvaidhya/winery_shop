@@ -57,7 +57,7 @@ class Order extends GetxController {
         '>> updating for ${item.name}: ${item.stock} - ${item.qty} = ${item.stock - item.qty}',
       );
       await sb.supabase.client
-          .from('products')
+          .from(products)
           .update({'stock': (item.stock - item.qty).toString()})
           .eq('id', item.id);
     }

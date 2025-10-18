@@ -181,39 +181,41 @@ class _ExpenseState extends State<Expense> {
                                     ),
                                   ],
                                 ),
-                                Obx(
-                                  () => ListView.builder(
-                                    itemCount: expense.expense.items.length,
-                                    shrinkWrap: true,
-                                    physics: AlwaysScrollableScrollPhysics(),
-                                    itemBuilder: (BuildContext context, int index) {
-                                      return ListTile(
-                                        leading: IconButton(
-                                          icon: Icon(Icons.delete),
-                                          onPressed: () {
-                                            expense.expense.items.removeAt(
-                                              index,
-                                            );
-                                          },
-                                        ),
-                                        title: Text(
-                                          expense
-                                              .expense
-                                              .items[index]
-                                              .name
-                                              .value,
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                        subtitle: Text(
-                                          '${expense.expense.items[index].rate.toStringAsFixed(2)} (x${expense.expense.items[index].qty.toString()})',
-                                        ),
-                                        trailing: Text(
-                                          expense.expense.items[index].total
-                                              .toStringAsFixed(2),
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                      );
-                                    },
+                                Expanded(
+                                  child: Obx(
+                                    () => ListView.builder(
+                                      itemCount: expense.expense.items.length,
+                                      shrinkWrap: true,
+                                      physics: AlwaysScrollableScrollPhysics(),
+                                      itemBuilder: (BuildContext context, int index) {
+                                        return ListTile(
+                                          leading: IconButton(
+                                            icon: Icon(Icons.delete),
+                                            onPressed: () {
+                                              expense.expense.items.removeAt(
+                                                index,
+                                              );
+                                            },
+                                          ),
+                                          title: Text(
+                                            expense
+                                                .expense
+                                                .items[index]
+                                                .name
+                                                .value,
+                                            style: TextStyle(fontSize: 18),
+                                          ),
+                                          subtitle: Text(
+                                            '${expense.expense.items[index].rate.toStringAsFixed(2)} (x${expense.expense.items[index].qty.toString()})',
+                                          ),
+                                          trailing: Text(
+                                            expense.expense.items[index].total
+                                                .toStringAsFixed(2),
+                                            style: TextStyle(fontSize: 18),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
                               ],
@@ -567,7 +569,7 @@ class _ExpenseState extends State<Expense> {
                                 model_expenses.ExpenseProduct
                                 item = model_expenses.ExpenseProduct(
                                   name: name.value.text.obs,
-                                  qty: (int.parse(qty.value.text)).obs,
+                                  qty: (double.parse(qty.value.text)).obs,
                                   rate: (double.parse(rate.value.text)).obs,
                                   discount: (double.parse(disc.value.text)).obs,
                                   total: (double.parse(total.value.text)).obs,

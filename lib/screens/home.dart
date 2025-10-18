@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/screens/saving.dart';
 import 'profit_loss_report.dart';
 import '../screens/purchase_order_report.dart';
 import '../controllers/categories.dart';
@@ -49,102 +50,113 @@ class _HomeState extends State<Home> {
       ),
       drawer: SafeArea(
         child: Drawer(
-          child: Column(
-            children: [
-              SizedBox(height: 10),
-              Text('Menu', style: TextStyle(fontSize: 20)),
-              Divider(indent: 50, endIndent: 50),
-              ListTile(
-                title: Text('Inventory'),
-                trailing: Icon(Icons.edit),
-                onTap: () => Get.to(() => Inventory()),
-              ),
-              ListView(
-                shrinkWrap: true,
-                children: [
-                  if (UniversalPlatform.isWeb ||
-                      UniversalPlatform.isDesktopOrWeb)
-                    ListTile(
-                      title: Text('Inventory Report'),
-                      trailing: Icon(Icons.line_axis_sharp),
-                      onTap: () => Get.to(() => InventoryReport()),
-                    ),
-
-                  Divider(indent: 20, endIndent: 20),
-
-                  if (UniversalPlatform.isWeb ||
-                      UniversalPlatform.isDesktopOrWeb)
-                    ListTile(
-                      title: Text('Purchase Order'),
-                      trailing: Icon(Icons.add),
-                      onTap: () => Get.to(() => PurchaseOrder()),
-                    ),
-                  ListTile(
-                    title: Text('Purchase Order Report'),
-                    trailing: Icon(Icons.line_axis_sharp),
-                    onTap: () => Get.to(() => PurchaseOrderReport()),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                SizedBox(height: 10),
+                ListTile(
+                  trailing: IconButton(
+                    onPressed: () {
+                      categoriesController.fetchAllCategories();
+                    },
+                    icon: Icon(Icons.refresh),
                   ),
-
-                  Divider(indent: 20, endIndent: 20),
-
-                  ListTile(
-                    title: Text('Sales Order Report'),
-                    trailing: Icon(Icons.point_of_sale_sharp),
-                    onTap: () => Get.to(() => SalesOrderReport()),
-                  ),
-
-                  Divider(indent: 20, endIndent: 20),
-
-                  if (UniversalPlatform.isWeb ||
-                      UniversalPlatform.isDesktopOrWeb)
-                    ListTile(
-                      title: Text('Expense'),
-                      trailing: Icon(Icons.add),
-                      onTap: () => Get.to(() => Expense()),
-                    ),
-                  ListTile(
-                    title: Text('Expense Report'),
-                    trailing: Icon(Icons.line_axis_sharp),
-                    onTap: () => Get.to(() => ExpensesReport()),
-                  ),
-
-                  Divider(indent: 20, endIndent: 20),
-
-                  if (UniversalPlatform.isWeb ||
-                      UniversalPlatform.isDesktopOrWeb)
-                    ListTile(
-                      title: Text('Debit Note'),
-                      trailing: Icon(Icons.add),
-                      onTap: () => Get.to(() => Expense()),
-                    ),
-                  if (UniversalPlatform.isWeb ||
-                      UniversalPlatform.isDesktopOrWeb)
-                    ListTile(
-                      title: Text('Debit Note History'),
-                      trailing: Icon(Icons.assignment_return),
-                      onTap: () => Get.to(() => Expense()),
-                    ),
-                ],
-              ),
-              Spacer(),
-              ListTile(
-                leading: IconButton(
-                  onPressed: () {
-                    categoriesController.fetchAllCategories();
-                  },
-                  icon: Icon(Icons.refresh),
+                  title: Text('Menu', style: TextStyle(fontSize: 20)),
                 ),
-                title: Text('P/L Report', textAlign: TextAlign.center),
-                onTap: () => Get.to(() => ProfitLossReport()),
-                trailing: IconButton(
-                  onPressed: () {
-                    SB.instance.supabase.client.auth.signOut();
-                    Get.offAll(() => Login());
-                  },
-                  icon: Icon(Icons.logout),
+
+                Divider(),
+
+                ListTile(
+                  title: Text('Inventory'),
+                  trailing: Icon(Icons.edit),
+                  onTap: () => Get.to(() => Inventory()),
                 ),
-              ),
-            ],
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Inventory Report'),
+                    trailing: Icon(Icons.line_axis_sharp),
+                    onTap: () => Get.to(() => InventoryReport()),
+                  ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Purchase Order'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => PurchaseOrder()),
+                  ),
+                ListTile(
+                  title: Text('Purchase Order Report'),
+                  trailing: Icon(Icons.line_axis_sharp),
+                  onTap: () => Get.to(() => PurchaseOrderReport()),
+                ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Sales Order Report'),
+                  trailing: Icon(Icons.point_of_sale_sharp),
+                  onTap: () => Get.to(() => SalesOrderReport()),
+                ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Expense'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => Expense()),
+                  ),
+                ListTile(
+                  title: Text('Expense Report'),
+                  trailing: Icon(Icons.line_axis_sharp),
+                  onTap: () => Get.to(() => ExpensesReport()),
+                ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Debit Note'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => Expense()),
+                  ),
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Debit Note History'),
+                    trailing: Icon(Icons.assignment_return),
+                    onTap: () => Get.to(() => Expense()),
+                  ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Savings'),
+                  trailing: Icon(Icons.add),
+                  onTap: () => Get.to(() => Saving()),
+                ),
+                ListTile(
+                  title: Text('Savings Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => Saving()),
+                ),
+
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('P/L Report', textAlign: TextAlign.center),
+                  onTap: () => Get.to(() => ProfitLossReport()),
+                  trailing: IconButton(
+                    onPressed: () {
+                      SB.instance.supabase.client.auth.signOut();
+                      Get.offAll(() => Login());
+                    },
+                    icon: Icon(Icons.logout),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

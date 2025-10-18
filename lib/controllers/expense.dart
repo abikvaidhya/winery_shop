@@ -32,10 +32,10 @@ class Expense extends GetxController {
     start: DateTime.now().subtract(Duration(days: 1)),
     end: DateTime.now(),
   ).obs;
-  RxDouble netOut = 0.0.obs; // total net amount
-  RxInt totalItems =
-          0.obs, // total of all items, not their quantity
-      totalQuantity = 0.obs; // sum of total quantity of each items sold
+  RxDouble netOut =
+          0.0.obs, // total net amount
+      totalQuantity = 0.0.obs; // sum of total quantity of each items sold
+  RxInt totalItems = 0.obs; // total of all items, not their quantity
 
   Future<bool> postExpense() async {
     processing(true);

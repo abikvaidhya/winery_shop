@@ -69,16 +69,16 @@ class Inventory extends GetxController {
           .insert(productToJson(product))
           .then((val) {
             debugPrint('>> product added successfully!');
-            return true;
+            // return true;
           })
           .catchError((e) => throw e);
     } catch (e) {
       debugPrint('>> error adding product: ${e.toString()}');
+      rethrow;
     } finally {
       processing(false);
     }
-
-    return false;
+    return true;
   }
 
   Future<bool> updateItem({required Product product}) async {

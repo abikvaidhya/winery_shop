@@ -76,16 +76,16 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     child: Text(
                                         (purchaseOrder
                                                 .selectedDateRange
-                                                .value!
+                                                .value
                                                 .start
                                                 .isAtSameMomentAs(
                                                   purchaseOrder
                                                       .selectedDateRange
-                                                      .value!
+                                                      .value
                                                       .end,
                                                 ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value!.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value!.end)}',
+                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
+                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
                                         style: TextStyle(fontSize: 18),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -119,7 +119,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   Text('Day(s)'),
                                   Text(
                                     (purchaseOrder.dateSelected.value)
-                                        ? '${purchaseOrder.selectedDateRange.value!.duration.inDays + 1}'
+                                        ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
                                         : '1',
                                   ),
                                 ],

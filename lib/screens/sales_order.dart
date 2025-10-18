@@ -178,6 +178,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                       .clear();
                                   orderController.payment(Payment.mix);
                                 },
+                                keyboardType: TextInputType.text,
                                 decoration: InputDecoration(
                                   contentPadding: EdgeInsets.symmetric(
                                     horizontal: 15,

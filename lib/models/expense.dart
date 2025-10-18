@@ -105,7 +105,7 @@ Map<String, dynamic> purchaseOrderProductToJson(ExpenseProduct data) =>
 
 class ExpenseProduct {
   RxString name = ''.obs;
-  RxInt qty = 0.obs;
+  RxDouble qty = 0.0.obs;
   RxDouble rate = 0.0.obs, discount = 0.0.obs, total = 0.0.obs;
 
   ExpenseProduct({
@@ -118,7 +118,7 @@ class ExpenseProduct {
 
   ExpenseProduct.fromJson(Map<String, dynamic> json) {
     name.value = json['name'];
-    qty.value = int.parse(json['qty'].toString());
+    qty.value = double.parse(json['qty'].toString());
     rate.value = double.parse(json['rate'].toString());
     discount.value = double.parse(json['discount'].toString());
     total.value = double.parse(json['total'].toString());

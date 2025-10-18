@@ -72,15 +72,14 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               expense.dateSelected.value
                                   ? Expanded(
                                     child: Text(
-                                        (expense.selectedDateRange.value!.start
+                                        (expense.selectedDateRange.value.start
                                                 .isAtSameMomentAs(
                                                   expense
                                                       .selectedDateRange
-                                                      .value!
-                                                      .end,
+                                                      .value                                                      .end,
                                                 ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value!.end)}',
+                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
+                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
                                         style: TextStyle(fontSize: 18),
                                       ),
                                   )
@@ -109,7 +108,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                   Text('Day(s)'),
                                   Text(
                                     (expense.dateSelected.value)
-                                        ? '${expense.selectedDateRange.value!.duration.inDays + 1}'
+                                        ? '${expense.selectedDateRange.value.duration.inDays + 1}'
                                         : '1'
                                   ),
                                 ],

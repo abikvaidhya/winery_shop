@@ -15,6 +15,13 @@ class _LoginState extends State<Login> {
   login_controller.Login login = Get.put(login_controller.Login());
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    login.getVersion();
+  }
+
+  @override
   void dispose() {
     super.dispose();
     Get.delete<login_controller.Login>();
@@ -25,12 +32,12 @@ class _LoginState extends State<Login> {
     return Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 20,
+        spacing: 10,
         children: [
-          Image.asset('assets/images/logo.jpg', height: 200),
+          Image.asset('assets/images/logo no bg.png', height: 250),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [Text('Login', style: TextStyle(fontSize: 18))],
+            children: [Text('Login', style: TextStyle(fontSize: 16))],
           ),
           Container(
             width: 300,
@@ -115,6 +122,11 @@ class _LoginState extends State<Login> {
                       ),
                     ],
                   ),
+          ),
+
+          Text(
+            'App Version: ${login.myPackageData['version']}',
+            style: TextStyle(fontSize: 12),
           ),
         ],
       ),

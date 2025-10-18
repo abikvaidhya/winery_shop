@@ -9,8 +9,12 @@ const userUUID = 'UUID';
 // tables
 const salesOrders = 'sales_orders';
 const purchaseOrders = 'purchase_orders';
-const expenses = 'expenses';
+const expenses = 'operating_expenses';
 const products = 'products';
 const categories = 'category';
 const dealers = 'dealers';
 const cashFlow = 'cash_flow';
+const currentAssets = 'current_assets';
+const fixedAssets = 'fixed_assets';
+const reoccuringPayments = 'reoccuring_payments';
+const saving = 'saving';
