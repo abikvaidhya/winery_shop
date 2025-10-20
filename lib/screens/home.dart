@@ -29,6 +29,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   final searchKey = GlobalKey<FormState>();
+  final sb = SB.instance.supabase.client; // supabase instance
   Product productController = Get.put(Product(), permanent: true);
   Categories categoriesController = Get.put(Categories(), permanent: true);
   Cart cartController = Get.put(Cart(), permanent: true);
@@ -61,7 +62,10 @@ class _HomeState extends State<Home> {
                     },
                     icon: Icon(Icons.refresh),
                   ),
-                  title: Text('Menu', style: TextStyle(fontSize: 20)),
+                  title: Text(
+                    'Menu\nUser : ${sb.auth.currentUser!.email.toString().replaceAll('@winery.com', '')}',
+                    style: TextStyle(fontSize: 20),
+                  ),
                 ),
 
                 Divider(),
@@ -166,6 +170,7 @@ class _HomeState extends State<Home> {
           child: Column(
             spacing: 20,
             children: [
+              // search bar
               Row(
                 children: [
                   Expanded(
@@ -193,13 +198,20 @@ class _HomeState extends State<Home> {
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          onFieldSubmitted: (value) {
-                            if (value.trim().isNotEmpty) {
+                          onChanged: (v) {
+                            if (v.trim().isNotEmpty) {
                               productController.fetchProduct();
                             } else {
                               productController.products.clear();
                             }
                           },
+                          // onFieldSubmitted: (value) {
+                          //   if (value.trim().isNotEmpty) {
+                          //     productController.fetchProduct();
+                          //   } else {
+                          //     productController.products.clear();
+                          //   }
+                          // },
                         ),
                       ),
                     ),
@@ -214,6 +226,7 @@ class _HomeState extends State<Home> {
                     ? Center(child: CircularProgressIndicator())
                     : productController.searchController.value.text.isNotEmpty
                     ? ListView.separated(
+                        physics: NeverScrollableScrollPhysics(),
                         itemCount: productController.products.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {

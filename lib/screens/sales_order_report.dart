@@ -311,7 +311,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             ),
                           ],
                         ),
-                      SizedBox(height: 20),
+
+                      SizedBox(height: 40),
                     ],
                   ),
           ),

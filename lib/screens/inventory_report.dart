@@ -192,6 +192,8 @@ class _InventoryReportState extends State<InventoryReport> {
                       ),
               ),
             ),
+            SizedBox(height: 20,)
+
           ],
         ),
       ),

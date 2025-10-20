@@ -59,159 +59,159 @@ class _ExpensesReportState extends State<ExpensesReport> {
             ? Center(child: CircularProgressIndicator())
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                child: Column(
-                  spacing: 20,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      children: [
-                        Obx(
-                          () => Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              expense.dateSelected.value
-                                  ? Expanded(
-                                    child: Text(
-                                        (expense.selectedDateRange.value.start
-                                                .isAtSameMomentAs(
-                                                  expense
-                                                      .selectedDateRange
-                                                      .value                                                      .end,
-                                                ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
+                child: SingleChildScrollView(
+                  child: Column(
+                    spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        children: [
+                          Obx(
+                            () => Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                expense.dateSelected.value
+                                    ? Expanded(
+                                      child: Text(
+                                          (expense.selectedDateRange.value.start
+                                                  .isAtSameMomentAs(
+                                                    expense
+                                                        .selectedDateRange
+                                                        .value                                                      .end,
+                                                  ))
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
+                                          style: TextStyle(fontSize: 18),
+                                        ),
+                                    )
+                                    : Text(
+                                        'Summary for today',
                                         style: TextStyle(fontSize: 18),
                                       ),
-                                  )
-                                  : Text(
-                                      'Summary for today',
-                                      style: TextStyle(fontSize: 18),
+                              ],
+                            ),
+                          ),
+                          Wrap(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Day(s)'),
+                                    Text(
+                                      (expense.dateSelected.value)
+                                          ? '${expense.selectedDateRange.value.duration.inDays + 1}'
+                                          : '1'
                                     ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Net Expense'),
+                                    Text(
+                                      'Rs. ${expense.netOut.toStringAsFixed(2)}',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Items Consumed'),
+                                    Text(
+                                      '${expense.totalItems.toString()} (${expense.totalQuantity.toString()})',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Expenses Count'),
+                                    Text(expense.expenseList.length.toString()),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                        Wrap(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Day(s)'),
-                                  Text(
-                                    (expense.dateSelected.value)
-                                        ? '${expense.selectedDateRange.value.duration.inDays + 1}'
-                                        : '1'
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Net Expense'),
-                                  Text(
-                                    'Rs. ${expense.netOut.toStringAsFixed(2)}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Total Items Consumed'),
-                                  Text(
-                                    '${expense.totalItems.toString()} (${expense.totalQuantity.toString()})',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Total Expenses Count'),
-                                  Text(expense.expenseList.length.toString()),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(endIndent: 10, indent: 10),
-                      ],
-                    ),
+                          Divider(endIndent: 10, indent: 10),
+                        ],
+                      ),
 
-                    if (UniversalPlatform.isWeb ||
-                        UniversalPlatform.isDesktopOrWeb)
-                      Expanded(
-                        child: Column(
+                      if (UniversalPlatform.isWeb ||
+                          UniversalPlatform.isDesktopOrWeb)
+                        Column(
                           spacing: 10,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(' Expenses', style: TextStyle(fontSize: 18)),
                             // Divider(endIndent: 20, indent: 20),
-                            Expanded(
-                              child: ListView.separated(
-                                itemCount: expense.expenseList.length,
-                                shrinkWrap: true,
-                                itemBuilder: (BuildContext context, int index) {
-                                  return Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Dealer: ${expense.expenseList[index].dealer.value}\nBill number: ${expense.expenseList[index].billNumber.value}\nNet Total: Rs ${expense.expenseList[index].netTotal.value}/-',
-                                      ),
-                                    ],
-                                  );
-                                },
-                                separatorBuilder:
-                                    (BuildContext context, int index) {
-                                      return Divider(indent: 20, endIndent: 30);
-                                    },
-                              ),
+                            ListView.separated(
+                              itemCount: expense.expenseList.length,
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context, int index) {
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Dealer: ${expense.expenseList[index].dealer.value}\nBill number: ${expense.expenseList[index].billNumber.value}\nNet Total: Rs ${expense.expenseList[index].netTotal.value}/-',
+                                    ),
+                                  ],
+                                );
+                              },
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return Divider(indent: 20, endIndent: 30);
+                                  },
                             ),
                           ],
                         ),
-                      ),
-                  ],
+
+                      SizedBox(height: 40,)
+                    ],
+                  ),
                 ),
               ),
       ),

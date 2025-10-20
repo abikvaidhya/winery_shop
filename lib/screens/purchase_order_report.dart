@@ -60,142 +60,142 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
         child: Obx(
           () => purchaseOrder.loading.value
               ? Center(child: CircularProgressIndicator())
-              : Column(
-                  spacing: 20,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Obx(
-                          () => Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              purchaseOrder.dateSelected.value
-                                  ? Expanded(
-                                    child: Text(
-                                        (purchaseOrder
-                                                .selectedDateRange
-                                                .value
-                                                .start
-                                                .isAtSameMomentAs(
-                                                  purchaseOrder
-                                                      .selectedDateRange
-                                                      .value
-                                                      .end,
-                                                ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+              : SingleChildScrollView(
+                  child: Column(
+                    spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Obx(
+                            () => Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                purchaseOrder.dateSelected.value
+                                    ? Expanded(
+                                        child: Text(
+                                          (purchaseOrder
+                                                  .selectedDateRange
+                                                  .value
+                                                  .start
+                                                  .isAtSameMomentAs(
+                                                    purchaseOrder
+                                                        .selectedDateRange
+                                                        .value
+                                                        .end,
+                                                  ))
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+                                          style: TextStyle(fontSize: 18),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    : Text(
+                                        'Summary for today',
                                         style: TextStyle(fontSize: 18),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                  )
-                                  : Text(
-                                      'Summary for today',
-                                      style: TextStyle(fontSize: 18),
+                              ],
+                            ),
+                          ),
+
+                          // purchase report summary
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Day(s)'),
+                                    Text(
+                                      (purchaseOrder.dateSelected.value)
+                                          ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
+                                          : '1',
                                     ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Net Purchase'),
+                                    Text(
+                                      'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Items Bought'),
+                                    Text(
+                                      '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Total Purchase Count'),
+                                    Text(
+                                      purchaseOrder.purchaseOrders.length
+                                          .toString(),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
-                        ),
+                          Divider(endIndent: 10, indent: 10),
+                        ],
+                      ),
 
-                        // purchase report summary
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Day(s)'),
-                                  Text(
-                                    (purchaseOrder.dateSelected.value)
-                                        ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
-                                        : '1',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Net Purchase'),
-                                  Text(
-                                    'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Total Items Bought'),
-                                  Text(
-                                    '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Total Purchase Count'),
-                                  Text(
-                                    purchaseOrder.purchaseOrders.length
-                                        .toString(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        Divider(endIndent: 10, indent: 10),
-                      ],
-                    ),
-
-                    if (UniversalPlatform.isWeb ||
-                        UniversalPlatform.isDesktopOrWeb)
-                      Expanded(
-                        child: Column(
+                      if (UniversalPlatform.isWeb ||
+                          UniversalPlatform.isDesktopOrWeb)
+                        Column(
                           spacing: 10,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -205,54 +205,55 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             ),
 
                             // purchase list
-                            Expanded(
-                              child: ListView.separated(
-                                padding: EdgeInsets.only(bottom: 20),
-                                itemCount: purchaseOrder.purchaseOrders.length,
-                                shrinkWrap: true,
-                                itemBuilder: (BuildContext context, int index) {
-                                  return GestureDetector(
-                                    onTap: () => Get.to(
-                                      () => screen_purchase_order.PurchaseOrder(
-                                        purchaseOrder:
-                                            purchaseOrder.purchaseOrders[index],
+                            ListView.separated(
+                              padding: EdgeInsets.only(bottom: 20),
+                              itemCount: purchaseOrder.purchaseOrders.length,
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context, int index) {
+                                return GestureDetector(
+                                  onTap: () => Get.to(
+                                    () => screen_purchase_order.PurchaseOrder(
+                                      purchaseOrder:
+                                          purchaseOrder.purchaseOrders[index],
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber.value}',
+                                        style: TextStyle(fontSize: 18),
                                       ),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      spacing: 10,
-                                      children: [
-                                        Text(
-                                          'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber.value}',
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                        Text(
-                                          purchaseOrder
-                                              .purchaseOrders[index]
-                                              .dealer
-                                              .value,
-                                        ),
-                                        Text(
-                                          '${purchaseOrder.purchaseOrders[index].items.length} item(s)',
-                                        ),
-                                        Text(
-                                          'Net Total: Rs ${purchaseOrder.purchaseOrders[index].netTotal.value}/-',
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                                separatorBuilder:
-                                    (BuildContext context, int index) {
-                                      return Divider(indent: 20, endIndent: 30);
-                                    },
-                              ),
+                                      Text(
+                                        purchaseOrder
+                                            .purchaseOrders[index]
+                                            .dealer
+                                            .value,
+                                      ),
+                                      Text(
+                                        '${purchaseOrder.purchaseOrders[index].items.length} item(s)',
+                                      ),
+                                      Text(
+                                        'Net Total: Rs ${purchaseOrder.purchaseOrders[index].netTotal.value}/-',
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return Divider(indent: 20, endIndent: 30);
+                                  },
                             ),
                           ],
                         ),
-                      ),
-                  ],
+
+                      SizedBox(height: 40,)
+
+                    ],
+                  ),
                 ),
         ),
       ),
