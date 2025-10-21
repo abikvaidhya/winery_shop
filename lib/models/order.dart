@@ -1,3 +1,5 @@
+import 'package:winery_shop/misc/time_conversion.dart';
+
 Order getOrderFromJson(Map<String, dynamic> str) => Order.fromJson(str);
 
 Map<String, dynamic> orderToJson(Order data) => data.toJson();
@@ -39,7 +41,7 @@ class Order {
     };
     total = double.parse(json['total'].toString());
     discount = double.parse(json['discount'].toString());
-    createdAt = DateTime.parse(json['created_at']);
+    createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     netTotal = double.parse(json['net_total'].toString());
     grossTotal = double.parse((json['gross_total'] ?? 0.0).toString());
     remarks = json['remarks'].toString();

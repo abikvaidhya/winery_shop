@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
+import '../misc/time_conversion.dart';
 import '../models/expense.dart' as model_expense;
 
 class Expense extends GetxController {
@@ -29,7 +30,7 @@ class Expense extends GetxController {
     items: <model_expense.ExpenseProduct>[].obs,
   );
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now().subtract(Duration(days: 1)),
+    start: DateTime.now(),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =
@@ -89,21 +90,49 @@ class Expense extends GetxController {
     discTotalSummary(0.0);
     netTotalSummary(0.0);
     try {
-      await sb.supabase.client
-          .from(expenses)
-          .select()
-          .gte('created_at', selectedDateRange.value.start.toString())
-          .lte(
-            'created_at',
-            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
-          )
-          .then((val) {
-            expenseList(
-              val.map((e) => model_expense.Expense.fromJson(e)).toList(),
-            );
-            createSummary();
-          })
-          .catchError((e) => throw e);
+      if (dateSelected.value) {
+        await sb.supabase.client
+            .from(expenses)
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value.start.toIso8601String(),
+              ),
+            )
+            .lte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value.end
+                    .add(Duration(days: 1))
+                    .toIso8601String(),
+              ),
+            )
+            .then((val) {
+              expenseList(
+                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
+              );
+              createSummary();
+            })
+            .catchError((e) => throw e);
+      } else {
+        await sb.supabase.client
+            .from(expenses)
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value!.start.toString(),
+              ).split('T')[0],
+            )
+            .then((val) {
+              expenseList(
+                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
+              );
+              createSummary();
+            })
+            .catchError((e) => throw e);
+      }
     } catch (e) {
       debugPrint('>> error getting expense summary: ${e.toString()}');
     } finally {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:timezone/data/latest.dart' as tz;
 import '../misc/constants.dart';
 
 final services = GetIt.instance;
@@ -13,6 +14,8 @@ initializeDependencies() async {
     url: supabaseUrl,
     anonKey: supabaseAnnonKey,
   );
+
+  tz.initializeTimeZones(); // timezone adjustment initialization
 
   services.registerLazySingleton<SupabaseClient>(
     () => sb.client,

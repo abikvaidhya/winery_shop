@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/constants.dart' as constants;
+import '../misc/time_conversion.dart';
 import '../models/product.dart' as product_model;
 import '../misc/dependencies.dart';
 import '../models/purchase_order.dart' as model_purchase_order;
@@ -33,7 +34,7 @@ class PurchaseOrder extends GetxController {
         cheque: ''.obs,
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now().subtract(Duration(days: 1)),
+    start: DateTime.now(),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =
@@ -52,25 +53,57 @@ class PurchaseOrder extends GetxController {
     discTotalSummary(0.0);
     netTotalSummary(0.0);
     try {
-      await sb.supabase.client
-          .from(
-            (isPods) ? constants.purchaseOrdersPods : constants.purchaseOrders,
-          )
-          .select()
-          .gte('created_at', selectedDateRange.value.start.toString())
-          .lte(
-            'created_at',
-            selectedDateRange.value.end.add(Duration(days: 1)).toString(),
-          )
-          .then((val) {
-            purchaseOrders(
-              val
-                  .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
-                  .toList(),
-            );
-            createSummary();
-          })
-          .catchError((e) => throw e);
+      if (dateSelected.value) {
+        await sb.supabase.client
+            .from(
+              (isPods)
+                  ? constants.purchaseOrdersPods
+                  : constants.purchaseOrders,
+            )
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(selectedDateRange.value.start.toString()),
+            )
+            .lte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value.end.add(Duration(days: 1)).toString(),
+              ),
+            )
+            .then((val) {
+              purchaseOrders(
+                val
+                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
+                    .toList(),
+              );
+              createSummary();
+            })
+            .catchError((e) => throw e);
+      } else {
+        await sb.supabase.client
+            .from(
+              (isPods)
+                  ? constants.purchaseOrdersPods
+                  : constants.purchaseOrders,
+            )
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value!.start.toString(),
+              ).split('T')[0],
+            )
+            .then((val) {
+              purchaseOrders(
+                val
+                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
+                    .toList(),
+              );
+              createSummary();
+            })
+            .catchError((e) => throw e);
+      }
     } catch (e) {
       debugPrint('>> error getting purchase orders: ${e.toString()}');
     } finally {

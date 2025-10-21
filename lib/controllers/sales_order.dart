@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/time_conversion.dart';
 import '../models/cart.dart';
 import '../models/order.dart';
 import '../misc/dependencies.dart';
@@ -9,7 +10,7 @@ import '../models/order.dart' as order_model;
 class SalesOrder extends GetxController {
   SB sb = SB.instance;
   Rx<DateTimeRange?> selectedDateRange = DateTimeRange(
-    start: DateTime.now().subtract(Duration(days: 1)),
+    start: DateTime.now(),
     end: DateTime.now(),
   ).obs;
   RxBool loading = false.obs, processing = false.obs, dateSelected = false.obs;
@@ -36,19 +37,41 @@ class SalesOrder extends GetxController {
     loading(true);
     salesOrders.clear();
     try {
-      await sb.supabase.client
-          .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
-          .select()
-          .gte('created_at', selectedDateRange.value!.start.toString())
-          .lte(
-            'created_at',
-            selectedDateRange.value!.end.add(Duration(days: 1)).toString(),
-          )
-          .order('created_at', ascending: false)
-          .then((val) {
-            salesOrders(val.map((e) => Order.fromJson(e)).toList());
-          })
-          .catchError((e) => throw e);
+      if (dateSelected.value) {
+        await sb.supabase.client
+            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(selectedDateRange.value!.start.toString()),
+            )
+            .lte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value!.end.add(Duration(days: 1)).toString(),
+              ),
+            )
+            .order('created_at', ascending: false)
+            .then((val) {
+              salesOrders(val.map((e) => Order.fromJson(e)).toList());
+            })
+            .catchError((e) => throw e);
+      } else {
+        await sb.supabase.client
+            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .select()
+            .gte(
+              'created_at',
+              nepaliToUtcString(
+                selectedDateRange.value!.start.toString(),
+              ).split('T')[0],
+            )
+            .order('created_at', ascending: false)
+            .then((val) {
+              salesOrders(val.map((e) => Order.fromJson(e)).toList());
+            })
+            .catchError((e) => throw e);
+      }
     } catch (e) {
       debugPrint('>> error getting sales orders: ${e.toString()}');
       rethrow;

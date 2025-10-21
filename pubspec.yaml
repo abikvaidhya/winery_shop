@@ -27,6 +27,7 @@ dependencies:
   graphic:
   universal_platform:
   package_info_plus:
+  timezone:
 
 dev_dependencies:
   flutter_launcher_icons:
