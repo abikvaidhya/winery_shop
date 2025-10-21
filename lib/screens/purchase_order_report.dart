@@ -208,6 +208,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
 
                             // purchase list
                             ListView.separated(
+                              physics:NeverScrollableScrollPhysics(),
                               padding: EdgeInsets.only(bottom: 20),
                               itemCount: purchaseOrder.purchaseOrders.length,
                               shrinkWrap: true,

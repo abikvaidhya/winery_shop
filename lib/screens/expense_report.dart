@@ -189,6 +189,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           children: [
                             Text(' Expenses', style: TextStyle(fontSize: 18)),
                             ListView.separated(
+                              physics:NeverScrollableScrollPhysics(),
                               itemCount: expense.expenseList.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {
