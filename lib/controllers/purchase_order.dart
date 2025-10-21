@@ -22,16 +22,17 @@ class PurchaseOrder extends GetxController {
       <model_purchase_order.PurchaseOrder>[].obs;
   Rx<model_purchase_order.PurchaseOrder> purchaseOrder =
       model_purchase_order.PurchaseOrder(
-        netTotal: 0.0.obs,
-        grossTotal: 0.0.obs,
-        discount: 0.0.obs,
-        discountAmount: 0.0.obs,
-        vat: 0.0.obs,
-        roundOff: 0.0.obs,
-        billNumber: ''.obs,
-        dealer: ''.obs,
-        items: <model_purchase_order.PurchaseOrderProduct>[].obs,
-        cheque: ''.obs,
+        netTotal: 0.0,
+        grossTotal: 0.0,
+        discount: 0.0,
+        discountAmount: 0.0,
+        vat: 0.0,
+        roundOff: 0.0,
+        billNumber: '',
+        dealer: '',
+        items: <model_purchase_order.PurchaseOrderProduct>[],
+        cheque: '',
+        createdAt: DateTime.now(),
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now(),
@@ -91,7 +92,7 @@ class PurchaseOrder extends GetxController {
             .gte(
               'created_at',
               nepaliToUtcString(
-                selectedDateRange.value!.start.toString(),
+                selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
             .then((val) {
@@ -112,9 +113,9 @@ class PurchaseOrder extends GetxController {
     debugPrint('>> purchase order list: ${purchaseOrders.length}');
     if (purchaseOrders.isNotEmpty) {
       for (var e in purchaseOrders) {
-        grossTotalSummary.value += e.grossTotal.value;
-        discTotalSummary.value += e.discountAmount.value;
-        netTotalSummary.value += e.netTotal.value;
+        grossTotalSummary.value += e.grossTotal;
+        discTotalSummary.value += e.discountAmount;
+        netTotalSummary.value += e.netTotal;
       }
     }
     return true;
@@ -128,7 +129,7 @@ class PurchaseOrder extends GetxController {
     totalQuantity(0);
 
     for (var o in purchaseOrders) {
-      netOut.value += o.netTotal.value;
+      netOut.value += o.netTotal;
 
       totalItems.value += o.items.length;
 
@@ -150,15 +151,15 @@ class PurchaseOrder extends GetxController {
   Future<bool> postSummary({bool isPod = false}) async {
     processing(true);
     try {
-      purchaseOrder.value.billNumber(bill.value.text);
-      purchaseOrder.value.cheque(cheque.value.text);
-      purchaseOrder.value.grossTotal(double.parse(grossTotal.value.text));
-      purchaseOrder.value.discount(double.parse(totalDiscount.value.text));
-      purchaseOrder.value.discountAmount(
-        double.parse(totalDiscountAmount.value.text),
+      purchaseOrder.value.billNumber = (bill.value.text);
+      purchaseOrder.value.cheque = (cheque.value.text);
+      purchaseOrder.value.grossTotal = (double.parse(grossTotal.value.text));
+      purchaseOrder.value.discount = (double.parse(totalDiscount.value.text));
+      purchaseOrder.value.discountAmount = double.parse(
+        totalDiscountAmount.value.text,
       );
-      purchaseOrder.value.roundOff(double.parse(roundOff.value.text));
-      purchaseOrder.value.netTotal(double.parse(netTotal.value.text));
+      purchaseOrder.value.roundOff = (double.parse(roundOff.value.text));
+      purchaseOrder.value.netTotal = (double.parse(netTotal.value.text));
 
       for (var item in purchaseOrder.value.items) {
         await updateItem(product: item);

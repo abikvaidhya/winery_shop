@@ -20,14 +20,15 @@ class Expense extends GetxController {
   RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
   RxList<model_expense.Expense> expenseList = <model_expense.Expense>[].obs;
   model_expense.Expense expense = model_expense.Expense(
-    netTotal: 0.0.obs,
-    grossTotal: 0.0.obs,
-    discount: 0.0.obs,
-    discountAmount: 0.0.obs,
-    roundOff: 0.0.obs,
-    billNumber: ''.obs,
-    dealer: ''.obs,
+    netTotal: 0.0,
+    grossTotal: 0.0,
+    discount: 0.0,
+    discountAmount: 0.0,
+    roundOff: 0.0,
+    billNumber: '',
+    dealer: '',
     items: <model_expense.ExpenseProduct>[].obs,
+    createdAt: DateTime.now(),
   );
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now(),
@@ -42,13 +43,13 @@ class Expense extends GetxController {
     processing(true);
     debugPrint('>> preparing expense model');
     try {
-      expense.billNumber(bill.value.text);
-      expense.dealer(dealer.value.text);
-      expense.grossTotal(double.parse(grossTotal.value.text));
-      expense.discount(double.parse(totalDiscount.value.text));
-      expense.discountAmount(double.parse(totalDiscountAmount.value.text));
-      expense.roundOff(double.parse(roundOff.value.text));
-      expense.netTotal(double.parse(netTotal.value.text));
+      expense.billNumber = (bill.value.text);
+      expense.dealer = (dealer.value.text);
+      expense.grossTotal = (double.parse(grossTotal.value.text));
+      expense.discount = (double.parse(totalDiscount.value.text));
+      expense.discountAmount = (double.parse(totalDiscountAmount.value.text));
+      expense.roundOff = (double.parse(roundOff.value.text));
+      expense.netTotal = (double.parse(netTotal.value.text));
 
       await sb.supabase.client
           .from(expenses)
@@ -70,7 +71,7 @@ class Expense extends GetxController {
     double temp = 0.0;
 
     for (var e in expense.items) {
-      temp += e.total.value;
+      temp += e.total;
     }
 
     grossTotal.value.text = temp.toStringAsFixed(2);
@@ -141,9 +142,9 @@ class Expense extends GetxController {
     debugPrint('>> expense list: ${expenseList.length}');
     if (expenseList.isNotEmpty) {
       for (var e in expenseList) {
-        grossTotalSummary.value += e.grossTotal.value;
-        discTotalSummary.value += e.discountAmount.value;
-        netTotalSummary.value += e.netTotal.value;
+        grossTotalSummary.value += e.grossTotal;
+        discTotalSummary.value += e.discountAmount;
+        netTotalSummary.value += e.netTotal;
       }
     }
     return true;
@@ -156,12 +157,12 @@ class Expense extends GetxController {
     totalQuantity(0);
 
     for (var o in expenseList) {
-      netOut.value += o.netTotal.value;
+      netOut.value += o.netTotal;
 
       totalItems.value += o.items.length;
 
       for (var i in o.items) {
-        totalQuantity.value += i.qty.value;
+        totalQuantity.value += i.qty;
       }
     }
 

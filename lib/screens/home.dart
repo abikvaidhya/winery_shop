@@ -56,19 +56,17 @@ class _HomeState extends State<Home> {
               children: [
                 SizedBox(height: 10),
                 ListTile(
-                  trailing: IconButton(
-                    onPressed: () {
-                      categoriesController.fetchAllCategories();
-                    },
-                    icon: Icon(Icons.refresh),
-                  ),
-                  title: Text(
-                    'Menu\nUser : ${sb.auth.currentUser!.email.toString().replaceAll('@winery.com', '')}',
-                    style: TextStyle(fontSize: 20),
+                  onTap: () => categoriesController.fetchAllCategories(),
+                  trailing: Icon(Icons.refresh),
+                  title: Text('Menu'),
+                  subtitle: Text(
+                    'User : ${sb.auth.currentUser!.email.toString().replaceAll('@winery.com', '')}',
                   ),
                 ),
 
                 Divider(),
+                Text('Inventory'),
+                Divider(indent: 20, endIndent: 20),
 
                 ListTile(
                   title: Text('Inventory'),
@@ -82,6 +80,8 @@ class _HomeState extends State<Home> {
                     onTap: () => Get.to(() => InventoryReport()),
                   ),
 
+                Divider(),
+                Text('Purchase Orders'),
                 Divider(indent: 20, endIndent: 20),
 
                 if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
@@ -96,6 +96,8 @@ class _HomeState extends State<Home> {
                   onTap: () => Get.to(() => PurchaseOrderReport()),
                 ),
 
+                Divider(),
+                Text('Sales Orders'),
                 Divider(indent: 20, endIndent: 20),
 
                 ListTile(
@@ -104,6 +106,8 @@ class _HomeState extends State<Home> {
                   onTap: () => Get.to(() => SalesOrderReport()),
                 ),
 
+                Divider(),
+                Text('Expenses'),
                 Divider(indent: 20, endIndent: 20),
 
                 if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
@@ -118,21 +122,22 @@ class _HomeState extends State<Home> {
                   onTap: () => Get.to(() => ExpensesReport()),
                 ),
 
-                Divider(indent: 20, endIndent: 20),
+                // Divider(indent: 20, endIndent: 20),
 
-                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Debit Note'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => Expense()),
-                  ),
-                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Debit Note History'),
-                    trailing: Icon(Icons.assignment_return),
-                    onTap: () => Get.to(() => Expense()),
-                  ),
-
+                // if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                //   ListTile(
+                //     title: Text('Debit Note'),
+                //     trailing: Icon(Icons.add),
+                //     onTap: () => Get.to(() => Expense()),
+                //   ),
+                // if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                //   ListTile(
+                //     title: Text('Debit Note History'),
+                //     trailing: Icon(Icons.assignment_return),
+                //     onTap: () => Get.to(() => Expense()),
+                //   ),
+                Divider(),
+                Text('Savings'),
                 Divider(indent: 20, endIndent: 20),
 
                 ListTile(
@@ -140,13 +145,13 @@ class _HomeState extends State<Home> {
                   trailing: Icon(Icons.add),
                   onTap: () => Get.to(() => Saving()),
                 ),
-                ListTile(
-                  title: Text('Savings Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => Saving()),
-                ),
 
-                Divider(indent: 20, endIndent: 20),
+                // ListTile(
+                //   title: Text('Savings Report'),
+                //   trailing: Icon(Icons.auto_graph),
+                //   onTap: () => Get.to(() => Saving()),
+                // ),
+                Divider(),
                 Text('PODs'),
                 Divider(indent: 20, endIndent: 20),
 
@@ -165,23 +170,28 @@ class _HomeState extends State<Home> {
                   trailing: Icon(Icons.auto_graph),
                   onTap: () => Get.to(() => PurchaseOrderReport(isPods: true)),
                 ),
-                ListTile(
-                  title: Text('Profit/Loss Report'),
-                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
-                ),
 
+                Divider(),
+                Text('Profit/Loss'),
                 Divider(indent: 20, endIndent: 20),
 
                 ListTile(
-                  title: Text('P/L Report', textAlign: TextAlign.center),
+                  title: Text('P/L Report (PODs)'),
+                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
+                ),
+                ListTile(
+                  title: Text('P/L Report'),
                   onTap: () => Get.to(() => ProfitLossReport()),
-                  trailing: IconButton(
-                    onPressed: () {
-                      SB.instance.supabase.client.auth.signOut();
-                      Get.offAll(() => Login());
-                    },
-                    icon: Icon(Icons.logout),
-                  ),
+                ),
+                Divider(),
+
+                ListTile(
+                  title: Text('Logout'),
+                  onTap: () {
+                    SB.instance.supabase.client.auth.signOut();
+                    Get.offAll(() => Login());
+                  },
+                  trailing: Icon(Icons.logout),
                 ),
               ],
             ),

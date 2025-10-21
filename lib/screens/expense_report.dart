@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
 import '../controllers/expense.dart';
+import '../misc/time_conversion.dart';
 
 class ExpensesReport extends StatefulWidget {
   const ExpensesReport({super.key});
@@ -72,18 +73,19 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               children: [
                                 expense.dateSelected.value
                                     ? Expanded(
-                                      child: Text(
+                                        child: Text(
                                           (expense.selectedDateRange.value.start
                                                   .isAtSameMomentAs(
                                                     expense
                                                         .selectedDateRange
-                                                        .value                                                      .end,
+                                                        .value
+                                                        .end,
                                                   ))
                                               ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
                                               : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
                                           style: TextStyle(fontSize: 18),
                                         ),
-                                    )
+                                      )
                                     : Text(
                                         'Summary for today',
                                         style: TextStyle(fontSize: 18),
@@ -110,7 +112,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                     Text(
                                       (expense.dateSelected.value)
                                           ? '${expense.selectedDateRange.value.duration.inDays + 1}'
-                                          : '1'
+                                          : '1',
                                     ),
                                   ],
                                 ),
@@ -186,19 +188,24 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(' Expenses', style: TextStyle(fontSize: 18)),
-                            // Divider(endIndent: 20, indent: 20),
                             ListView.separated(
                               itemCount: expense.expenseList.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Dealer: ${expense.expenseList[index].dealer.value}\nBill number: ${expense.expenseList[index].billNumber.value}\nNet Total: Rs ${expense.expenseList[index].netTotal.value}/-',
-                                    ),
-                                  ],
+                                return ListTile(
+                                  title: Text(
+                                    'Dealer: ${expense.expenseList[index].dealer}',
+                                  ),
+                                  trailing: Text(
+                                    textAlign: TextAlign.center,
+                                    full24To12(
+                                      expense.expenseList[index].createdAt
+                                          .toString(),
+                                    ).replaceFirst(' ', '\n'),
+                                  ),
+                                  subtitle: Text(
+                                    'Bill number: ${expense.expenseList[index].billNumber}\nNet Total: Rs ${expense.expenseList[index].netTotal}/-',
+                                  ),
                                 );
                               },
                               separatorBuilder:
@@ -209,7 +216,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           ],
                         ),
 
-                      SizedBox(height: 40,)
+                      SizedBox(height: 40),
                     ],
                   ),
                 ),

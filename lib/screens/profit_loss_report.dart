@@ -53,7 +53,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Profit/Loss Statement'),
+        title: Text('Profit/Loss Statement${(widget.isPods) ? " (PODs)" : ""}'),
         centerTitle: true,
         actions: [
           IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
@@ -256,6 +256,8 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                   spacing: 10,
                   children: [
                     Divider(indent: 20, endIndent: 20),
+
+                    // section title
                     SizedBox(
                       height: 40,
                       child: Row(
@@ -267,14 +269,15 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               style: TextStyle(fontSize: 18),
                             ),
                           ),
-                          VerticalDivider(),
-                          Expanded(
-                            child: Text(
-                              'Expenses',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 18),
+                          if (!widget.isPods) VerticalDivider(),
+                          if (!widget.isPods)
+                            Expanded(
+                              child: Text(
+                                'Expenses',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 18),
+                              ),
                             ),
-                          ),
                           VerticalDivider(),
                           Expanded(
                             child: Text(
@@ -307,33 +310,39 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                           .length,
                                       shrinkWrap: true,
                                       itemBuilder: (BuildContext context, int index) {
-                                        return GestureDetector(
+                                        return ListTile(
                                           onTap: () => Get.to(
                                             () => PurchaseOrder(
                                               purchaseOrder: profitLossReport
                                                   .purchaseOrders[index],
                                             ),
                                           ),
-                                          child: Column(
+                                          title: Text(
+                                            'Bill number : ${profitLossReport.purchaseOrders[index].billNumber}',
+                                            style: TextStyle(fontSize: 18),
+                                          ),
+                                          trailing: Text(
+                                            profitLossReport
+                                                .purchaseOrders[index]
+                                                .createdAt
+                                                .toString()
+                                                .split(' ')[0],
+                                          ),
+                                          subtitle: Column(
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             spacing: 10,
                                             children: [
                                               Text(
-                                                'Bill number: ${profitLossReport.purchaseOrders[index].billNumber.value}',
-                                                style: TextStyle(fontSize: 18),
-                                              ),
-                                              Text(
                                                 profitLossReport
                                                     .purchaseOrders[index]
-                                                    .dealer
-                                                    .value,
+                                                    .dealer,
                                               ),
                                               Text(
                                                 '${profitLossReport.purchaseOrders[index].items.length} item(s)',
                                               ),
                                               Text(
-                                                'Net Total: Rs ${profitLossReport.purchaseOrders[index].netTotal.value}/-',
+                                                'Net Total: Rs ${profitLossReport.purchaseOrders[index].netTotal}/-',
                                               ),
                                             ],
                                           ),
@@ -349,38 +358,45 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     ),
                             ),
                           ),
+
                           // expenses
-                          Expanded(
-                            child: Obx(
-                              () => (profitLossReport.loadingExpenses.value)
-                                  ? Center(child: CircularProgressIndicator())
-                                  : ListView.separated(
-                                      // physics: NeverScrollableScrollPhysics(),
-                                      itemCount:
-                                          profitLossReport.expenses.length,
-                                      shrinkWrap: true,
-                                      itemBuilder:
-                                          (BuildContext context, int index) {
-                                            return Column(
+                          if (!widget.isPods)
+                            Expanded(
+                              child: Obx(
+                                () => (profitLossReport.loadingExpenses.value)
+                                    ? Center(child: CircularProgressIndicator())
+                                    : ListView.separated(
+                                        // physics: NeverScrollableScrollPhysics(),
+                                        itemCount:
+                                            profitLossReport.expenses.length,
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context, int index) {
+                                          return ListTile(
+                                            title: Text(
+                                              'Dealer : ${profitLossReport.expenses[index].dealer}',
+                                              style: TextStyle(fontSize: 18),
+                                            ),
+                                            subtitle: Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  'Dealer: ${profitLossReport.expenses[index].dealer.value}\nBill number: ${profitLossReport.expenses[index].billNumber.value}\nNet Total: Rs ${profitLossReport.expenses[index].netTotal.value}/-',
+                                                  'Bill number: ${profitLossReport.expenses[index].billNumber}\nNet Total: Rs ${profitLossReport.expenses[index].netTotal}/-',
                                                 ),
                                               ],
-                                            );
-                                          },
-                                      separatorBuilder:
-                                          (BuildContext context, int index) {
-                                            return Divider(
-                                              indent: 20,
-                                              endIndent: 30,
-                                            );
-                                          },
-                                    ),
+                                            ),
+                                          );
+                                        },
+                                        separatorBuilder:
+                                            (BuildContext context, int index) {
+                                              return Divider(
+                                                indent: 20,
+                                                endIndent: 30,
+                                              );
+                                            },
+                                      ),
+                              ),
                             ),
-                          ),
 
                           // sales orders
                           Expanded(
@@ -397,6 +413,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                           minTileHeight: 50,
                                           title: Text(
                                             'Order number : ${profitLossReport.salesOrders[orderIndex].id}',
+                                            style: TextStyle(fontSize: 18),
                                           ),
                                           subtitle: Column(
                                             crossAxisAlignment:

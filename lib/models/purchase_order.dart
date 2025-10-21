@@ -1,19 +1,22 @@
 import 'package:get/get.dart';
 
+import '../misc/time_conversion.dart';
+
 PurchaseOrder getPurchaseOrderFromJson(Map<String, dynamic> str) =>
     PurchaseOrder.fromJson(str);
 
 Map<String, dynamic> purchaseOrderToJson(PurchaseOrder data) => data.toJson();
 
 class PurchaseOrder {
-  RxDouble netTotal = 0.0.obs,
-      grossTotal = 0.0.obs,
-      discount = 0.0.obs,
-      discountAmount = 0.0.obs,
-      vat = 0.0.obs,
-      roundOff = 0.0.obs;
-  RxString billNumber = ''.obs, dealer = ''.obs, cheque = ''.obs;
-  RxList<PurchaseOrderProduct> items = <PurchaseOrderProduct>[].obs;
+  double netTotal = 0.0,
+      grossTotal = 0.0,
+      discount = 0.0,
+      discountAmount = 0.0,
+      vat = 0.0,
+      roundOff = 0.0;
+  DateTime createdAt = DateTime.now();
+  String billNumber = '', dealer = '', cheque = '';
+  List<PurchaseOrderProduct> items = <PurchaseOrderProduct>[];
 
   PurchaseOrder({
     required this.netTotal,
@@ -21,6 +24,7 @@ class PurchaseOrder {
     required this.discount,
     required this.discountAmount,
     required this.vat,
+    required this.createdAt,
     required this.roundOff,
     required this.billNumber,
     required this.cheque,
@@ -29,16 +33,17 @@ class PurchaseOrder {
   });
 
   PurchaseOrder.fromJson(Map<String, dynamic> json) {
-    netTotal = double.parse(json['net_total'].toString()).obs;
-    grossTotal = double.parse(json['gross_total'].toString()).obs;
-    discount = double.parse(json['discount'].toString()).obs;
-    discountAmount = double.parse(json['discount_amount'].toString()).obs;
-    vat = double.parse(json['vat'].toString()).obs;
-    roundOff = double.parse(json['round_off'].toString()).obs;
-    billNumber = (json['bill_number'].toString()).obs;
-    cheque = (json['cheque_number'].toString()).obs;
-    dealer = (json['dealer'].toString()).obs;
-    items.value = extractPurchaseOrderItemItems(json['items']);
+    netTotal = double.parse(json['net_total'].toString());
+    grossTotal = double.parse(json['gross_total'].toString());
+    discount = double.parse(json['discount'].toString());
+    discountAmount = double.parse(json['discount_amount'].toString());
+    vat = double.parse(json['vat'].toString());
+    roundOff = double.parse(json['round_off'].toString());
+    billNumber = (json['bill_number'].toString());
+    cheque = (json['cheque_number'].toString());
+    dealer = (json['dealer'].toString());
+    items = extractPurchaseOrderItemItems(json['items']);
+    createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     // items.value = List<PurchaseOrderProduct>.from(
     //   json['items'].map((model) => PurchaseOrderProduct.fromJson(model)),
     // );
@@ -56,15 +61,15 @@ class PurchaseOrder {
           'total': v.total.toString(),
         },
     }.toString().replaceAll('[', '{').replaceAll(']', '}');
-    purchaseOrder['cheque_number'] = cheque.value.toString();
-    purchaseOrder['net_total'] = netTotal.value.toString();
-    purchaseOrder['gross_total'] = grossTotal.value.toString();
-    purchaseOrder['discount'] = discount.value.toString();
-    purchaseOrder['discount_amount'] = discountAmount.value.toString();
-    purchaseOrder['vat'] = vat.value.toString();
-    purchaseOrder['round_off'] = roundOff.value.toString();
-    purchaseOrder['bill_number'] = billNumber.value.toString();
-    purchaseOrder['dealer'] = dealer.value.toString();
+    purchaseOrder['cheque_number'] = cheque.toString();
+    purchaseOrder['net_total'] = netTotal.toString();
+    purchaseOrder['gross_total'] = grossTotal.toString();
+    purchaseOrder['discount'] = discount.toString();
+    purchaseOrder['discount_amount'] = discountAmount.toString();
+    purchaseOrder['vat'] = vat.toString();
+    purchaseOrder['round_off'] = roundOff.toString();
+    purchaseOrder['bill_number'] = billNumber.toString();
+    purchaseOrder['dealer'] = dealer.toString();
     return purchaseOrder;
   }
 

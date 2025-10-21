@@ -1,17 +1,20 @@
 import 'package:get/get.dart';
 
+import '../misc/time_conversion.dart';
+
 Expense getExpenseFromJson(Map<String, dynamic> str) => Expense.fromJson(str);
 
 Map<String, dynamic> expenseToJson(Expense data) => data.toJson();
 
 class Expense {
-  RxDouble netTotal = 0.0.obs,
-      grossTotal = 0.0.obs,
-      discount = 0.0.obs,
-      discountAmount = 0.0.obs,
-      roundOff = 0.0.obs;
-  RxString billNumber = ''.obs, dealer = ''.obs;
+  double netTotal = 0.0,
+      grossTotal = 0.0,
+      discount = 0.0,
+      discountAmount = 0.0,
+      roundOff = 0.0;
+  String billNumber = '', dealer = '';
   RxList<ExpenseProduct> items = <ExpenseProduct>[].obs;
+  DateTime createdAt = DateTime.now();
 
   Expense({
     required this.netTotal,
@@ -22,17 +25,19 @@ class Expense {
     required this.billNumber,
     required this.dealer,
     required this.items,
+    required this.createdAt,
   });
 
   Expense.fromJson(Map<String, dynamic> json) {
-    netTotal = double.parse(json['net_total'].toString()).obs;
-    grossTotal = double.parse(json['gross_total'].toString()).obs;
-    discount = double.parse(json['discount'].toString()).obs;
-    discountAmount = double.parse(json['discount_amount'].toString()).obs;
-    roundOff = double.parse(json['round_off'].toString()).obs;
-    billNumber = json['bill_number'].toString().obs;
-    dealer = json['dealer'].toString().obs;
+    netTotal = double.parse(json['net_total'].toString());
+    grossTotal = double.parse(json['gross_total'].toString());
+    discount = double.parse(json['discount'].toString());
+    discountAmount = double.parse(json['discount_amount'].toString());
+    roundOff = double.parse(json['round_off'].toString());
+    billNumber = json['bill_number'].toString();
+    dealer = json['dealer'].toString();
     items.value = extractExpenseItems(json['items']);
+    createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
   }
 
   Map<String, dynamic> toJson() {
@@ -40,20 +45,20 @@ class Expense {
     purchaseOrder['items'] = {
       for (var v in items)
         {
-          'name': (v.name.value.toString()),
-          'qty': (v.qty.value.toString()),
-          'rate': (v.rate.value.toString()),
-          'discount': (v.discount.value.toString()),
-          'total': (v.total.value.toString()),
+          'name': (v.name.toString()),
+          'qty': (v.qty.toString()),
+          'rate': (v.rate.toString()),
+          'discount': (v.discount.toString()),
+          'total': (v.total.toString()),
         },
     }.toString().replaceAll('[', '{').replaceAll(']', '}');
-    purchaseOrder['net_total'] = netTotal.value.toString();
-    purchaseOrder['gross_total'] = grossTotal.value.toString();
-    purchaseOrder['discount'] = discount.value.toString();
-    purchaseOrder['discount_amount'] = discountAmount.value.toString();
-    purchaseOrder['round_off'] = roundOff.value.toString();
-    purchaseOrder['bill_number'] = billNumber.value.toString();
-    purchaseOrder['dealer'] = dealer.value.toString();
+    purchaseOrder['net_total'] = netTotal.toString();
+    purchaseOrder['gross_total'] = grossTotal.toString();
+    purchaseOrder['discount'] = discount.toString();
+    purchaseOrder['discount_amount'] = discountAmount.toString();
+    purchaseOrder['round_off'] = roundOff.toString();
+    purchaseOrder['bill_number'] = billNumber.toString();
+    purchaseOrder['dealer'] = dealer.toString();
     return purchaseOrder;
   }
 
@@ -104,9 +109,8 @@ Map<String, dynamic> purchaseOrderProductToJson(ExpenseProduct data) =>
     data.toJson();
 
 class ExpenseProduct {
-  RxString name = ''.obs;
-  RxDouble qty = 0.0.obs;
-  RxDouble rate = 0.0.obs, discount = 0.0.obs, total = 0.0.obs;
+  String name = '';
+  double qty = 0.0, rate = 0.0, discount = 0.0, total = 0.0;
 
   ExpenseProduct({
     required this.name,
@@ -117,20 +121,20 @@ class ExpenseProduct {
   });
 
   ExpenseProduct.fromJson(Map<String, dynamic> json) {
-    name.value = json['name'];
-    qty.value = double.parse(json['qty'].toString());
-    rate.value = double.parse(json['rate'].toString());
-    discount.value = double.parse(json['discount'].toString());
-    total.value = double.parse(json['total'].toString());
+    name = json['name'];
+    qty = double.parse(json['qty'].toString());
+    rate = double.parse(json['rate'].toString());
+    discount = double.parse(json['discount'].toString());
+    total = double.parse(json['total'].toString());
   }
 
   Map<String, dynamic> toJson() {
     final purchaseOrder = <String, dynamic>{};
-    purchaseOrder['name'] = name.obs.toString();
-    purchaseOrder['qty'] = qty.obs.toString();
-    purchaseOrder['rate'] = rate.obs.toString();
-    purchaseOrder['discount'] = discount.obs.toString();
-    purchaseOrder['total'] = total.obs.toString();
+    purchaseOrder['name'] = name.toString();
+    purchaseOrder['qty'] = qty.toString();
+    purchaseOrder['rate'] = rate.toString();
+    purchaseOrder['discount'] = discount.toString();
+    purchaseOrder['total'] = total.toString();
     return purchaseOrder;
   }
 }

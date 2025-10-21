@@ -38,70 +38,53 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
       debugPrint(
         '>> bill number: ${purchaseOrder.purchaseOrder.value.billNumber}',
       );
-      purchaseOrder.purchaseOrder.value.billNumber(
-        widget.purchaseOrder!.billNumber.value,
-      );
+      purchaseOrder.purchaseOrder.value.billNumber =
+          (widget.purchaseOrder!.billNumber);
       purchaseOrder.bill.value.text =
-          purchaseOrder.purchaseOrder.value.billNumber.value;
+          purchaseOrder.purchaseOrder.value.billNumber;
 
-      purchaseOrder.purchaseOrder.value.dealer(
-        widget.purchaseOrder!.dealer.value,
-      );
+      purchaseOrder.purchaseOrder.value.dealer = (widget.purchaseOrder!.dealer);
 
-      purchaseOrder.purchaseOrder.value.cheque(
-        widget.purchaseOrder!.cheque.value,
-      );
+      purchaseOrder.purchaseOrder.value.cheque = (widget.purchaseOrder!.cheque);
       purchaseOrder.cheque.value.text =
-          purchaseOrder.purchaseOrder.value.cheque.value;
+          purchaseOrder.purchaseOrder.value.cheque;
 
-      purchaseOrder.purchaseOrder.value.items(widget.purchaseOrder!.items);
+      purchaseOrder.purchaseOrder.value.items = (widget.purchaseOrder!.items);
 
-      purchaseOrder.purchaseOrder.value.netTotal(
-        widget.purchaseOrder!.netTotal.value,
-      );
+      purchaseOrder.purchaseOrder.value.netTotal =
+          (widget.purchaseOrder!.netTotal);
       purchaseOrder.netTotal.value.text = purchaseOrder
           .purchaseOrder
           .value
           .netTotal
-          .value
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.vat(widget.purchaseOrder!.vat.value);
-      purchaseOrder.vatAmount.value.text = purchaseOrder
-          .purchaseOrder
-          .value
-          .vat
-          .value
+      purchaseOrder.purchaseOrder.value.vat = (widget.purchaseOrder!.vat);
+      purchaseOrder.vatAmount.value.text = purchaseOrder.purchaseOrder.value.vat
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.grossTotal(
-        widget.purchaseOrder!.grossTotal.value,
-      );
+      purchaseOrder.purchaseOrder.value.grossTotal =
+          (widget.purchaseOrder!.grossTotal);
       purchaseOrder.grossTotal.value.text = purchaseOrder
           .purchaseOrder
           .value
           .grossTotal
-          .value
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.discount(
-        widget.purchaseOrder!.discount.value,
-      );
+      purchaseOrder.purchaseOrder.value.discount =
+          (widget.purchaseOrder!.discount);
       purchaseOrder.totalDiscount.value.text = purchaseOrder
           .purchaseOrder
           .value
           .discountAmount
-          .value
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.discountAmount(
-        widget.purchaseOrder!.discountAmount.value,
-      );
+      purchaseOrder.purchaseOrder.value.discountAmount =
+          (widget.purchaseOrder!.discountAmount);
       purchaseOrder.totalDiscountAmount.value.text = purchaseOrder
           .purchaseOrder
           .value
           .discountAmount
-          .value
           .toStringAsFixed(2);
     }
   }
@@ -245,14 +228,12 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           .purchaseOrder
                                           .value
                                           .dealer
-                                          .value
                                           .isEmpty
                                       ? null
                                       : purchaseOrder
                                             .purchaseOrder
                                             .value
-                                            .dealer
-                                            .value,
+                                            .dealer,
                                   padding: EdgeInsets.symmetric(horizontal: 15),
                                   isExpanded: false,
                                   hint: Text(
@@ -269,11 +250,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                     );
                                   }).toList(),
                                   onChanged: (String? newValue) {
-                                    purchaseOrder.purchaseOrder.value.dealer(
-                                      newValue,
-                                    );
+                                    purchaseOrder.purchaseOrder.value.dealer =
+                                        newValue!;
                                     debugPrint(
-                                      '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer.value}',
+                                      '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
                                     );
                                   },
                                 ),

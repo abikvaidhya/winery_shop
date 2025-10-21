@@ -53,3 +53,9 @@ String utcToNepaliString(String utcTime) {
     'yyyy-MM-dd HH:mm:ss',
   );
 }
+String convert24to12(String time24) {
+  return DateFormat('hh:mm a').format(DateFormat('HH:mm').parse(time24));
+}
+String full24To12(String full24) {
+  return DateFormat('yyyy-MM-dd hh:mm a').format(DateFormat('yyyy-MM-dd HH:mm').parse(full24));
+}

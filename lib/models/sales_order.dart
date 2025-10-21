@@ -1,10 +1,11 @@
 import 'package:winery_shop/misc/time_conversion.dart';
 
-Order getOrderFromJson(Map<String, dynamic> str) => Order.fromJson(str);
+SalesOrder getOrderFromJson(Map<String, dynamic> str) =>
+    SalesOrder.fromJson(str);
 
-Map<String, dynamic> orderToJson(Order data) => data.toJson();
+Map<String, dynamic> orderToJson(SalesOrder data) => data.toJson();
 
-class Order {
+class SalesOrder {
   int id = -1;
   Map<String, int> products = {};
   double total = 0.0,
@@ -18,7 +19,7 @@ class Order {
   late var userId;
   DateTime createdAt = DateTime.now();
 
-  Order({
+  SalesOrder({
     required this.id,
     required this.userId,
     required this.products,
@@ -32,7 +33,7 @@ class Order {
     required this.createdAt,
   });
 
-  Order.fromJson(Map<String, dynamic> json) {
+  SalesOrder.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     userId = json['by'];
     products = {

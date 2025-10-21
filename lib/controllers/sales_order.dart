@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../misc/time_conversion.dart';
 import '../models/cart.dart';
-import '../models/order.dart';
+import '../models/sales_order.dart';
 import '../misc/dependencies.dart';
 import '../misc/constants.dart' as constants;
-import '../models/order.dart' as order_model;
+import '../models/sales_order.dart' as sales_order_model;
 
 class SalesOrder extends GetxController {
   SB sb = SB.instance;
@@ -14,7 +14,7 @@ class SalesOrder extends GetxController {
     end: DateTime.now(),
   ).obs;
   RxBool loading = false.obs, processing = false.obs, dateSelected = false.obs;
-  RxList<Order> salesOrders = <Order>[].obs;
+  RxList<sales_order_model.SalesOrder> salesOrders = <sales_order_model.SalesOrder>[].obs;
   RxDouble grossSales =
           0.0.obs, // total gross amount
       netSales =
@@ -29,8 +29,8 @@ class SalesOrder extends GetxController {
       ).obs,
       remarksController = TextEditingController().obs,
       typeController = TextEditingController(text: 'store').obs;
-  Rx<order_model.Payment> payment = order_model.Payment.cash.obs;
-  Rx<order_model.Type> type = order_model.Type.store.obs;
+  Rx<sales_order_model.Payment> payment = sales_order_model.Payment.cash.obs;
+  Rx<sales_order_model.Type> type = sales_order_model.Type.store.obs;
 
   // get sales orders
   fetchSummary({bool isPods = false}) async {
@@ -53,7 +53,7 @@ class SalesOrder extends GetxController {
             )
             .order('created_at', ascending: false)
             .then((val) {
-              salesOrders(val.map((e) => Order.fromJson(e)).toList());
+              salesOrders(val.map((e) => sales_order_model.SalesOrder.fromJson(e)).toList());
             })
             .catchError((e) => throw e);
       } else {
@@ -68,7 +68,7 @@ class SalesOrder extends GetxController {
             )
             .order('created_at', ascending: false)
             .then((val) {
-              salesOrders(val.map((e) => Order.fromJson(e)).toList());
+              salesOrders(val.map((e) => sales_order_model.SalesOrder.fromJson(e)).toList());
             })
             .catchError((e) => throw e);
       }
@@ -141,7 +141,7 @@ class SalesOrder extends GetxController {
           netPods); // pod discount value
 
       if (products.isNotEmpty) {
-        order_model.Order order = order_model.Order(
+        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
           products: products,
           grossTotal:
@@ -164,12 +164,12 @@ class SalesOrder extends GetxController {
         // post normal order
         await sb.supabase.client
             .from(constants.salesOrders)
-            .insert(order_model.orderToJson(order))
+            .insert(sales_order_model.orderToJson(order))
             .catchError((e) => throw e);
       }
 
       if (pods.isNotEmpty) {
-        order_model.Order order = order_model.Order(
+        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
           products: pods,
           grossTotal: grossPods + (0.13 * grossPods),
@@ -188,7 +188,7 @@ class SalesOrder extends GetxController {
         // post PODs order
         await sb.supabase.client
             .from(constants.salesOrdersPods)
-            .insert(order_model.orderToJson(order))
+            .insert(sales_order_model.orderToJson(order))
             .catchError((e) => throw e);
       }
     } catch (e) {

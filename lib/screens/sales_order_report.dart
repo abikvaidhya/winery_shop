@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
+import '../misc/time_conversion.dart';
 
 class SalesOrderReport extends StatefulWidget {
   const SalesOrderReport({super.key, this.isPods = false});
@@ -300,7 +301,12 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     children: [
                                       Text(
                                         textAlign: TextAlign.center,
-                                        '${(salesOrder.salesOrders[orderIndex].createdAt).day}/${(salesOrder.salesOrders[orderIndex].createdAt).month}/${(salesOrder.salesOrders[orderIndex].createdAt).year}\n${(salesOrder.salesOrders[orderIndex].createdAt).hour}:${(salesOrder.salesOrders[orderIndex].createdAt).minute}',
+                                        full24To12(
+                                          salesOrder
+                                              .salesOrders[orderIndex]
+                                              .createdAt
+                                              .toString(),
+                                        ).replaceFirst(' ', '\n'),
                                       ),
                                     ],
                                   ),

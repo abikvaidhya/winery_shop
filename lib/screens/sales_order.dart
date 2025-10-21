@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
-import '../models/order.dart';
+import '../models/sales_order.dart';
 import '../screens/home.dart';
 import '../controllers/cart.dart';
 

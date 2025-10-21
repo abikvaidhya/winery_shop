@@ -51,7 +51,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Purchase Order Report'),
+        title: Text('Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}'),
         centerTitle: true,
         actions: [
           IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
@@ -212,33 +212,41 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               itemCount: purchaseOrder.purchaseOrders.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {
-                                return GestureDetector(
+                                return ListTile(
                                   onTap: () => Get.to(
                                     () => screen_purchase_order.PurchaseOrder(
                                       purchaseOrder:
                                           purchaseOrder.purchaseOrders[index],
                                     ),
                                   ),
-                                  child: Column(
+                                  title: Text(
+                                    'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber}',
+                                    style: TextStyle(fontSize: 18),
+                                  ),
+                                  trailing: Text(
+                                    purchaseOrder.purchaseOrders[index].createdAt
+                                        .toString()
+                                        .split(' ')[0],
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.normal,
+                                    ),
+                                  ),
+                                  subtitle: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     spacing: 10,
                                     children: [
                                       Text(
-                                        'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber.value}',
-                                        style: TextStyle(fontSize: 18),
-                                      ),
-                                      Text(
                                         purchaseOrder
                                             .purchaseOrders[index]
-                                            .dealer
-                                            .value,
+                                            .dealer,
                                       ),
                                       Text(
                                         '${purchaseOrder.purchaseOrders[index].items.length} item(s)',
                                       ),
                                       Text(
-                                        'Net Total: Rs ${purchaseOrder.purchaseOrders[index].netTotal.value}/-',
+                                        'Net Total: Rs ${purchaseOrder.purchaseOrders[index].netTotal}/-',
                                       ),
                                     ],
                                   ),

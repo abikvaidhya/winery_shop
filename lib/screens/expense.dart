@@ -115,7 +115,7 @@ class _ExpenseState extends State<Expense> {
                               displayStringForOption: (Dealer dealer) =>
                                   dealer.name,
                               onSelected: (Dealer selection) {
-                                expense.expense.dealer.value = selection.name;
+                                expense.expense.dealer = selection.name;
                                 debugPrint(
                                   'You just selected ${selection.name}',
                                 );
@@ -201,8 +201,7 @@ class _ExpenseState extends State<Expense> {
                                                 expense
                                                     .expense
                                                     .items[index]
-                                                    .name
-                                                    .value,
+                                                    .name,
                                                 style: TextStyle(fontSize: 18),
                                               ),
                                               subtitle: Text(
@@ -590,14 +589,14 @@ class _ExpenseState extends State<Expense> {
                             ),
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                model_expenses.ExpenseProduct
-                                item = model_expenses.ExpenseProduct(
-                                  name: name.value.text.obs,
-                                  qty: (double.parse(qty.value.text)).obs,
-                                  rate: (double.parse(rate.value.text)).obs,
-                                  discount: (double.parse(disc.value.text)).obs,
-                                  total: (double.parse(total.value.text)).obs,
-                                );
+                                model_expenses.ExpenseProduct item =
+                                    model_expenses.ExpenseProduct(
+                                      name: name.value.text,
+                                      qty: (double.parse(qty.value.text)),
+                                      rate: (double.parse(rate.value.text)),
+                                      discount: (double.parse(disc.value.text)),
+                                      total: (double.parse(total.value.text)),
+                                    );
                                 expenses.expense.items.add(item);
                                 expenses.calculateExpense();
                                 // expenses.expense.refresh();
