@@ -45,14 +45,17 @@ class PurchaseOrder extends GetxController {
           0.obs, // total of all items, not their quantity
       totalQuantity = 0.obs; // sum of total quantity of each items sold
 
-  Future<bool> fetchSummary() async {
+  // get report for purchase orders
+  Future<bool> fetchSummary({bool isPods = false}) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
     netTotalSummary(0.0);
     try {
       await sb.supabase.client
-          .from(constants.purchaseOrders)
+          .from(
+            (isPods) ? constants.purchaseOrdersPods : constants.purchaseOrders,
+          )
           .select()
           .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
@@ -84,6 +87,7 @@ class PurchaseOrder extends GetxController {
     return true;
   }
 
+  // generate report summary
   createSummary() {
     netOut(0.0);
 
@@ -109,7 +113,8 @@ class PurchaseOrder extends GetxController {
     netTotal.value.text = netTotalSummary.value.toStringAsFixed(2);
   }
 
-  Future<bool> postSummary() async {
+  // post purchase order
+  Future<bool> postSummary({bool isPod = false}) async {
     processing(true);
     try {
       purchaseOrder.value.billNumber(bill.value.text);
@@ -127,7 +132,9 @@ class PurchaseOrder extends GetxController {
       }
 
       await sb.supabase.client
-          .from(constants.purchaseOrders)
+          .from(
+            (isPod) ? constants.purchaseOrdersPods : constants.purchaseOrders,
+          )
           .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))
           .catchError((e) => throw e);
     } catch (e) {
@@ -139,6 +146,7 @@ class PurchaseOrder extends GetxController {
     return true;
   }
 
+  // calculate summary for purchase order
   calculateSummary() {
     grossTotal.value.clear();
     double temp = 0.0;
@@ -191,13 +199,14 @@ class PurchaseOrder extends GetxController {
   //   return false;
   // }
 
+  // update item in purchase order
   Future<bool> updateItem({
     required model_purchase_order.PurchaseOrderProduct product,
   }) async {
     processing(true);
     try {
       await sb.supabase.client
-          .from(constants.products)
+          .from((constants.products))
           .update({
             'name': product.name.toString(),
             'retail': product.rate.toString(),

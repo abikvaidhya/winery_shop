@@ -32,12 +32,12 @@ class SalesOrder extends GetxController {
   Rx<order_model.Type> type = order_model.Type.store.obs;
 
   // get sales orders
-  fetchSummary() async {
+  fetchSummary({bool isPods = false}) async {
     loading(true);
     salesOrders.clear();
     try {
       await sb.supabase.client
-          .from(constants.salesOrders)
+          .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
           .select()
           .gte('created_at', selectedDateRange.value!.start.toString())
           .lte(

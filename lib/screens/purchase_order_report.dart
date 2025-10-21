@@ -6,7 +6,9 @@ import '../controllers/purchase_order.dart';
 import '../screens/purchase_order.dart' as screen_purchase_order;
 
 class PurchaseOrderReport extends StatefulWidget {
-  const PurchaseOrderReport({super.key});
+  const PurchaseOrderReport({super.key, this.isPods = false});
+
+  final bool isPods;
 
   @override
   State<PurchaseOrderReport> createState() => _PurchaseOrderReportState();
@@ -19,7 +21,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    purchaseOrder.fetchSummary();
+    purchaseOrder.fetchSummary(isPods: widget.isPods);
   }
 
   show() async {
@@ -37,7 +39,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             purchaseOrder.selectedDateRange.value = result;
-            purchaseOrder.fetchSummary();
+            purchaseOrder.fetchSummary(isPods: widget.isPods);
           }
         })
         .catchError((e) {
@@ -250,8 +252,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                           ],
                         ),
 
-                      SizedBox(height: 40,)
-
+                      SizedBox(height: 40),
                     ],
                   ),
                 ),

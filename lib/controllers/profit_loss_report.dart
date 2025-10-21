@@ -8,9 +8,9 @@ import '../models/purchase_order.dart';
 
 class ProfitLossReport extends GetxController {
   SB sb = SB.instance;
-  RxBool loadingPurchase = true.obs,
-      loadingSales = true.obs,
-      loadingExpenses = true.obs,
+  RxBool loadingPurchase = false.obs,
+      loadingSales = false.obs,
+      loadingExpenses = false.obs,
       dateSelected = false.obs;
   RxDouble netExpense = 0.0.obs,
       netPurchase = 0.0.obs,
@@ -27,17 +27,10 @@ class ProfitLossReport extends GetxController {
   RxList<Order> salesOrders = <Order>[].obs;
   RxList<Expense> expenses = <Expense>[].obs;
 
-  @override
-  void onInit() {
-    // TODO: implement onInit
-    super.onInit();
-    createSummary();
-  }
-
-  createSummary() async {
-    await fetchPurchaseSummary();
-    await fetchSalesSummary();
-    await fetchExpenseSummary();
+  createSummary({bool isPods = false}) async {
+    await fetchPurchaseSummary(isPods: isPods);
+    await fetchSalesSummary(isPods: isPods);
+    if (!isPods) await fetchExpenseSummary();
 
     netProfit(0.0);
 
@@ -48,14 +41,16 @@ class ProfitLossReport extends GetxController {
     debugPrint('>> net profit: ${netProfit.value}');
   }
 
-  fetchPurchaseSummary() async {
+  fetchPurchaseSummary({bool isPods = false}) async {
     loadingPurchase(true);
     netPurchase(0.0);
     grossPurchase(0.0);
     purchaseOrders.clear();
     try {
       await sb.supabase.client
-          .from(constants.purchaseOrders)
+          .from(
+            (isPods) ? constants.purchaseOrdersPods : constants.purchaseOrders,
+          )
           .select()
           .gte('created_at', selectedDateRange.value.start.toString())
           .lte(
@@ -81,14 +76,14 @@ class ProfitLossReport extends GetxController {
     // return true;
   }
 
-  fetchSalesSummary() async {
+  fetchSalesSummary({bool isPods = false}) async {
     loadingSales(true);
     netSales(0.0);
     grossSales(0.0);
     salesOrders.clear();
     try {
       await sb.supabase.client
-          .from(constants.salesOrders)
+          .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
           .select()
           .gte('created_at', selectedDateRange.value.start.toString())
           .lte(

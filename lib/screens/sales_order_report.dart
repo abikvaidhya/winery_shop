@@ -5,7 +5,9 @@ import 'package:universal_platform/universal_platform.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 
 class SalesOrderReport extends StatefulWidget {
-  const SalesOrderReport({super.key});
+  const SalesOrderReport({super.key, this.isPods = false});
+
+  final bool isPods;
 
   @override
   State<SalesOrderReport> createState() => _SalesOrderReportState();
@@ -19,7 +21,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   @override
   initState() {
     super.initState();
-    salesOrder.fetchSummary();
+    salesOrder.fetchSummary(isPods: widget.isPods);
   }
 
   show() async {
@@ -37,7 +39,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             salesOrder.selectedDateRange.value = result;
-            salesOrder.fetchSummary();
+            salesOrder.fetchSummary(isPods: widget.isPods);
           }
         })
         .catchError((e) {
@@ -55,7 +57,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Sales Order'),
+        title: Text((widget.isPods) ? 'Sales Order (PODs)' : 'Sales Order'),
         centerTitle: true,
         actions: [
           IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
@@ -81,7 +83,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               children: [
                                 salesOrder.dateSelected.value
                                     ? Expanded(
-                                      child: Text(
+                                        child: Text(
                                           (salesOrder
                                                   .selectedDateRange
                                                   .value!
@@ -96,7 +98,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                               : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
                                           style: TextStyle(fontSize: 18),
                                         ),
-                                    )
+                                      )
                                     : Text(
                                         'Summary for today',
                                         style: TextStyle(fontSize: 18),

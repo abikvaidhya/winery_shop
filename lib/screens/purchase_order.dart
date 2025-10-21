@@ -10,8 +10,9 @@ import '../controllers/dealer.dart' as controller_dealer;
 import '../screens/home.dart';
 
 class PurchaseOrder extends StatefulWidget {
-  const PurchaseOrder({super.key, this.purchaseOrder});
+  const PurchaseOrder({super.key, this.purchaseOrder, this.isPods = false});
 
+  final bool isPods;
   final model_purchase_order.PurchaseOrder? purchaseOrder;
 
   @override
@@ -117,7 +118,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Purchase Order'),
+        title: Text('Purchase Order${widget.isPods ? " (PODs)" : ""}'),
         centerTitle: true,
         actions: [Icon(Icons.history)],
       ),
@@ -146,7 +147,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                   .items
                                   .isNotEmpty) {
                                 await purchaseOrder
-                                    .postSummary()
+                                    .postSummary(isPod: widget.isPods)
                                     .then((e) {
                                       ScaffoldMessenger.of(
                                         context,

@@ -147,6 +147,30 @@ class _HomeState extends State<Home> {
                 ),
 
                 Divider(indent: 20, endIndent: 20),
+                Text('PODs'),
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Sales Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => SalesOrderReport(isPods: true)),
+                ),
+                ListTile(
+                  title: Text('Purchase Order'),
+                  trailing: Icon(Icons.add),
+                  onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
+                ),
+                ListTile(
+                  title: Text('Purchase Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => PurchaseOrderReport(isPods: true)),
+                ),
+                ListTile(
+                  title: Text('Profit/Loss Report'),
+                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
+                ),
+
+                Divider(indent: 20, endIndent: 20),
 
                 ListTile(
                   title: Text('P/L Report', textAlign: TextAlign.center),

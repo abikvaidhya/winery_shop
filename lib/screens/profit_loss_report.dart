@@ -6,7 +6,9 @@ import '../controllers/profit_loss_report.dart' as controller_pl;
 import '../screens/purchase_order.dart';
 
 class ProfitLossReport extends StatefulWidget {
-  const ProfitLossReport({super.key});
+  const ProfitLossReport({super.key, this.isPods = false});
+
+  final bool isPods;
 
   @override
   State<ProfitLossReport> createState() => _ProfitLossReportState();
@@ -32,12 +34,19 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             profitLossReport.selectedDateRange.value = result;
-            profitLossReport.createSummary();
+            profitLossReport.createSummary(isPods: true);
           }
         })
         .catchError((e) {
           debugPrint('>> error picking date: ${e.toString()}');
         });
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    profitLossReport.createSummary(isPods: widget.isPods);
   }
 
   @override
@@ -138,30 +147,31 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                         ],
                       ),
                     ),
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      margin: EdgeInsets.all(10),
-                      height: 130,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
+                    if (!widget.isPods)
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        margin: EdgeInsets.all(10),
+                        height: 130,
+                        width: 200,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Text('Net Expenses'),
+                            Obx(
+                              () => (profitLossReport.loadingExpenses.value)
+                                  ? Center(child: CircularProgressIndicator())
+                                  : Text(
+                                      'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
+                                    ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text('Net Expenses'),
-                          Obx(
-                            () => (profitLossReport.loadingExpenses.value)
-                                ? Center(child: CircularProgressIndicator())
-                                : Text(
-                                    'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
-                                  ),
-                          ),
-                        ],
-                      ),
-                    ),
                     Container(
                       padding: EdgeInsets.symmetric(vertical: 10),
                       margin: EdgeInsets.all(10),
