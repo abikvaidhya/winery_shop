@@ -35,7 +35,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
       inventory.fetchAllProducts();
     } else {
       debugPrint(
-        '>> bill numberL ${purchaseOrder.purchaseOrder.value.billNumber}',
+        '>> bill number: ${purchaseOrder.purchaseOrder.value.billNumber}',
       );
       purchaseOrder.purchaseOrder.value.billNumber(
         widget.purchaseOrder!.billNumber.value,
@@ -292,7 +292,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 ),
                                 child: Obx(
                                   () => TextFormField(
-                                    keyboardType: TextInputType.number,
+                                    keyboardType: TextInputType.text,
                                     controller: purchaseOrder.bill.value,
                                     textInputAction: TextInputAction.next,
                                     readOnly: widget.purchaseOrder != null,

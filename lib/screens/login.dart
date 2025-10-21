@@ -51,6 +51,7 @@ class _LoginState extends State<Login> {
             ),
             child: TextField(
               controller: login.userId.value,
+              keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                 hintText: 'username',
                 contentPadding: EdgeInsets.all(15),
@@ -71,6 +72,7 @@ class _LoginState extends State<Login> {
             ),
             child: Obx(
               () => TextField(
+                keyboardType: TextInputType.visiblePassword,
                 obscureText: login.obscure.value,
                 controller: login.password.value,
                 decoration: InputDecoration(

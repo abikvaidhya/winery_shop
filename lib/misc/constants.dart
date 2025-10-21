@@ -8,7 +8,9 @@ const userUUID = 'UUID';
 
 // tables
 const salesOrders = 'sales_orders';
+const salesOrdersPods = 'sales_orders_pods';
 const purchaseOrders = 'purchase_orders';
+const purchaseOrdersPods = 'purchase_orders_pods';
 const expenses = 'operating_expenses';
 const products = 'products';
 const categories = 'category';

@@ -234,7 +234,10 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                       child: Obx(
                         () => TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: inventory.landingPrice.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
@@ -287,7 +290,10 @@ class _ProductDetailState extends State<ProductDetail> {
                                             )))
                                     .toStringAsFixed(2);
                           },
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: inventory.retailPrice.value,
                           textInputAction: TextInputAction.next,
                           readOnly: true,
@@ -322,7 +328,10 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                       child: Obx(
                         () => TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: inventory.mrp.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
@@ -446,7 +455,10 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                       child: Obx(
                         () => TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: inventory.stock.value,
                           textInputAction: TextInputAction.done,
                           decoration: InputDecoration(

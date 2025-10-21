@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/order.dart' as order_controller;
+import '../controllers/sales_order.dart' as sales_order_controller;
 import '../models/order.dart';
 import '../screens/home.dart';
 import '../controllers/cart.dart';
@@ -15,13 +15,15 @@ class SalesOrder extends StatefulWidget {
 class _SalesOrderState extends State<SalesOrder> {
   final _formKey = GlobalKey<FormState>();
   Cart cartController = Get.find<Cart>();
-  order_controller.Order orderController = Get.put(order_controller.Order());
+  sales_order_controller.SalesOrder orderController = Get.put(
+    sales_order_controller.SalesOrder(),
+  );
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    Get.delete<order_controller.Order>();
+    Get.delete<sales_order_controller.SalesOrder>();
   }
 
   @override
@@ -91,9 +93,14 @@ class _SalesOrderState extends State<SalesOrder> {
                         border: Border.all(color: Colors.brown),
                       ),
                       child: TextFormField(
+                        onTap: () {
+                          orderController.discountPerc.value.clear();
+                        },
                         enabled: !orderController.processing.value,
                         controller: orderController.discountPerc.value,
-                        keyboardType: TextInputType.number,
+                        keyboardType: TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             orderController.discountPerc.value.text = '0.0';
@@ -113,6 +120,15 @@ class _SalesOrderState extends State<SalesOrder> {
                             cartController.updateTotal();
                           }
                         },
+                        onTapOutside:(value){
+                          if (_formKey.currentState!.validate()) {
+                            cartController.cart.value.discount(
+                              double.parse(
+                                orderController.discountPerc.value.text,
+                              ),
+                            );
+                            cartController.updateTotal();
+                          }} ,
                         textAlign: TextAlign.center,
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.all(15),

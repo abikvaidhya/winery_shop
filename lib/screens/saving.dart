@@ -47,6 +47,10 @@ class _SavingState extends State<Saving> {
                   child: Obx(
                     () => TextField(
                       controller: saving.amount.value,
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: false,
+                      ),
                       decoration: InputDecoration(
                         hintText: '500',
                         contentPadding: EdgeInsets.all(15),

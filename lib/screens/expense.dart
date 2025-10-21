@@ -132,7 +132,7 @@ class _ExpenseState extends State<Expense> {
                             ),
                             child: Obx(
                               () => TextFormField(
-                                keyboardType: TextInputType.number,
+                                keyboardType: TextInputType.text,
                                 controller: expense.bill.value,
                                 textInputAction: TextInputAction.next,
                                 decoration: InputDecoration(
@@ -187,34 +187,37 @@ class _ExpenseState extends State<Expense> {
                                       itemCount: expense.expense.items.length,
                                       shrinkWrap: true,
                                       physics: AlwaysScrollableScrollPhysics(),
-                                      itemBuilder: (BuildContext context, int index) {
-                                        return ListTile(
-                                          leading: IconButton(
-                                            icon: Icon(Icons.delete),
-                                            onPressed: () {
-                                              expense.expense.items.removeAt(
-                                                index,
-                                              );
-                                            },
-                                          ),
-                                          title: Text(
-                                            expense
-                                                .expense
-                                                .items[index]
-                                                .name
-                                                .value,
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                          subtitle: Text(
-                                            '${expense.expense.items[index].rate.toStringAsFixed(2)} (x${expense.expense.items[index].qty.toString()})',
-                                          ),
-                                          trailing: Text(
-                                            expense.expense.items[index].total
-                                                .toStringAsFixed(2),
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                        );
-                                      },
+                                      itemBuilder:
+                                          (BuildContext context, int index) {
+                                            return ListTile(
+                                              leading: IconButton(
+                                                icon: Icon(Icons.delete),
+                                                onPressed: () {
+                                                  expense.expense.items
+                                                      .removeAt(index);
+                                                },
+                                              ),
+                                              title: Text(
+                                                expense
+                                                    .expense
+                                                    .items[index]
+                                                    .name
+                                                    .value,
+                                                style: TextStyle(fontSize: 18),
+                                              ),
+                                              subtitle: Text(
+                                                '${expense.expense.items[index].rate.toStringAsFixed(2)} (x${expense.expense.items[index].qty.toString()})',
+                                              ),
+                                              trailing: Text(
+                                                expense
+                                                    .expense
+                                                    .items[index]
+                                                    .total
+                                                    .toStringAsFixed(2),
+                                                style: TextStyle(fontSize: 18),
+                                              ),
+                                            );
+                                          },
                                     ),
                                   ),
                                 ),
@@ -233,7 +236,11 @@ class _ExpenseState extends State<Expense> {
                                   ),
                                   child: Obx(
                                     () => TextFormField(
-                                      keyboardType: TextInputType.number,
+                                      keyboardType:
+                                          TextInputType.numberWithOptions(
+                                            decimal: true,
+                                            signed: false,
+                                          ),
                                       controller: expense.grossTotal.value,
                                       textInputAction: TextInputAction.next,
                                       readOnly: true,
@@ -257,7 +264,11 @@ class _ExpenseState extends State<Expense> {
                                   ),
                                   child: Obx(
                                     () => TextFormField(
-                                      keyboardType: TextInputType.number,
+                                      keyboardType:
+                                          TextInputType.numberWithOptions(
+                                            decimal: true,
+                                            signed: false,
+                                          ),
                                       controller: expense.totalDiscount.value,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
@@ -282,7 +293,11 @@ class _ExpenseState extends State<Expense> {
                                   ),
                                   child: Obx(
                                     () => TextFormField(
-                                      keyboardType: TextInputType.number,
+                                      keyboardType:
+                                          TextInputType.numberWithOptions(
+                                            decimal: true,
+                                            signed: false,
+                                          ),
                                       controller:
                                           expense.totalDiscountAmount.value,
                                       textInputAction: TextInputAction.next,
@@ -436,7 +451,10 @@ class _ExpenseState extends State<Expense> {
                           border: Border.all(color: Colors.brown),
                         ),
                         child: TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: qty.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
@@ -460,7 +478,10 @@ class _ExpenseState extends State<Expense> {
                           border: Border.all(color: Colors.brown),
                         ),
                         child: TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: rate.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
@@ -484,7 +505,10 @@ class _ExpenseState extends State<Expense> {
                           border: Border.all(color: Colors.brown),
                         ),
                         child: TextFormField(
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.numberWithOptions(
+                            decimal: true,
+                            signed: false,
+                          ),
                           controller: disc.value,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
