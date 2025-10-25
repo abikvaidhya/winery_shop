@@ -102,7 +102,7 @@ class _ExpenseState extends State<Expense> {
                                     if (textEditingValue.text == '') {
                                       return const Iterable<Dealer>.empty();
                                     }
-                                    return dealer.dealers.where((
+                                    return dealer.filteredDealers.where((
                                       Dealer dealer,
                                     ) {
                                       return (dealer.name

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/screens/dealer.dart';
 import 'package:winery_shop/screens/saving.dart';
 import 'profit_loss_report.dart';
 import '../screens/purchase_order_report.dart';
@@ -56,7 +57,10 @@ class _HomeState extends State<Home> {
               children: [
                 SizedBox(height: 10),
                 ListTile(
-                  onTap: () => categoriesController.fetchAllCategories(),
+                  onTap: () {
+                    categoriesController.fetchAllCategories();
+                    productController.getAllProducts();
+                  },
                   trailing: Icon(Icons.refresh),
                   title: Text('Menu'),
                   subtitle: Text(
@@ -73,18 +77,27 @@ class _HomeState extends State<Home> {
                   trailing: Icon(Icons.edit),
                   onTap: () => Get.to(() => Inventory()),
                 ),
-                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Inventory Report'),
-                    trailing: Icon(Icons.line_axis_sharp),
-                    onTap: () => Get.to(() => InventoryReport()),
-                  ),
+                ListTile(
+                  title: Text('Inventory Report'),
+                  trailing: Icon(Icons.line_axis_sharp),
+                  onTap: () => Get.to(() => InventoryReport()),
+                ),
+
+                Divider(),
+                Text('Dealer'),
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Dealers'),
+                  trailing: Icon(Icons.factory_outlined),
+                  onTap: () => Get.to(() => Dealer()),
+                ),
 
                 Divider(),
                 Text('Purchase Orders'),
                 Divider(indent: 20, endIndent: 20),
 
-                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                if (UniversalPlatform.isDesktopOrWeb)
                   ListTile(
                     title: Text('Purchase Order'),
                     trailing: Icon(Icons.add),
@@ -110,7 +123,7 @@ class _HomeState extends State<Home> {
                 Text('Expenses'),
                 Divider(indent: 20, endIndent: 20),
 
-                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                if (UniversalPlatform.isDesktopOrWeb)
                   ListTile(
                     title: Text('Expense'),
                     trailing: Icon(Icons.add),
@@ -124,7 +137,7 @@ class _HomeState extends State<Home> {
 
                 // Divider(indent: 20, endIndent: 20),
 
-                // if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                // if (UniversalPlatform.isDesktopOrWeb)
                 //   ListTile(
                 //     title: Text('Debit Note'),
                 //     trailing: Icon(Icons.add),
@@ -160,11 +173,12 @@ class _HomeState extends State<Home> {
                   trailing: Icon(Icons.auto_graph),
                   onTap: () => Get.to(() => SalesOrderReport(isPods: true)),
                 ),
-                ListTile(
-                  title: Text('Purchase Order'),
-                  trailing: Icon(Icons.add),
-                  onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
-                ),
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Purchase Order'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
+                  ),
                 ListTile(
                   title: Text('Purchase Order Report'),
                   trailing: Icon(Icons.auto_graph),
@@ -234,7 +248,7 @@ class _HomeState extends State<Home> {
                           ),
                           onChanged: (v) {
                             if (v.trim().isNotEmpty) {
-                              productController.fetchProduct();
+                              productController.fetchProducts();
                             } else {
                               productController.products.clear();
                             }

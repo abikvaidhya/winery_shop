@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import '../models/category.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
+import '../misc/enums.dart';
 import '../models/product.dart';
 import '../models/product.dart' as product_model;
 
@@ -15,50 +17,73 @@ class Inventory extends GetxController {
       dealer = TextEditingController().obs,
       stock = TextEditingController().obs;
   RxBool loading = true.obs, processing = false.obs;
-  RxList<product_model.Product> allProducts = <product_model.Product>[].obs;
+  RxList<product_model.Product> allProduct = <product_model.Product>[].obs,
+      filteredList = <product_model.Product>[].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
+  Rx<Category?> selectedCategory = null.obs;
 
   fetchAllProducts() async {
     loading(true);
-    allProducts.clear();
+    allProduct.clear();
+    filteredList.clear();
+
     debugPrint('>> getting all products');
     try {
       await sb.supabase.client
           .from(products)
           .select()
-          .order('stock', ascending: true)
+          // .order('stock', ascending: true)
           .then((val) {
-            allProducts(
+            allProduct(
               val.map((e) => product_model.Product.fromJson(e)).toList(),
             );
           })
           .catchError((e) => throw e);
     } catch (e) {
-      allProducts.clear();
+      allProduct.clear();
+      filteredList.clear();
       debugPrint('>> error getting all products');
     } finally {
       loading(false);
     }
+
+    if (allProduct.isNotEmpty) {
+      filteredList(allProduct);
+      sortList();
+    }
+  }
+
+  filterList() {
+    if (selectedCategory.value == null) {
+      filteredList(allProduct);
+    } else {
+      filteredList(
+        allProduct
+            .where((e) => e.category == selectedCategory.value!.name)
+            .toList(),
+      );
+    }
+    sortList();
   }
 
   sortList() {
     switch (filterBy.value) {
       case Filter.stockDesc:
-        allProducts.sort((a, b) => b.stock.compareTo(a.stock));
-
+        filteredList.sort((a, b) => b.stock.compareTo(a.stock));
       case Filter.mrpDesc:
-        allProducts.sort((a, b) => b.mrp.compareTo(a.mrp));
+        filteredList.sort((a, b) => b.mrp.compareTo(a.mrp));
       case Filter.retailDesc:
-        allProducts.sort((a, b) => b.retailPrice.compareTo(a.retailPrice));
+        filteredList.sort((a, b) => b.retailPrice.compareTo(a.retailPrice));
 
       case Filter.mrpAsc:
-        allProducts.sort((a, b) => a.mrp.compareTo(b.mrp));
+        filteredList.sort((a, b) => a.mrp.compareTo(b.mrp));
       case Filter.retailAsc:
-        allProducts.sort((a, b) => a.retailPrice.compareTo(b.retailPrice));
+        filteredList.sort((a, b) => a.retailPrice.compareTo(b.retailPrice));
       default:
-        allProducts.sort((a, b) => a.stock.compareTo(b.stock));
+        filteredList.sort((a, b) => a.stock.compareTo(b.stock));
     }
-    allProducts.refresh();
+
+    filteredList.refresh();
   }
 
   Future<bool> addNewItem({required Product product}) async {
@@ -106,5 +131,3 @@ class Inventory extends GetxController {
     return true;
   }
 }
-
-enum Filter { stockAsc, stockDesc, mrpAsc, mrpDesc, retailAsc, retailDesc }

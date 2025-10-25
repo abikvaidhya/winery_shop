@@ -2,31 +2,31 @@ import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class NepaliTimeConverter {
-  static const String NEPAL_TZ = 'Asia/Kathmandu';
+  static const String nepalTz = 'Asia/Kathmandu';
 
   /// Convert Nepali Time (String) → UTC DateTime
   static DateTime nepaliToUtc(String nepaliTimeString) {
-    final nepaliTz = tz.getLocation(NEPAL_TZ);
+    final nepaliTz = tz.getLocation(nepalTz);
     final nepaliDt = DateTime.parse(nepaliTimeString);
     return tz.TZDateTime.from(nepaliDt, nepaliTz).toUtc();
   }
 
   /// Convert Nepali Time (DateTime) → UTC DateTime
   static DateTime nepaliToUtcDateTime(DateTime nepaliDateTime) {
-    final nepaliTz = tz.getLocation(NEPAL_TZ);
+    final nepaliTz = tz.getLocation(nepalTz);
     return tz.TZDateTime.from(nepaliDateTime, nepaliTz).toUtc();
   }
 
   /// Convert UTC (String) → Nepali DateTime
   static DateTime utcToNepali(String utcTimeString) {
-    final nepaliTz = tz.getLocation(NEPAL_TZ);
+    final nepaliTz = tz.getLocation(nepalTz);
     final utcDt = DateTime.parse(utcTimeString);
     return tz.TZDateTime.from(utcDt, nepaliTz);
   }
 
   /// Convert UTC DateTime → Nepali DateTime
   static DateTime utcToNepaliDateTime(DateTime utcDateTime) {
-    final nepaliTz = tz.getLocation(NEPAL_TZ);
+    final nepaliTz = tz.getLocation(nepalTz);
     return tz.TZDateTime.from(utcDateTime, nepaliTz);
   }
 

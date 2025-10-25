@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/enums.dart';
 import '../misc/time_conversion.dart';
 import '../models/cart.dart';
-import '../models/sales_order.dart';
 import '../misc/dependencies.dart';
 import '../misc/constants.dart' as constants;
 import '../models/sales_order.dart' as sales_order_model;
@@ -14,7 +14,10 @@ class SalesOrder extends GetxController {
     end: DateTime.now(),
   ).obs;
   RxBool loading = false.obs, processing = false.obs, dateSelected = false.obs;
-  RxList<sales_order_model.SalesOrder> salesOrders = <sales_order_model.SalesOrder>[].obs;
+  final RxList<sales_order_model.SalesOrder> _salesOrders =
+      <sales_order_model.SalesOrder>[].obs;
+  RxList<sales_order_model.SalesOrder> filteredSalesOrders =
+      <sales_order_model.SalesOrder>[].obs;
   RxDouble grossSales =
           0.0.obs, // total gross amount
       netSales =
@@ -29,13 +32,18 @@ class SalesOrder extends GetxController {
       ).obs,
       remarksController = TextEditingController().obs,
       typeController = TextEditingController(text: 'store').obs;
-  Rx<sales_order_model.Payment> payment = sales_order_model.Payment.cash.obs;
-  Rx<sales_order_model.Type> type = sales_order_model.Type.store.obs;
+  Rx<Remarks> payment = Remarks.cash.obs;
+  Rx<Type> type = Type.store.obs;
+  RxList orderTypeList = [].obs;
+  RxList paymentTypeList = [].obs;
+  Rx<Remarks?> selectedPayment = null.obs;
+  Rx<Type?> selectedType = null.obs;
 
   // get sales orders
   fetchSummary({bool isPods = false}) async {
     loading(true);
-    salesOrders.clear();
+    _salesOrders.clear();
+    filteredSalesOrders.clear();
     try {
       if (dateSelected.value) {
         await sb.supabase.client
@@ -53,7 +61,11 @@ class SalesOrder extends GetxController {
             )
             .order('created_at', ascending: false)
             .then((val) {
-              salesOrders(val.map((e) => sales_order_model.SalesOrder.fromJson(e)).toList());
+              _salesOrders(
+                val
+                    .map((e) => sales_order_model.SalesOrder.fromJson(e))
+                    .toList(),
+              );
             })
             .catchError((e) => throw e);
       } else {
@@ -68,7 +80,11 @@ class SalesOrder extends GetxController {
             )
             .order('created_at', ascending: false)
             .then((val) {
-              salesOrders(val.map((e) => sales_order_model.SalesOrder.fromJson(e)).toList());
+              _salesOrders(
+                val
+                    .map((e) => sales_order_model.SalesOrder.fromJson(e))
+                    .toList(),
+              );
             })
             .catchError((e) => throw e);
       }
@@ -77,9 +93,41 @@ class SalesOrder extends GetxController {
       rethrow;
     } finally {
       loading(false);
-      if (salesOrders.isNotEmpty) createSummary();
+      if (_salesOrders.isNotEmpty) {
+        filteredSalesOrders(_salesOrders);
+        createSummary();
+        createRemarkAndTypeList();
+      }
     }
     return true;
+  }
+
+  // generate remarks and order type list
+  createRemarkAndTypeList() {
+    paymentTypeList.clear();
+    orderTypeList.clear();
+
+    List tempRemarks = [], tempTypes = [];
+    for (var order in _salesOrders) {
+      tempRemarks.add(
+        sales_order_model
+            .getRemark(order.remarks.toString())
+            .name
+            .toString()
+            .trim(),
+      );
+      tempTypes.add(
+        sales_order_model.getType(order.type.toString()).name.toString().trim(),
+      );
+    }
+    tempRemarks.toSet();
+    tempTypes.toSet();
+
+    paymentTypeList(tempRemarks.toSet().toList()); // remove duplicate values
+    orderTypeList(tempTypes.toSet().toList()); // remove duplicate values
+
+    debugPrint('>> remarks list count: ${paymentTypeList.length}');
+    debugPrint('>> type list count: ${orderTypeList.length}');
   }
 
   // generate summary for order
@@ -92,7 +140,7 @@ class SalesOrder extends GetxController {
     totalItems(0);
     totalQuantity(0);
 
-    for (var o in salesOrders) {
+    for (var o in filteredSalesOrders) {
       grossSales.value += o.grossTotal;
       netSales.value += o.netTotal;
 
@@ -106,12 +154,40 @@ class SalesOrder extends GetxController {
     netProfit(netSales.value - grossSales.value);
 
     debugPrint('>> Sales Order Summary:');
-    debugPrint('>> total orders: ${salesOrders.length}');
+    debugPrint('>> total orders: ${filteredSalesOrders.length}');
+    debugPrint('>> filtered orders: ${_salesOrders.length}');
     debugPrint('>> total items: ${totalItems.value}');
     debugPrint('>> total quantity: ${totalQuantity.value}');
     debugPrint('>> gross total: ${grossSales.value}');
     debugPrint('>> net total: ${netSales.value}');
     debugPrint('>> profit: ${netProfit.value}');
+  }
+
+  // filter sales order list
+  filterSalesOrders(String r, {bool remove = false}) {
+    if (remove) {
+      filteredSalesOrders(_salesOrders);
+    } else {
+      Remarks temp = sales_order_model.getRemark(r);
+      if (temp != Remarks.cash &&
+          temp != Remarks.fonepay &&
+          temp != Remarks.credit) {
+        filteredSalesOrders.value = _salesOrders
+            .where(
+              (e) =>
+                  (e.remarks != Remarks.cash.name &&
+                  e.remarks != Remarks.fonepay.name &&
+                  e.remarks != Remarks.credit.name),
+            )
+            .toList();
+      } else {
+        filteredSalesOrders.value = _salesOrders
+            .where((e) => e.remarks == r)
+            .toList();
+      }
+    }
+
+    createSummary();
   }
 
   // post sales order
@@ -153,7 +229,7 @@ class SalesOrder extends GetxController {
           netTotal:
               (cart.total.value - netPods) -
               (cart.discountAmount.value - discountPods),
-          remarks: (payment.value == Payment.mix)
+          remarks: (payment.value == Remarks.others)
               ? remarksController.value.text
               : payment.value.name,
           type: typeController.value.text,
@@ -177,7 +253,7 @@ class SalesOrder extends GetxController {
           discount: cart.discount.value,
           // discount perc
           netTotal: netPods - discountPods,
-          remarks: (payment.value == Payment.mix)
+          remarks: (payment.value == Remarks.others)
               ? remarksController.value.text
               : payment.value.name,
           type: typeController.value.text,
@@ -204,6 +280,7 @@ class SalesOrder extends GetxController {
   // update each item stock in inventory
   updateStock({required Cart cart}) async {
     debugPrint('>> updating stock quantity');
+
     for (var item in cart.products) {
       debugPrint(
         '>> updating for ${item.name}: ${item.stock} - ${item.qty} = ${item.stock - item.qty}',

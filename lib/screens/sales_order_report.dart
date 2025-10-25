@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/models/sales_order.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 import '../misc/time_conversion.dart';
 
@@ -230,7 +231,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                   children: [
                                     Text('Total Orders'),
                                     Text(
-                                      salesOrder.salesOrders.length.toString(),
+                                      salesOrder.filteredSalesOrders.length
+                                          .toString(),
                                     ),
                                   ],
                                 ),
@@ -247,6 +249,47 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           spacing: 10,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // remarks chips
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 5,
+                              children: [
+                                for (var r in salesOrder.paymentTypeList)
+                                  Obx(
+                                    () => ChoiceChip(
+                                      label: Text(r),
+                                      selected:
+                                          salesOrder.selectedPayment.value ==
+                                          getRemark(r),
+                                      onSelected: (v) {
+
+                                        if (salesOrder.selectedPayment.value ==
+                                            null) {
+                                          salesOrder.selectedPayment =
+                                              (getRemark(r)).obs;
+                                        } else if (salesOrder
+                                                .selectedPayment
+                                                .value !=
+                                            getRemark(r)) {
+                                          salesOrder.selectedPayment.value =
+                                              getRemark(r);
+                                        } else {
+                                          salesOrder.selectedPayment = null.obs;
+                                        }
+
+                                        salesOrder.filterSalesOrders(
+                                          r,
+                                          remove: !v,
+                                        );
+
+                                        debugPrint(
+                                          '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                        );
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            ),
                             Text(
                               'Sales Orders',
                               style: TextStyle(fontSize: 18),
@@ -256,12 +299,12 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             ListView.separated(
                               physics: NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
-                              itemCount: salesOrder.salesOrders.length,
+                              itemCount: salesOrder.filteredSalesOrders.length,
                               itemBuilder: (BuildContext context, int orderIndex) {
                                 return ListTile(
                                   minTileHeight: 50,
                                   title: Text(
-                                    'Order number : ${salesOrder.salesOrders[orderIndex].id}',
+                                    'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
                                   ),
                                   subtitle: Column(
                                     crossAxisAlignment:
@@ -269,12 +312,12 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     spacing: 10,
                                     children: [
                                       Text(
-                                        'Gross total : Rs. ${salesOrder.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.salesOrders[orderIndex].netTotal - salesOrder.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
+                                        'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
                                       ),
 
                                       ListView.builder(
                                         itemCount: salesOrder
-                                            .salesOrders[orderIndex]
+                                            .filteredSalesOrders[orderIndex]
                                             .products
                                             .keys
                                             .length,
@@ -286,12 +329,12 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                               int productIndex,
                                             ) {
                                               return Text(
-                                                '${productIndex + 1}. ${salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.salesOrders[orderIndex].products[salesOrder.salesOrders[orderIndex].products.keys.toList()[productIndex]]}',
+                                                '${productIndex + 1}. ${salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.filteredSalesOrders[orderIndex].products[salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]]}',
                                               );
                                             },
                                       ),
                                       Text(
-                                        'Remarks : ${salesOrder.salesOrders[orderIndex].remarks} | ${salesOrder.salesOrders[orderIndex].type}',
+                                        'Remarks : ${salesOrder.filteredSalesOrders[orderIndex].remarks} | ${salesOrder.filteredSalesOrders[orderIndex].type}',
                                       ),
                                     ],
                                   ),
@@ -303,7 +346,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         textAlign: TextAlign.center,
                                         full24To12(
                                           salesOrder
-                                              .salesOrders[orderIndex]
+                                              .filteredSalesOrders[orderIndex]
                                               .createdAt
                                               .toString(),
                                         ).replaceFirst(' ', '\n'),

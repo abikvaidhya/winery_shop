@@ -1,5 +1,7 @@
 import 'package:winery_shop/misc/time_conversion.dart';
 
+import '../misc/enums.dart';
+
 SalesOrder getOrderFromJson(Map<String, dynamic> str) =>
     SalesOrder.fromJson(str);
 
@@ -8,14 +10,11 @@ Map<String, dynamic> orderToJson(SalesOrder data) => data.toJson();
 class SalesOrder {
   int id = -1;
   Map<String, int> products = {};
-  double total = 0.0,
-      discount = 0.0,
-          // discountAmount = 0.0,
-          netTotal =
-          0.0,
-      grossTotal = 0.0;
+  double total = 0.0, discount = 0.0, netTotal = 0.0, grossTotal = 0.0;
 
-  String remarks = '', type = '';
+  String remarks = Remarks.cash.toString();
+  String type = Type.store.toString();
+
   late var userId;
   DateTime createdAt = DateTime.now();
 
@@ -25,7 +24,6 @@ class SalesOrder {
     required this.products,
     required this.total,
     required this.discount,
-    // required this.discountAmount,
     required this.netTotal,
     required this.grossTotal,
     required this.remarks,
@@ -45,8 +43,10 @@ class SalesOrder {
     createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     netTotal = double.parse(json['net_total'].toString());
     grossTotal = double.parse((json['gross_total'] ?? 0.0).toString());
-    remarks = json['remarks'].toString();
-    type = json['type'].toString();
+    remarks = (getRemark(json['remarks']) == Remarks.others)
+        ? json['remarks'].toString()
+        : getRemark(json['remarks'].toString()).name;
+    type = getType(json['type'].toString()).name;
   }
 
   Map<String, dynamic> toJson() {
@@ -63,6 +63,26 @@ class SalesOrder {
   }
 }
 
-enum Payment { cash, fonepay, mix }
+Remarks getRemark(String remark) {
+  switch (remark) {
+    case 'cash':
+      return Remarks.cash;
+    case 'fonepay':
+      return Remarks.fonepay;
+    case 'credit':
+      return Remarks.credit;
+    default:
+      return Remarks.others;
+  }
+}
 
-enum Type { store, lc, delivery }
+Type getType(String type) {
+  switch (type.toLowerCase()) {
+    case 'lc':
+      return Type.lc;
+    case 'delivery':
+      return Type.delivery;
+    default:
+      return Type.store;
+  }
+}

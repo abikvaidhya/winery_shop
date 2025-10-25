@@ -7,7 +7,7 @@ import '../models/expense.dart';
 import '../models/sales_order.dart';
 import '../models/purchase_order.dart';
 
-class ProfitLossReport extends GetxController {
+class ProfitLoss extends GetxController {
   SB sb = SB.instance;
   RxBool loadingPurchase = false.obs,
       loadingSales = false.obs,
@@ -29,6 +29,8 @@ class ProfitLossReport extends GetxController {
   RxList<Expense> expenses = <Expense>[].obs;
 
   createSummary({bool isPods = false}) async {
+    debugPrint('>> pod summary: $isPods');
+
     await fetchPurchaseSummary(isPods: isPods);
     await fetchSalesSummary(isPods: isPods);
     if (!isPods) await fetchExpenseSummary();
@@ -47,6 +49,8 @@ class ProfitLossReport extends GetxController {
     netPurchase(0.0);
     grossPurchase(0.0);
     purchaseOrders.clear();
+
+    debugPrint('>> fetching purchase order: $isPods');
     try {
       if (dateSelected.value) {
         await sb.supabase.client
@@ -113,6 +117,8 @@ class ProfitLossReport extends GetxController {
     netSales(0.0);
     grossSales(0.0);
     salesOrders.clear();
+
+    debugPrint('>> fetching sales order: $isPods');
     try {
       if (dateSelected.value) {
         await sb.supabase.client
@@ -156,6 +162,7 @@ class ProfitLossReport extends GetxController {
       loadingSales(false);
     }
     debugPrint('>> sales order list: ${salesOrders.length}');
+
     if (salesOrders.isNotEmpty) {
       for (var e in salesOrders) {
         grossSales.value += e.grossTotal;
@@ -172,40 +179,87 @@ class ProfitLossReport extends GetxController {
     netExpense(0.0);
 
     expenses.clear();
+
+    debugPrint('>> fetching expense order: false');
+
     try {
       if (dateSelected.value) {
         await sb.supabase.client
             .from(constants.expenses)
             .select()
             .gte(
-              'created_at',
-              nepaliToUtcString(selectedDateRange.value.start.toString()),
-            )
+          'created_at',
+          nepaliToUtcString(
+            selectedDateRange.value.start.toIso8601String(),
+          ),
+        )
             .lte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.end.add(Duration(days: 1)).toString(),
-              ),
-            )
+          'created_at',
+          nepaliToUtcString(
+            selectedDateRange.value.end
+                .add(Duration(days: 1))
+                .toIso8601String(),
+          ),
+        )
             .then((val) {
-              expenses(val.map((e) => Expense.fromJson(e)).toList());
-            })
+          expenses(
+            val.map((e) => Expense.fromJson(e)).toList(),
+          );
+          // createSummary();
+        })
             .catchError((e) => throw e);
       } else {
         await sb.supabase.client
             .from(constants.expenses)
             .select()
             .gte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.start.toString(),
-              ).split('T')[0],
-            )
+          'created_at',
+          nepaliToUtcString(
+            selectedDateRange.value.start.toString(),
+          ).split('T')[0],
+        )
             .then((val) {
-              expenses(val.map((e) => Expense.fromJson(e)).toList());
-            })
+          expenses(
+            val.map((e) => Expense.fromJson(e)).toList(),
+          );
+          // createSummary();
+        })
             .catchError((e) => throw e);
       }
+      // if (dateSelected.value) {
+      //   await sb.supabase.client
+      //       .from(constants.expenses)
+      //       .select()
+      //       .gte(
+      //         'created_at',
+      //         nepaliToUtcString(selectedDateRange.value.start.toString()),
+      //       )
+      //       .lte(
+      //         'created_at',
+      //         nepaliToUtcString(
+      //           selectedDateRange.value.end.add(Duration(days: 1)).toString(),
+      //         ),
+      //       )
+      //       .then((val) {
+      //         expenses(val.map((e) => Expense.fromJson(e)).toList());
+      //       })
+      //       .catchError((e) => throw e);
+      // }
+      // else {
+      //   await sb.supabase.client
+      //       .from(constants.expenses)
+      //       .select()
+      //       .gte(
+      //         'created_at',
+      //         nepaliToUtcString(
+      //           selectedDateRange.value.start.toString(),
+      //         ).split('T')[0],
+      //       )
+      //       .then((val) {
+      //         expenses(val.map((e) => Expense.fromJson(e)).toList());
+      //       })
+      //       .catchError((e) => throw e);
+      // }
     } catch (e) {
       debugPrint('>> error getting expense summary: ${e.toString()}');
     } finally {

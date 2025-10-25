@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
-import '../controllers/profit_loss_report.dart' as controller_pl;
+import '../controllers/profit_loss.dart' as controller_pl;
 import '../screens/purchase_order.dart';
 
 class ProfitLossReport extends StatefulWidget {
@@ -15,8 +15,8 @@ class ProfitLossReport extends StatefulWidget {
 }
 
 class _ProfitLossReportState extends State<ProfitLossReport> {
-  controller_pl.ProfitLossReport profitLossReport = Get.put(
-    controller_pl.ProfitLossReport(),
+  controller_pl.ProfitLoss profitLossReport = Get.put(
+    controller_pl.ProfitLoss(),
   );
 
   show() async {
@@ -34,7 +34,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             profitLossReport.selectedDateRange.value = result;
-            profitLossReport.createSummary(isPods: true);
+            profitLossReport.createSummary(isPods: widget.isPods);
           }
         })
         .catchError((e) {

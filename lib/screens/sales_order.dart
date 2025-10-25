@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
-import '../models/sales_order.dart';
 import '../screens/home.dart';
 import '../controllers/cart.dart';
 
@@ -44,6 +44,7 @@ class _SalesOrderState extends State<SalesOrder> {
                           ),
                         );
                         cartController.clearCart();
+
                         Get.offAll(() => Home());
                       })
                       .catchError((e) {
@@ -120,7 +121,7 @@ class _SalesOrderState extends State<SalesOrder> {
                             cartController.updateTotal();
                           }
                         },
-                        onTapOutside:(value){
+                        onTapOutside: (value) {
                           if (_formKey.currentState!.validate()) {
                             cartController.cart.value.discount(
                               double.parse(
@@ -128,7 +129,8 @@ class _SalesOrderState extends State<SalesOrder> {
                               ),
                             );
                             cartController.updateTotal();
-                          }} ,
+                          }
+                        },
                         textAlign: TextAlign.center,
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.all(15),
@@ -166,33 +168,33 @@ class _SalesOrderState extends State<SalesOrder> {
                 children: [
                   Expanded(
                     child: Obx(
-                      () => RadioGroup<Payment>(
+                      () => RadioGroup<Remarks>(
                         groupValue: orderController.payment.value,
-                        onChanged: (Payment? value) {
+                        onChanged: (Remarks? value) {
                           orderController.payment(value);
                         },
                         child: Column(
                           children: [
                             ListTile(
                               title: const Text('Cash'),
-                              leading: Radio<Payment>(value: Payment.cash),
+                              leading: Radio<Remarks>(value: Remarks.cash),
                             ),
                             ListTile(
                               title: const Text('FonePay'),
-                              leading: Radio<Payment>(value: Payment.fonepay),
+                              leading: Radio<Remarks>(value: Remarks.fonepay),
                             ),
                             ListTile(
                               title: TextFormField(
                                 maxLength: 15,
                                 readOnly:
                                     orderController.payment.value !=
-                                    Payment.mix,
+                                    Remarks.others,
                                 controller:
                                     orderController.remarksController.value,
                                 onTap: () {
                                   orderController.remarksController.value
                                       .clear();
-                                  orderController.payment(Payment.mix);
+                                  orderController.payment(Remarks.others);
                                 },
                                 keyboardType: TextInputType.text,
                                 decoration: InputDecoration(
@@ -205,7 +207,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                   ),
                                 ),
                               ),
-                              leading: Radio<Payment>(value: Payment.mix),
+                              leading: Radio<Remarks>(value: Remarks.others),
                             ),
                           ],
                         ),

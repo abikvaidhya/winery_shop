@@ -243,7 +243,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                     ),
                                   ),
                                   icon: const Icon(Icons.keyboard_arrow_down),
-                                  items: dealer.dealers.map((Dealer dealer) {
+                                  items: dealer.filteredDealers.map((
+                                    Dealer dealer,
+                                  ) {
                                     return DropdownMenuItem(
                                       value: dealer.name,
                                       child: Text(dealer.name),
@@ -341,7 +343,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                       ),
                                     ),
                                     IconButton(
-                                      onPressed: displayBottomSheet,
+                                      onPressed: _displayBottomSheet,
                                       icon: Icon(Icons.add),
                                     ),
                                   ],
@@ -626,7 +628,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     );
   }
 
-  displayBottomSheet() {
+  _displayBottomSheet() {
     final formKey = GlobalKey<FormState>();
     FocusNode focusNode = FocusNode();
     Rx<TextEditingController> name = TextEditingController().obs,
@@ -643,111 +645,77 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     Get.bottomSheet(
       StatefulBuilder(
         builder: (BuildContext context, void Function(void Function()) setState) {
-          return SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: IntrinsicHeight(
-                child: Row(
+          return Form(
+            key: formKey,
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              // height: 1000,
+              width: 600,
+              child: SingleChildScrollView(
+                child: Column(
+                  spacing: 20,
                   children: [
-                    Expanded(
-                      child: Column(
-                        spacing: 10,
-                        children: [
-                          Text('Item detail', style: TextStyle(fontSize: 20)),
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.brown),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 5,
-                            ),
-                            child: Autocomplete<model_product.Product>(
-                              optionsBuilder:
-                                  (TextEditingValue textEditingValue) {
-                                    if (textEditingValue.text == '') {
-                                      return const Iterable<
-                                        model_product.Product
-                                      >.empty();
-                                    }
-                                    return inventory.allProducts.where((
-                                      model_product.Product product,
-                                    ) {
-                                      return (product.name
-                                          .toLowerCase()
-                                          .contains(
-                                            textEditingValue.text.toLowerCase(),
-                                          ));
-                                    });
-                                  },
-                              displayStringForOption:
-                                  (model_product.Product product) =>
-                                      product.name,
-                              onSelected: (model_product.Product selection) {
-                                setState(() {
-                                  tempProduct = selection.obs;
-                                });
-                                name.value.text = selection.name;
-                                qty.value.text = '0';
-                                rate.value.text = selection.retailPrice
-                                    .toStringAsFixed(2);
-                                debugPrint(
-                                  'You just selected ${selection.name} | stock count: ${selection.stock}',
-                                );
-                              },
-                              focusNode: focusNode,
-                              textEditingController: name.value,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: TextFormField(
-                                    keyboardType: TextInputType.number,
-                                    controller: qty.value,
-                                    textInputAction: TextInputAction.next,
-                                    decoration: InputDecoration(
-                                      hintText: '24',
-                                      labelText: 'Quantity',
-                                      hintStyle: TextStyle(
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                      contentPadding: EdgeInsets.all(15),
-                                      border: InputBorder.none,
-                                    ),
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter quantity!';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                              ),
-                              // if (tempProduct != null)
-                              Text(
-                                ' + ${tempProduct != null ? tempProduct!.value.stock : 0}',
-                              ),
-                            ],
-                          ),
-                          Container(
+                    Text('Item detail', style: TextStyle(fontSize: 20)),
+                    // item name
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 15,
+                        vertical: 5,
+                      ),
+                      child: Autocomplete<model_product.Product>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text == '') {
+                            return const Iterable<
+                              model_product.Product
+                            >.empty();
+                          }
+                          return inventory.filteredList.where((
+                            model_product.Product product,
+                          ) {
+                            return (product.name.toLowerCase().contains(
+                              textEditingValue.text.toLowerCase(),
+                            ));
+                          });
+                        },
+                        displayStringForOption:
+                            (model_product.Product product) => product.name,
+                        onSelected: (model_product.Product selection) {
+                          setState(() {
+                            tempProduct = selection.obs;
+                          });
+                          name.value.text = selection.name;
+                          qty.value.text = '0';
+                          rate.value.text = selection.retailPrice
+                              .toStringAsFixed(2);
+                          debugPrint(
+                            'You just selected ${selection.name} | stock count: ${selection.stock}',
+                          );
+                        },
+                        focusNode: focusNode,
+                        textEditingController: name.value,
+                      ),
+                    ),
+
+                    // item quantity
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: Colors.brown),
                             ),
                             child: TextFormField(
                               keyboardType: TextInputType.number,
-                              controller: rate.value,
+                              controller: qty.value,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
-                                hintText: '349.93',
-                                labelText: 'Rate',
+                                hintText: '24',
+                                labelText: 'Quantity',
                                 hintStyle: TextStyle(
                                   fontStyle: FontStyle.italic,
                                 ),
@@ -756,160 +724,178 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return 'Please enter rate for the item!';
+                                  return 'Please enter quantity!';
                                 }
                                 return null;
                               },
                             ),
                           ),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: TextFormField(
-                                    keyboardType: TextInputType.number,
-                                    controller: disc.value,
-                                    textInputAction: TextInputAction.next,
-                                    decoration: InputDecoration(
-                                      hintText: '2.3',
-                                      labelText: 'Discount',
-                                      hintStyle: TextStyle(
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                      contentPadding: EdgeInsets.all(15),
-                                      border: InputBorder.none,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.brown),
-                            ),
-                            child: Obx(
-                              () => TextFormField(
-                                onTap: () {
-                                  if (rate.value.text.isNotEmpty &&
-                                      qty.value.text.isNotEmpty) {
-                                    double tempTotal =
-                                        (double.parse(rate.value.text) *
-                                        double.parse(qty.value.text));
+                        ),
+                        // if (tempProduct != null)
+                        Text(
+                          ' + ${tempProduct != null ? tempProduct!.value.stock : 0}',
+                        ),
+                      ],
+                    ),
 
-                                    total.value.text =
-                                        (tempTotal -
-                                                double.parse(disc.value.text))
-                                            .toStringAsFixed(2);
-                                  }
-                                },
-                                readOnly: true,
-                                keyboardType: TextInputType.number,
-                                controller: total.value,
-                                textInputAction: TextInputAction.done,
-                                decoration: InputDecoration(
-                                  hintText: '20995.8',
-                                  labelText: 'Total',
-                                  hintStyle: TextStyle(
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                  contentPadding: EdgeInsets.all(15),
-                                  border: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          Row(
-                            spacing: 10,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 15,
-                                    horizontal: 30,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  name.value.clear();
-                                  qty.value.clear();
-                                  rate.value.clear();
-                                  disc.value.clear();
-                                  total.value.clear();
-                                  Get.back();
-                                },
-                                child: Text(
-                                  'Cancel',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                  ),
-                                ),
-                              ),
-
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 15,
-                                    horizontal: 30,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  if (formKey.currentState!.validate() &&
-                                      tempProduct != null) {
-                                    tempProduct!.value.retailPrice =
-                                        double.tryParse(rate.value.text) ??
-                                        tempProduct!.value.retailPrice;
-
-                                    purchaseOrder.purchaseOrder.value.items.add(
-                                      PurchaseOrderProduct(
-                                        name: name.value.text.obs,
-                                        qty: int.parse(qty.value.text).obs,
-                                        stock: tempProduct!.value.stock.obs,
-                                        rate:
-                                            (double.tryParse(rate.value.text) ??
-                                                    tempProduct!
-                                                        .value
-                                                        .retailPrice)
-                                                .obs,
-                                        discount: double.parse(
-                                          disc.value.text,
-                                        ).obs,
-                                        total:
-                                            (double.parse(total.value.text) -
-                                                    double.parse(
-                                                      disc.value.text,
-                                                    ))
-                                                .obs,
-                                      ),
-                                    );
-                                    purchaseOrder.calculateSummary();
-                                    purchaseOrder.purchaseOrder.refresh();
-                                    Get.back();
-                                  }
-                                },
-                                child: Text(
-                                  'Save',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 20),
-                        ],
+                    // retail price without VAT
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        controller: rate.value,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          hintText: '349.93',
+                          labelText: 'Rate',
+                          hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                          contentPadding: EdgeInsets.all(15),
+                          border: InputBorder.none,
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter rate for the item!';
+                          }
+                          return null;
+                        },
                       ),
                     ),
+
+                    // max discount
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        controller: disc.value,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          hintText: '2.3',
+                          labelText: 'Discount',
+                          hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                          contentPadding: EdgeInsets.all(15),
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+
+                    // total amount wihout VAT (auto calculated)
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Obx(
+                        () => TextFormField(
+                          onTap: () {
+                            if (rate.value.text.isNotEmpty &&
+                                qty.value.text.isNotEmpty) {
+                              double tempTotal =
+                                  (double.parse(rate.value.text) *
+                                  double.parse(qty.value.text));
+
+                              total.value.text =
+                                  (tempTotal - double.parse(disc.value.text))
+                                      .toStringAsFixed(2);
+                            }
+                          },
+                          readOnly: true,
+                          keyboardType: TextInputType.number,
+                          controller: total.value,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            hintText: '20995.8',
+                            labelText: 'Total',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // buttons
+                    Row(
+                      spacing: 10,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            padding: EdgeInsets.symmetric(
+                              vertical: 15,
+                              horizontal: 30,
+                            ),
+                          ),
+                          onPressed: () {
+                            name.value.clear();
+                            qty.value.clear();
+                            rate.value.clear();
+                            disc.value.clear();
+                            total.value.clear();
+                            Get.back();
+                          },
+                          child: Text(
+                            'Cancel',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                            ),
+                          ),
+                        ),
+
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            padding: EdgeInsets.symmetric(
+                              vertical: 15,
+                              horizontal: 30,
+                            ),
+                          ),
+                          onPressed: () {
+                            if (formKey.currentState!.validate() &&
+                                tempProduct != null) {
+                              tempProduct!.value.retailPrice =
+                                  double.tryParse(rate.value.text) ??
+                                  tempProduct!.value.retailPrice;
+
+                              purchaseOrder.purchaseOrder.value.items.add(
+                                PurchaseOrderProduct(
+                                  name: name.value.text.obs,
+                                  qty: int.parse(qty.value.text).obs,
+                                  stock: tempProduct!.value.stock.obs,
+                                  rate:
+                                      (double.tryParse(rate.value.text) ??
+                                              tempProduct!.value.retailPrice)
+                                          .obs,
+                                  discount: double.parse(disc.value.text).obs,
+                                  total:
+                                      (double.parse(total.value.text) -
+                                              double.parse(disc.value.text))
+                                          .obs,
+                                ),
+                              );
+                              purchaseOrder.calculateSummary();
+                              purchaseOrder.purchaseOrder.refresh();
+                              Get.back();
+                            }
+                          },
+                          child: Text(
+                            'Save',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10),
                   ],
                 ),
               ),
@@ -917,8 +903,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
           );
         },
       ),
-      barrierColor: Colors.red[50],
-      backgroundColor: Colors.transparent,
+      backgroundColor: Colors.white,
       isDismissible: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.only(

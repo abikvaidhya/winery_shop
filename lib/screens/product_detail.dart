@@ -422,7 +422,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                             icon: const Icon(Icons.keyboard_arrow_down),
-                            items: dealer.dealers.map((Dealer dealer) {
+                            items: dealer.filteredDealers.map((Dealer dealer) {
                               return DropdownMenuItem(
                                 value: dealer.name,
                                 child: Text(dealer.name),

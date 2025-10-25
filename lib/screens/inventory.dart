@@ -77,7 +77,7 @@ class _InventoryState extends State<Inventory> {
                           ),
                           onFieldSubmitted: (value) {
                             if (value.trim().isNotEmpty) {
-                              productController.fetchProduct();
+                              productController.fetchProducts();
                             } else {
                               productController.products.clear();
                             }

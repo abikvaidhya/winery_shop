@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/product.dart';
-import '../category.dart';
+import '../product_list.dart';
 
 class CategoryTile extends StatefulWidget {
   const CategoryTile({super.key, required this.category});
@@ -20,8 +20,8 @@ class _CategoryTileState extends State<CategoryTile> {
     return GestureDetector(
       onTap: () {
         productController.searchController.value.clear();
-        productController.fetchProduct(category: widget.category);
-        Get.to(() => Category(category: widget.category));
+        productController.fetchProducts(query: widget.category);
+        Get.to(() => ProductList(productQuery: widget.category));
       },
       child: Container(
         height: 150,

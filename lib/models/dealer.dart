@@ -1,12 +1,18 @@
 class Dealer {
-  int id = -1;
+  int id = -1, stock = 0;
   String name = '', contact = '';
 
-  Dealer({required this.id, required this.name, required this.contact});
+  Dealer({
+    required this.id,
+    required this.stock,
+    required this.name,
+    required this.contact,
+  });
 
   Dealer.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
     contact = json['contact'];
+    stock = 0;
   }
 }

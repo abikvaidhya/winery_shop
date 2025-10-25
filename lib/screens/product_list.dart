@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/enums.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/product.dart';
 import '../controllers/cart.dart' as controller_cart;
 import 'cart.dart';
 
-class Category extends StatefulWidget {
-  const Category({super.key, required this.category});
+class ProductList extends StatefulWidget {
+  const ProductList({super.key, required this.productQuery});
 
-  final String category;
+  final String productQuery;
 
   @override
-  State<Category> createState() => _CategoryState();
+  State<ProductList> createState() => _ProductListState();
 }
 
-class _CategoryState extends State<Category> {
+class _ProductListState extends State<ProductList> {
   final searchKey = GlobalKey<FormState>();
   Product productController = Get.find<Product>();
   controller_cart.Cart cartController = Get.find<controller_cart.Cart>();
@@ -26,13 +27,107 @@ class _CategoryState extends State<Category> {
     super.dispose();
   }
 
+  _showSortSheet() {
+    Get.bottomSheet(
+      backgroundColor: Colors.white,
+      SizedBox(
+        height: 300,
+        child: Column(
+          spacing: 10,
+          children: [
+            SizedBox.shrink(),
+            Text('Sort by', style: TextStyle(fontSize: 18)),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: 15),
+                children: [
+                  Obx(
+                    () => ListTile(
+                      onTap: () {
+                        productController.filterBy(Filter.mrpAsc);
+                        productController.sortProducts();
+                        Get.back();
+                      },
+                      leading: Icon(
+                        (productController.filterBy.value != Filter.mrpAsc)
+                            ? Icons.check_box_outline_blank
+                            : Icons.check_box,
+                      ),
+                      title: Text('MRP ascendant'),
+                      trailing: Icon(Icons.arrow_downward),
+                    ),
+                  ),
+                  Obx(
+                    () => ListTile(
+                      onTap: () {
+                        productController.filterBy(Filter.mrpDesc);
+                        productController.sortProducts();
+                        Get.back();
+                      },
+                      leading: Icon(
+                        (productController.filterBy.value != Filter.mrpDesc)
+                            ? Icons.check_box_outline_blank
+                            : (Icons.check_box),
+                      ),
+                      title: Text('MRP descendant'),
+                      trailing: Icon(Icons.arrow_upward),
+                    ),
+                  ),
+                  Obx(
+                    () => ListTile(
+                      onTap: () {
+                        productController.filterBy(Filter.retailAsc);
+                        productController.sortProducts();
+                        Get.back();
+                      },
+                      leading: Icon(
+                        (productController.filterBy.value != Filter.retailAsc)
+                            ? Icons.check_box_outline_blank
+                            : (Icons.check_box),
+                      ),
+                      title: Text('Retail ascendant'),
+                      trailing: Icon(Icons.arrow_downward),
+                    ),
+                  ),
+                  Obx(
+                    () => ListTile(
+                      onTap: () {
+                        productController.filterBy(Filter.retailDesc);
+                        productController.sortProducts();
+                        Get.back();
+                      },
+                      leading: Icon(
+                        (productController.filterBy.value != Filter.retailDesc)
+                            ? Icons.check_box_outline_blank
+                            : (Icons.check_box),
+                      ),
+                      title: Text('Retail descendant'),
+                      trailing: Icon(Icons.arrow_upward),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      isDismissible: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category),
+        title: Text(widget.productQuery),
         actions: [
-          Obx(()=> Text('Cart Total: ${cartController.cart.value.netTotal}')),
+          Obx(() => Text('Cart Total: ${cartController.cart.value.netTotal}')),
           SizedBox(width: 15),
           IconButton(
             onPressed: () => Get.off(() => Cart()),
@@ -48,6 +143,7 @@ class _CategoryState extends State<Category> {
             children: [
               Row(
                 children: [
+                  // search box
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
@@ -95,6 +191,11 @@ class _CategoryState extends State<Category> {
                         ),
                       ),
                     ),
+                  ),
+
+                  IconButton(
+                    onPressed: _showSortSheet,
+                    icon: Icon(Icons.filter_list_rounded),
                   ),
                 ],
               ),
