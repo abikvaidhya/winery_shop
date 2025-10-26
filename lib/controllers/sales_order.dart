@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/models/chart_data.dart';
 import '../misc/enums.dart';
 import '../misc/time_conversion.dart';
 import '../models/cart.dart';
@@ -13,16 +14,25 @@ class SalesOrder extends GetxController {
     start: DateTime.now(),
     end: DateTime.now(),
   ).obs;
+
   RxBool loading = false.obs, processing = false.obs, dateSelected = false.obs;
+
   final RxList<sales_order_model.SalesOrder> _salesOrders =
       <sales_order_model.SalesOrder>[].obs;
   RxList<sales_order_model.SalesOrder> filteredSalesOrders =
       <sales_order_model.SalesOrder>[].obs;
+  RxList orderTypeList = [].obs, paymentTypeList = [].obs;
+
+  RxMap<String, double> salesOrderItems =
+      <String, double>{}.obs; // items in sales order summary
+  RxList<ChartData> salesOrderItemChartData = <ChartData>[].obs;
+
   RxDouble grossSales =
           0.0.obs, // total gross amount
       netSales =
           0.0.obs, // total net amount
       netProfit = 0.0.obs; // total profit
+
   RxInt totalItems =
           0.obs, // total of all items, not their quantity
       totalQuantity = 0.obs; // sum of total quantity of each items sold
@@ -32,11 +42,10 @@ class SalesOrder extends GetxController {
       ).obs,
       remarksController = TextEditingController().obs,
       typeController = TextEditingController(text: 'store').obs;
+
   Rx<Remarks> payment = Remarks.cash.obs;
-  Rx<Type> type = Type.store.obs;
-  RxList orderTypeList = [].obs;
-  RxList paymentTypeList = [].obs;
   Rx<Remarks?> selectedPayment = null.obs;
+  Rx<Type> type = Type.store.obs;
   Rx<Type?> selectedType = null.obs;
 
   // get sales orders
@@ -97,6 +106,7 @@ class SalesOrder extends GetxController {
         filteredSalesOrders(_salesOrders);
         createSummary();
         createRemarkAndTypeList();
+        generateGraphData();
       }
     }
     return true;
@@ -161,6 +171,50 @@ class SalesOrder extends GetxController {
     debugPrint('>> gross total: ${grossSales.value}');
     debugPrint('>> net total: ${netSales.value}');
     debugPrint('>> profit: ${netProfit.value}');
+  }
+
+  // generate graph section data
+  generateGraphData() {
+    salesOrderItems.clear();
+    salesOrderItemChartData.clear();
+
+    for (var salesOrder in filteredSalesOrders) {
+      for (var product in salesOrder.products.keys) {
+        if (salesOrderItems[product] == null) {
+          salesOrderItems[product] = double.parse(
+            (salesOrder.products[product] ?? 0).toString(),
+          );
+        } else {
+          salesOrderItems[product] =
+              salesOrderItems[product]! + (salesOrder.products[product] ?? 0);
+        }
+      }
+    }
+
+    if (salesOrderItems.isNotEmpty) {
+      for (var key in salesOrderItems.keys) {
+        salesOrderItemChartData.add(
+          ChartData(
+            name: key,
+            value: int.parse(salesOrderItems[key]!.round().toString()),
+          ),
+        );
+        // debugPrint(
+        //   '>> item : $key || quantity: ${salesOrderItems[key] ?? 0.0}',
+        // );
+      }
+    }
+
+    // debugPrint('>> graph section data count: ${salesOrderItems.keys.length}');
+    // for (var key in salesOrderItems.keys) {
+    //   salesOrderItemChartData[key](
+    //     PieChartSectionData(
+    //       // radius: 1,
+    //       value: double.parse((salesOrderItems[key] ?? 0).toString()),
+    //       title: key,
+    //     ),
+    //   );
+    // }
   }
 
   // filter sales order list

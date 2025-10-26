@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
-import 'package:winery_shop/models/sales_order.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
+import '../models/chart_data.dart';
+import '../models/sales_order.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 import '../misc/time_conversion.dart';
 
@@ -65,310 +67,378 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
           IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0),
-          child: Obx(
-            () => (salesOrder.loading.value)
-                ? Center(child: CircularProgressIndicator())
-                : Column(
-                    spacing: 20,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // header
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Obx(
-                            () => Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                salesOrder.dateSelected.value
-                                    ? Expanded(
-                                        child: Text(
-                                          (salesOrder
-                                                  .selectedDateRange
-                                                  .value!
-                                                  .start
-                                                  .isAtSameMomentAs(
-                                                    salesOrder
-                                                        .selectedDateRange
-                                                        .value!
-                                                        .end,
-                                                  ))
-                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
-                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                      )
-                                    : Text(
-                                        'Summary for today',
+      body: PageView(children: [summaryView(), graphView()]),
+    );
+  }
+
+  // summary overview
+  summaryView() {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+        child: Obx(
+          () => (salesOrder.loading.value)
+              ? Center(child: CircularProgressIndicator())
+              : Column(
+                  spacing: 20,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // header
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Obx(
+                          () => Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              salesOrder.dateSelected.value
+                                  ? Expanded(
+                                      child: Text(
+                                        (salesOrder
+                                                .selectedDateRange
+                                                .value!
+                                                .start
+                                                .isAtSameMomentAs(
+                                                  salesOrder
+                                                      .selectedDateRange
+                                                      .value!
+                                                      .end,
+                                                ))
+                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
+                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
                                         style: TextStyle(fontSize: 18),
                                       ),
-                              ],
-                            ),
-                          ),
-
-                          // sales order summary
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Day(s)'),
-                                    Text(
-                                      (salesOrder.dateSelected.value)
-                                          ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
-                                          : '1',
+                                    )
+                                  : Text(
+                                      'Summary for today',
+                                      style: TextStyle(fontSize: 18),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Gross Sales'),
-                                    Text(
-                                      'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Net Sales'),
-                                    Text(
-                                      'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Profit'),
-                                    Text(
-                                      'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Total Items Sold'),
-                                    Text(
-                                      '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Total Orders'),
-                                    Text(
-                                      salesOrder.filteredSalesOrders.length
-                                          .toString(),
-                                    ),
-                                  ],
-                                ),
-                              ),
                             ],
                           ),
-                          Divider(endIndent: 10, indent: 10),
-                        ],
-                      ),
+                        ),
 
-                      if (UniversalPlatform.isWeb ||
-                          UniversalPlatform.isDesktopOrWeb)
-                        Column(
-                          spacing: 10,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        // sales order summary
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            // remarks chips
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 5,
-                              children: [
-                                for (var r in salesOrder.paymentTypeList)
-                                  Obx(
-                                    () => ChoiceChip(
-                                      label: Text(r),
-                                      selected:
-                                          salesOrder.selectedPayment.value ==
-                                          getRemark(r),
-                                      onSelected: (v) {
-
-                                        if (salesOrder.selectedPayment.value ==
-                                            null) {
-                                          salesOrder.selectedPayment =
-                                              (getRemark(r)).obs;
-                                        } else if (salesOrder
-                                                .selectedPayment
-                                                .value !=
-                                            getRemark(r)) {
-                                          salesOrder.selectedPayment.value =
-                                              getRemark(r);
-                                        } else {
-                                          salesOrder.selectedPayment = null.obs;
-                                        }
-
-                                        salesOrder.filterSalesOrders(
-                                          r,
-                                          remove: !v,
-                                        );
-
-                                        debugPrint(
-                                          '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
-                                        );
-                                      },
-                                    ),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Day(s)'),
+                                  Text(
+                                    (salesOrder.dateSelected.value)
+                                        ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
+                                        : '1',
                                   ),
-                              ],
+                                ],
+                              ),
                             ),
-                            Text(
-                              'Sales Orders',
-                              style: TextStyle(fontSize: 18),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Gross Sales'),
+                                  Text(
+                                    'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
+                                  ),
+                                ],
+                              ),
                             ),
-
-                            // sales order list
-                            ListView.separated(
-                              physics: NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: salesOrder.filteredSalesOrders.length,
-                              itemBuilder: (BuildContext context, int orderIndex) {
-                                return ListTile(
-                                  minTileHeight: 50,
-                                  title: Text(
-                                    'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Net Sales'),
+                                  Text(
+                                    'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
                                   ),
-                                  subtitle: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
-                                      ),
-
-                                      ListView.builder(
-                                        itemCount: salesOrder
-                                            .filteredSalesOrders[orderIndex]
-                                            .products
-                                            .keys
-                                            .length,
-                                        shrinkWrap: true,
-                                        physics: NeverScrollableScrollPhysics(),
-                                        itemBuilder:
-                                            (
-                                              BuildContext context,
-                                              int productIndex,
-                                            ) {
-                                              return Text(
-                                                '${productIndex + 1}. ${salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.filteredSalesOrders[orderIndex].products[salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]]}',
-                                              );
-                                            },
-                                      ),
-                                      Text(
-                                        'Remarks : ${salesOrder.filteredSalesOrders[orderIndex].remarks} | ${salesOrder.filteredSalesOrders[orderIndex].type}',
-                                      ),
-                                    ],
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Profit'),
+                                  Text(
+                                    'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
                                   ),
-                                  trailing: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    spacing: 5,
-                                    children: [
-                                      Text(
-                                        textAlign: TextAlign.center,
-                                        full24To12(
-                                          salesOrder
-                                              .filteredSalesOrders[orderIndex]
-                                              .createdAt
-                                              .toString(),
-                                        ).replaceFirst(' ', '\n'),
-                                      ),
-                                    ],
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Total Items Sold'),
+                                  Text(
+                                    '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
                                   ),
-                                );
-                              },
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                    return Divider(endIndent: 30, indent: 30);
-                                  },
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              margin: EdgeInsets.all(10),
+                              height: 130,
+                              width: 200,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('Total Orders'),
+                                  Text(
+                                    salesOrder.filteredSalesOrders.length
+                                        .toString(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
+                        Divider(endIndent: 10, indent: 10),
+                      ],
+                    ),
 
-                      SizedBox(height: 40),
-                    ],
-                  ),
-          ),
+                    if (UniversalPlatform.isWeb ||
+                        UniversalPlatform.isDesktopOrWeb)
+                      Column(
+                        spacing: 10,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // remarks chips
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 5,
+                            children: [
+                              for (var r in salesOrder.paymentTypeList)
+                                Obx(
+                                  () => ChoiceChip(
+                                    label: Text(r),
+                                    selected:
+                                        salesOrder.selectedPayment.value ==
+                                        getRemark(r),
+                                    onSelected: (v) {
+                                      if (salesOrder.selectedPayment.value ==
+                                          null) {
+                                        salesOrder.selectedPayment = (getRemark(
+                                          r,
+                                        )).obs;
+                                      } else if (salesOrder
+                                              .selectedPayment
+                                              .value !=
+                                          getRemark(r)) {
+                                        salesOrder.selectedPayment.value =
+                                            getRemark(r);
+                                      } else {
+                                        salesOrder.selectedPayment = null.obs;
+                                      }
+
+                                      salesOrder.filterSalesOrders(
+                                        r,
+                                        remove: !v,
+                                      );
+
+                                      debugPrint(
+                                        '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
+                          ),
+                          Text('Sales Orders', style: TextStyle(fontSize: 18)),
+
+                          // sales order list
+                          ListView.separated(
+                            physics: NeverScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemCount: salesOrder.filteredSalesOrders.length,
+                            itemBuilder: (BuildContext context, int orderIndex) {
+                              return ListTile(
+                                minTileHeight: 50,
+                                title: Text(
+                                  'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 10,
+                                  children: [
+                                    Text(
+                                      'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
+                                    ),
+
+                                    ListView.builder(
+                                      itemCount: salesOrder
+                                          .filteredSalesOrders[orderIndex]
+                                          .products
+                                          .keys
+                                          .length,
+                                      shrinkWrap: true,
+                                      physics: NeverScrollableScrollPhysics(),
+                                      itemBuilder:
+                                          (
+                                            BuildContext context,
+                                            int productIndex,
+                                          ) {
+                                            return Text(
+                                              '${productIndex + 1}. ${salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.filteredSalesOrders[orderIndex].products[salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]]}',
+                                            );
+                                          },
+                                    ),
+                                    Text(
+                                      'Remarks : ${salesOrder.filteredSalesOrders[orderIndex].remarks} | ${salesOrder.filteredSalesOrders[orderIndex].type}',
+                                    ),
+                                  ],
+                                ),
+                                trailing: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  spacing: 5,
+                                  children: [
+                                    Text(
+                                      textAlign: TextAlign.center,
+                                      full24To12(
+                                        salesOrder
+                                            .filteredSalesOrders[orderIndex]
+                                            .createdAt
+                                            .toString(),
+                                      ).replaceFirst(' ', '\n'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                            separatorBuilder:
+                                (BuildContext context, int index) {
+                                  return Divider(endIndent: 30, indent: 30);
+                                },
+                          ),
+                        ],
+                      ),
+
+                    SizedBox(height: 40),
+                  ],
+                ),
         ),
       ),
+    );
+  }
+
+  graphView() {
+    return Column(
+      children: [
+        Expanded(
+          child: SfCircularChart(
+            tooltipBehavior: TooltipBehavior(enable: true),
+            annotations: <CircularChartAnnotation>[
+              CircularChartAnnotation(
+                widget: PhysicalModel(
+                  shape: BoxShape.circle,
+                  elevation: 5,
+                  shadowColor: Colors.black,
+                  color: const Color.fromRGBO(230, 230, 230, 1),
+                  child: SizedBox(),
+                ),
+              ),
+              // CircularChartAnnotation(
+              //   widget: const Text(
+              //     '62%',
+              //     style: TextStyle(color: Color.fromRGBO(0, 0, 0, 0.5), fontSize: 25),
+              //   ),
+              // ),
+            ],
+            series: <CircularSeries<ChartData, String>>[
+              PieSeries<ChartData, String>(
+                dataSource: salesOrder.salesOrderItemChartData,
+                dataLabelSettings: DataLabelSettings(
+                  isVisible: true,
+                  useSeriesColor: true,
+                  labelIntersectAction: LabelIntersectAction.shift,
+                  labelPosition: ChartDataLabelPosition.outside,
+                  connectorLineSettings: ConnectorLineSettings(
+                    type: ConnectorType.curve,
+                    length: '25%',
+                  ),
+                ),
+                sortingOrder: SortingOrder.ascending,
+                sortFieldValueMapper: (ChartData data, _) => data.name,
+                xValueMapper: (ChartData data, _) => data.name,
+                yValueMapper: (ChartData data, _) => data.value,
+                dataLabelMapper: (ChartData data, _) => data.name,
+                animationDuration: 200,
+                radius: '70%',
+              ),
+            ],
+            title: ChartTitle(text: 'Items sold'),
+
+            legend: Legend(
+              isVisible: true,
+              isResponsive: true,
+              legendItemBuilder:
+                  (String name, dynamic series, dynamic point, int index) {
+                    return SizedBox(
+                      // height: 20,
+                      // width: 10,
+                      child: Text(
+                        '${point.x.toString()} : ${point.y.toString()}',
+                      ),
+                    );
+                  },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
