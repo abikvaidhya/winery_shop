@@ -19,6 +19,13 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
     controller_pl.ProfitLoss(),
   );
 
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    profitLossReport.createSummary(isPods: widget.isPods);
+  }
+
   show() async {
     await showDateRangePicker(
           context: context,
@@ -43,10 +50,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
   }
 
   @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    profitLossReport.createSummary(isPods: widget.isPods);
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    Get.delete<controller_pl.ProfitLoss>();
   }
 
   @override

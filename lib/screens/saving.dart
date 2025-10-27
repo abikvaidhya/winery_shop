@@ -31,8 +31,6 @@ class _SavingState extends State<Saving> {
           child: Center(
             child: Column(
               spacing: 20,
-              // mainAxisAlignment: MainAxisAlignment.center,
-              // crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   width: 300,

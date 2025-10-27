@@ -29,11 +29,7 @@ class _ExpenseState extends State<Expense> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Expense'),
-        centerTitle: true,
-        actions: [Icon(Icons.history)],
-      ),
+      appBar: AppBar(title: Text('Expense'), centerTitle: true),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 20.0),
         child: Row(
@@ -47,7 +43,7 @@ class _ExpenseState extends State<Expense> {
                       .then((e) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: const Text('Order summary posted!'),
+                            content: const Text('Expense(s) summary posted!'),
                           ),
                         );
                         Get.offAll(() => Home());
@@ -280,7 +276,7 @@ class _ExpenseState extends State<Expense> {
                                         border: InputBorder.none,
                                       ),
                                       onFieldSubmitted: (v) =>
-                                          expense.calculateExpense(),
+                                          expense.calculateSummary(),
                                     ),
                                   ),
                                 ),
@@ -301,7 +297,7 @@ class _ExpenseState extends State<Expense> {
                                           expense.totalDiscountAmount.value,
                                       textInputAction: TextInputAction.next,
                                       readOnly: true,
-                                      onTap: expense.calculateExpense,
+                                      onTap: expense.calculateSummary,
                                       decoration: InputDecoration(
                                         labelText: 'Discount Amount',
                                         hintText: '345',
@@ -326,7 +322,7 @@ class _ExpenseState extends State<Expense> {
                                       controller: expense.roundOff.value,
                                       textInputAction: TextInputAction.next,
                                       onFieldSubmitted: (v) =>
-                                          expense.calculateExpense(),
+                                          expense.calculateSummary(),
                                       decoration: InputDecoration(
                                         labelText: 'Round Off',
                                         hintText: '265.7',
@@ -347,7 +343,7 @@ class _ExpenseState extends State<Expense> {
                                   ),
                                   child: Obx(
                                     () => TextFormField(
-                                      onTap: expense.calculateExpense,
+                                      onTap: expense.calculateSummary,
                                       keyboardType: TextInputType.number,
                                       controller: expense.netTotal.value,
                                       textInputAction: TextInputAction.done,
@@ -373,7 +369,7 @@ class _ExpenseState extends State<Expense> {
                                       horizontal: 30,
                                     ),
                                   ),
-                                  onPressed: expense.calculateExpense,
+                                  onPressed: expense.calculateSummary,
                                   child: Text(
                                     'Summarize',
                                     style: const TextStyle(
@@ -598,7 +594,7 @@ class _ExpenseState extends State<Expense> {
                                       total: (double.parse(total.value.text)),
                                     );
                                 expenses.expense.items.add(item);
-                                expenses.calculateExpense();
+                                expenses.calculateSummary();
                                 // expenses.expense.refresh();
                                 Get.back();
                               }

@@ -48,6 +48,12 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+    Get.delete<PurchaseOrder>();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -208,7 +214,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
 
                             // purchase list
                             ListView.separated(
-                              physics:NeverScrollableScrollPhysics(),
+                              physics: NeverScrollableScrollPhysics(),
                               padding: EdgeInsets.only(bottom: 20),
                               itemCount: purchaseOrder.purchaseOrders.length,
                               shrinkWrap: true,
@@ -225,7 +231,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     style: TextStyle(fontSize: 18),
                                   ),
                                   trailing: Text(
-                                    purchaseOrder.purchaseOrders[index].createdAt
+                                    purchaseOrder
+                                        .purchaseOrders[index]
+                                        .createdAt
                                         .toString()
                                         .split(' ')[0],
                                     style: TextStyle(

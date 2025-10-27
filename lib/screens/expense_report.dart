@@ -19,7 +19,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    expense.fetchSummary();
+    expense.fetchExpenseSummary();
   }
 
   show() async {
@@ -37,12 +37,19 @@ class _ExpensesReportState extends State<ExpensesReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             expense.selectedDateRange.value = result;
-            expense.fetchSummary();
+            expense.fetchExpenseSummary();
           }
         })
         .catchError((e) {
           debugPrint('>> error picking date: ${e.toString()}');
         });
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    Get.delete<Expense>();
   }
 
   @override
@@ -67,6 +74,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                     children: [
                       Column(
                         children: [
+                          // header
                           Obx(
                             () => Row(
                               mainAxisAlignment: MainAxisAlignment.start,
@@ -93,6 +101,8 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               ],
                             ),
                           ),
+
+                          // expense summary
                           Wrap(
                             children: [
                               Container(
@@ -150,9 +160,9 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   spacing: 10,
                                   children: [
-                                    Text('Total Items Consumed'),
+                                    Text('Total Payments'),
                                     Text(
-                                      '${expense.totalItems.toString()} (${expense.totalQuantity.toString()})',
+                                      expense.totalItems.toString(),
                                     ),
                                   ],
                                 ),
@@ -170,7 +180,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   spacing: 10,
                                   children: [
-                                    Text('Total Expenses Count'),
+                                    Text('Total Expense Count'),
                                     Text(expense.expenseList.length.toString()),
                                   ],
                                 ),
@@ -181,6 +191,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                         ],
                       ),
 
+                      // expenses report
                       if (UniversalPlatform.isWeb ||
                           UniversalPlatform.isDesktopOrWeb)
                         Column(
@@ -189,7 +200,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           children: [
                             Text(' Expenses', style: TextStyle(fontSize: 18)),
                             ListView.separated(
-                              physics:NeverScrollableScrollPhysics(),
+                              physics: NeverScrollableScrollPhysics(),
                               itemCount: expense.expenseList.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {

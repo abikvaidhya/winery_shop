@@ -103,7 +103,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
       appBar: AppBar(
         title: Text('Purchase Order${widget.isPods ? " (PODs)" : ""}'),
         centerTitle: true,
-        actions: [Icon(Icons.history)],
+        // actions: [Icon(Icons.history)],
       ),
       bottomNavigationBar: (widget.purchaseOrder == null)
           ? Padding(

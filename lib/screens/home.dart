@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/screens/assets.dart';
+import 'package:winery_shop/screens/assets_report.dart';
 import 'package:winery_shop/screens/dealer.dart';
 import 'package:winery_shop/screens/saving.dart';
 import 'profit_loss_report.dart';
@@ -135,6 +137,32 @@ class _HomeState extends State<Home> {
                   onTap: () => Get.to(() => ExpensesReport()),
                 ),
 
+                Divider(),
+                Text('Assets'),
+                Divider(indent: 20, endIndent: 20),
+
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Current Assets'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => Assets(isFixed: false)),
+                  ),
+                ListTile(
+                  title: Text('Current Assets Report'),
+                  trailing: Icon(Icons.line_axis_sharp),
+                  onTap: () => Get.to(() => AssetsReport(isFixed: false)),
+                ),
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Fixed Assets'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => Assets(isFixed: true)),
+                  ),
+                ListTile(
+                  title: Text('Fixed Assets Report'),
+                  trailing: Icon(Icons.line_axis_sharp),
+                  onTap: () => Get.to(() => AssetsReport(isFixed: true)),
+                ),
                 // Divider(indent: 20, endIndent: 20),
 
                 // if (UniversalPlatform.isDesktopOrWeb)
