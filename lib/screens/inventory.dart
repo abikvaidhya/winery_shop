@@ -35,12 +35,12 @@ class _InventoryState extends State<Inventory> {
       appBar: AppBar(
         title: Text('Inventory'),
         centerTitle: true,
-        // actions: [
-        //   IconButton(
-        //     onPressed: () => Get.to(() => ProductDetail()),
-        //     icon: Icon(Icons.add, size: 25),
-        //   ),
-        // ],
+        actions: [
+          IconButton(
+            onPressed: () => Get.to(() => ProductDetail()),
+            icon: Icon(Icons.add, size: 25),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
