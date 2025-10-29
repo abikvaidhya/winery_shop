@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-
 import '../misc/time_conversion.dart';
 
 PurchaseOrder getPurchaseOrderFromJson(Map<String, dynamic> str) =>
@@ -14,9 +13,10 @@ class PurchaseOrder {
       discountAmount = 0.0,
       vat = 0.0,
       roundOff = 0.0;
-  DateTime createdAt = DateTime.now();
+  DateTime createdAt = DateTime.now(), paymentDate = DateTime.now();
   String billNumber = '', dealer = '', cheque = '';
   List<PurchaseOrderProduct> items = <PurchaseOrderProduct>[];
+  bool paid = false;
 
   PurchaseOrder({
     required this.netTotal,
@@ -30,6 +30,8 @@ class PurchaseOrder {
     required this.cheque,
     required this.dealer,
     required this.items,
+    required this.paid,
+    required this.paymentDate,
   });
 
   PurchaseOrder.fromJson(Map<String, dynamic> json) {
@@ -44,9 +46,8 @@ class PurchaseOrder {
     dealer = (json['dealer'].toString());
     items = extractPurchaseOrderItemItems(json['items']);
     createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
-    // items.value = List<PurchaseOrderProduct>.from(
-    //   json['items'].map((model) => PurchaseOrderProduct.fromJson(model)),
-    // );
+    paymentDate = DateTime.parse(utcToNepaliString(json['payment_date']));
+    paid = bool.parse(json['payment'].toString());
   }
 
   Map<String, dynamic> toJson() {
@@ -70,6 +71,9 @@ class PurchaseOrder {
     purchaseOrder['round_off'] = roundOff.toString();
     purchaseOrder['bill_number'] = billNumber.toString();
     purchaseOrder['dealer'] = dealer.toString();
+    purchaseOrder['payment_date'] = DateTime.now()
+        .add(Duration(days: 21))
+        .toString();
     return purchaseOrder;
   }
 

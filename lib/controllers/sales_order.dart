@@ -40,6 +40,7 @@ class SalesOrder extends GetxController {
   Rx<TextEditingController> discountPerc = TextEditingController(
         text: '0.0',
       ).obs,
+      discountAmount = TextEditingController(text: '0.0').obs,
       remarksController = TextEditingController().obs,
       typeController = TextEditingController(text: 'store').obs;
 

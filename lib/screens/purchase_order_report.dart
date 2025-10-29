@@ -201,6 +201,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                         ],
                       ),
 
+                      // purchase order list
                       if (UniversalPlatform.isWeb ||
                           UniversalPlatform.isDesktopOrWeb)
                         Column(
@@ -226,18 +227,24 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           purchaseOrder.purchaseOrders[index],
                                     ),
                                   ),
+                                  leading:
+                                      (purchaseOrder.purchaseOrders[index].paid)
+                                      ? Icon(
+                                          Icons.done_all,
+                                          color: Colors.green,
+                                        )
+                                      : Icon(
+                                          Icons.error_outline,
+                                          color: Colors.red,
+                                        ),
                                   title: Text(
                                     'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber}',
                                     style: TextStyle(fontSize: 18),
                                   ),
                                   trailing: Text(
-                                    purchaseOrder
-                                        .purchaseOrders[index]
-                                        .createdAt
-                                        .toString()
-                                        .split(' ')[0],
+                                    "Invoice date: ${purchaseOrder.purchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.purchaseOrders[index].paymentDate.toString().split(' ')[0]}",
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      // fontSize: 16,
                                       fontWeight: FontWeight.normal,
                                     ),
                                   ),

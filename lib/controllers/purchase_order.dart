@@ -33,6 +33,8 @@ class PurchaseOrder extends GetxController {
         items: <model_purchase_order.PurchaseOrderProduct>[],
         cheque: '',
         createdAt: DateTime.now(),
+        paid: false,
+        paymentDate: DateTime.now(),
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now(),
