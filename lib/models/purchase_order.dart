@@ -35,19 +35,19 @@ class PurchaseOrder {
   });
 
   PurchaseOrder.fromJson(Map<String, dynamic> json) {
-    netTotal = double.parse(json['net_total'].toString());
-    grossTotal = double.parse(json['gross_total'].toString());
-    discount = double.parse(json['discount'].toString());
-    discountAmount = double.parse(json['discount_amount'].toString());
-    vat = double.parse(json['vat'].toString());
-    roundOff = double.parse(json['round_off'].toString());
-    billNumber = (json['bill_number'].toString());
-    cheque = (json['cheque_number'].toString());
-    dealer = (json['dealer'].toString());
+    netTotal = double.parse((json['net_total'] ?? 0.0).toString());
+    grossTotal = double.parse((json['gross_total'] ?? 0.0).toString());
+    discount = double.parse((json['discount'] ?? 0.0).toString());
+    discountAmount = double.parse((json['discount_amount'] ?? 0.0).toString());
+    vat = double.parse((json['vat'] ?? 0.0).toString());
+    roundOff = double.parse((json['round_off'] ?? 0.0).toString());
+    billNumber = ((json['bill_number'] ?? '--').toString());
+    cheque = ((json['cheque_number'] ?? '--').toString());
+    dealer = ((json['dealer'] ?? '--').toString());
     items = extractPurchaseOrderItemItems(json['items']);
     createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     paymentDate = DateTime.parse(utcToNepaliString(json['payment_date']));
-    paid = bool.parse(json['payment'].toString());
+    paid = bool.parse((json['payment'] ?? '--').toString());
   }
 
   Map<String, dynamic> toJson() {

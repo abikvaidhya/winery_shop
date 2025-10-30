@@ -18,8 +18,11 @@ class PurchaseOrder extends GetxController {
       vatAmount = TextEditingController(text: '0.0').obs,
       netTotal = TextEditingController().obs;
   RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
-  RxList<model_purchase_order.PurchaseOrder> purchaseOrders =
-      <model_purchase_order.PurchaseOrder>[].obs;
+  RxList<model_purchase_order.PurchaseOrder> filteredPurchaseOrders =
+          <model_purchase_order.PurchaseOrder>[].obs,
+      allPurchaseOrders = <model_purchase_order.PurchaseOrder>[].obs;
+  RxList vendorList = [].obs;
+  RxString selectedVendor = ''.obs;
   Rx<model_purchase_order.PurchaseOrder> purchaseOrder =
       model_purchase_order.PurchaseOrder(
         netTotal: 0.0,
@@ -50,13 +53,35 @@ class PurchaseOrder extends GetxController {
       totalQuantity = 0.obs; // sum of total quantity of each items sold
 
   // get report for purchase orders
-  Future<bool> fetchSummary({bool isPods = false}) async {
+  Future<bool> fetchSummary({bool isPods = false, bool showAll = false}) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
     netTotalSummary(0.0);
+    vendorList.clear();
+    selectedVendor('');
+
+    allPurchaseOrders.clear();
+    filteredPurchaseOrders.clear();
+
     try {
-      if (dateSelected.value) {
+      if (showAll) {
+        await sb.supabase.client
+            .from(
+              (isPods)
+                  ? constants.purchaseOrdersPods
+                  : constants.purchaseOrders,
+            )
+            .select()
+            .then((val) {
+              allPurchaseOrders(
+                val
+                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
+                    .toList(),
+              );
+            })
+            .catchError((e) => throw e);
+      } else if (dateSelected.value) {
         await sb.supabase.client
             .from(
               (isPods)
@@ -75,12 +100,11 @@ class PurchaseOrder extends GetxController {
               ),
             )
             .then((val) {
-              purchaseOrders(
+              allPurchaseOrders(
                 val
                     .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
                     .toList(),
               );
-              createSummary();
             })
             .catchError((e) => throw e);
       } else {
@@ -98,12 +122,12 @@ class PurchaseOrder extends GetxController {
               ).split('T')[0],
             )
             .then((val) {
-              purchaseOrders(
+              allPurchaseOrders(
                 val
                     .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
                     .toList(),
               );
-              createSummary();
+              // generateSummary();
             })
             .catchError((e) => throw e);
       }
@@ -112,25 +136,75 @@ class PurchaseOrder extends GetxController {
     } finally {
       loading(false);
     }
-    debugPrint('>> purchase order list: ${purchaseOrders.length}');
-    if (purchaseOrders.isNotEmpty) {
-      for (var e in purchaseOrders) {
+
+    debugPrint('>> purchase order list: ${allPurchaseOrders.length}');
+
+    if (allPurchaseOrders.isNotEmpty) {
+      filteredPurchaseOrders.value = allPurchaseOrders;
+
+      for (var e in filteredPurchaseOrders) {
         grossTotalSummary.value += e.grossTotal;
         discTotalSummary.value += e.discountAmount;
         netTotalSummary.value += e.netTotal;
       }
+
+      generateSummary();
+      generateVendorMap();
     }
     return true;
   }
 
+  // create dealers list from purchase order
+  generateVendorMap() {
+    List temp = [];
+    vendorList.clear();
+
+    for (var order in filteredPurchaseOrders) {
+      temp.add(order.dealer);
+    }
+
+    vendorList(temp.toSet().toList());
+
+    debugPrint('>> ${vendorList.length} vendor(s) found.');
+  }
+
+  // filter purchase order through vendor
+  filterPurchaseOrderList({bool add = false}) {
+    // filteredPurchaseOrders.clear();
+
+    debugPrint('>> selected vendor: ${selectedVendor.value} $add');
+    debugPrint('>> order count ${allPurchaseOrders.length}');
+
+    if (!add) {
+      filteredPurchaseOrders(allPurchaseOrders);
+      selectedVendor('');
+    } else {
+      for (var e in allPurchaseOrders) {
+        debugPrint('>> ${e.dealer == selectedVendor.value}');
+      }
+      filteredPurchaseOrders.value = allPurchaseOrders
+          .where(
+            (po) =>
+                po.dealer.toLowerCase() == selectedVendor.value.toLowerCase(),
+          )
+          .toList();
+    }
+
+    filteredPurchaseOrders.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+    // debugPrint('>> filtered list: ${filteredPurchaseOrders.length}');
+
+    generateSummary();
+  }
+
   // generate report summary
-  createSummary() {
+  generateSummary() {
     netOut(0.0);
 
     totalItems(0);
     totalQuantity(0);
 
-    for (var o in purchaseOrders) {
+    for (var o in filteredPurchaseOrders) {
       netOut.value += o.netTotal;
 
       totalItems.value += o.items.length;
@@ -141,7 +215,7 @@ class PurchaseOrder extends GetxController {
     }
 
     debugPrint('>> Purchase Order Summary:');
-    debugPrint('>> total orders: ${purchaseOrders.length}');
+    debugPrint('>> total orders: ${filteredPurchaseOrders.length}');
     debugPrint('>> total items: ${totalItems.value}');
     debugPrint('>> total quantity: ${totalQuantity.value}');
     debugPrint('>> net total: ${netOut.value}');

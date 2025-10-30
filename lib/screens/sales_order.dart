@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
-import '../screens/home.dart';
 import '../controllers/cart.dart';
 
 class SalesOrder extends StatefulWidget {
@@ -52,8 +51,6 @@ class _SalesOrderState extends State<SalesOrder> {
                           ),
                         );
                         cartController.clearCart();
-
-                        Get.offAll(() => Home());
                       })
                       .catchError((e) {
                         ScaffoldMessenger.of(context).showSnackBar(

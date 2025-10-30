@@ -60,7 +60,39 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
         title: Text('Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}'),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
+          MenuAnchor(
+            builder:
+                (
+                  BuildContext context,
+                  MenuController controller,
+                  Widget? child,
+                ) {
+                  return IconButton(
+                    onPressed: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: 'Show menu',
+                  );
+                },
+            menuChildren: [
+              ListTile(
+                title: Text(' Show All '),
+                onTap: () => purchaseOrder.fetchSummary(
+                  isPods: widget.isPods,
+                  showAll: true,
+                ),
+              ),
+              ListTile(
+                onTap: show,
+                title: Text(' Pick date '),
+              ),
+            ],
+          ),
         ],
       ),
       body: Padding(
@@ -189,7 +221,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   children: [
                                     Text('Total Purchase Count'),
                                     Text(
-                                      purchaseOrder.purchaseOrders.length
+                                      purchaseOrder
+                                          .filteredPurchaseOrders
+                                          .length
                                           .toString(),
                                     ),
                                   ],
@@ -213,22 +247,48 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               style: TextStyle(fontSize: 18),
                             ),
 
+                            // vendor chips
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 5,
+                              children: [
+                                for (var vendor in purchaseOrder.vendorList)
+                                  Obx(
+                                    () => ChoiceChip(
+                                      label: Text(vendor),
+                                      selected:
+                                          vendor ==
+                                          purchaseOrder.selectedVendor.value,
+                                      onSelected: (v) {
+                                        purchaseOrder.selectedVendor(vendor);
+                                        purchaseOrder.filterPurchaseOrderList(
+                                          add: v,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            ),
+
                             // purchase list
                             ListView.separated(
                               physics: NeverScrollableScrollPhysics(),
                               padding: EdgeInsets.only(bottom: 20),
-                              itemCount: purchaseOrder.purchaseOrders.length,
+                              itemCount:
+                                  purchaseOrder.filteredPurchaseOrders.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {
                                 return ListTile(
                                   onTap: () => Get.to(
                                     () => screen_purchase_order.PurchaseOrder(
-                                      purchaseOrder:
-                                          purchaseOrder.purchaseOrders[index],
+                                      purchaseOrder: purchaseOrder
+                                          .filteredPurchaseOrders[index],
                                     ),
                                   ),
                                   leading:
-                                      (purchaseOrder.purchaseOrders[index].paid)
+                                      (purchaseOrder
+                                          .filteredPurchaseOrders[index]
+                                          .paid)
                                       ? Icon(
                                           Icons.done_all,
                                           color: Colors.green,
@@ -238,11 +298,11 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           color: Colors.red,
                                         ),
                                   title: Text(
-                                    'Bill number: ${purchaseOrder.purchaseOrders[index].billNumber}',
+                                    'Bill number: ${purchaseOrder.filteredPurchaseOrders[index].billNumber}',
                                     style: TextStyle(fontSize: 18),
                                   ),
                                   trailing: Text(
-                                    "Invoice date: ${purchaseOrder.purchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.purchaseOrders[index].paymentDate.toString().split(' ')[0]}",
+                                    "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
                                     style: TextStyle(
                                       // fontSize: 16,
                                       fontWeight: FontWeight.normal,
@@ -255,14 +315,14 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     children: [
                                       Text(
                                         purchaseOrder
-                                            .purchaseOrders[index]
+                                            .filteredPurchaseOrders[index]
                                             .dealer,
                                       ),
                                       Text(
-                                        '${purchaseOrder.purchaseOrders[index].items.length} item(s)',
+                                        '${purchaseOrder.filteredPurchaseOrders[index].items.length} item(s)',
                                       ),
                                       Text(
-                                        'Net Total: Rs ${purchaseOrder.purchaseOrders[index].netTotal}/-',
+                                        'Net Total: Rs ${purchaseOrder.filteredPurchaseOrders[index].netTotal}/-',
                                       ),
                                     ],
                                   ),

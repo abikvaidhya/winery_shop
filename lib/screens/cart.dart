@@ -30,37 +30,39 @@ class _CartState extends State<Cart> {
         title: Text('Cart'),
         centerTitle: true,
         actions: [
-          IconButton(
-            onPressed: () {
-              cartController.clearCart();
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: const Text('Cart cleared')));
-              Get.back();
-            },
-            icon: Icon(Icons.delete_forever),
-          ),
+          if (cartController.cart.value.products.isNotEmpty)
+            IconButton(
+              onPressed: () {
+                cartController.clearCart();
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: const Text('Cart cleared')));
+              },
+              icon: Icon(Icons.delete_forever),
+            ),
         ],
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: 10,
-          children: [
-            Obx(
-              () => Text(
-                'Total: Rs ${cartController.cart.value.total.toStringAsFixed(2)}/-',
-                style: TextStyle(fontSize: 20),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Get.to(() => SalesOrder()),
-              child: Text('Confirm', style: TextStyle(fontSize: 18)),
-            ),
-          ],
-        ),
+        child: (cartController.cart.value.products.isNotEmpty)
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 10,
+                children: [
+                  Obx(
+                    () => Text(
+                      'Total: Rs ${cartController.cart.value.total.toStringAsFixed(2)}/-',
+                      style: TextStyle(fontSize: 20),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Get.to(() => SalesOrder()),
+                    child: Text('Confirm', style: TextStyle(fontSize: 18)),
+                  ),
+                ],
+              )
+            : null,
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),

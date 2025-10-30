@@ -40,15 +40,23 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: IconButton(
-        onPressed: () => Get.to(() => cart_screen.Cart()),
-        icon: Icon(Icons.shopping_cart, size: 35),
+      floatingActionButton: Obx(
+        () => (cartController.cart.value.products.isNotEmpty)
+            ? IconButton(
+                onPressed: () => Get.to(() => cart_screen.Cart()),
+                icon: Icon(Icons.shopping_cart, size: 35),
+              )
+            : SizedBox.shrink(),
       ),
       appBar: AppBar(
         title: Text('Winery POS'),
         centerTitle: true,
         actions: [
-          Obx(() => Text('Cart Total: ${cartController.cart.value.netTotal}')),
+          Obx(
+            () => (cartController.cart.value.products.isNotEmpty)
+                ? Text('Cart Total: ${cartController.cart.value.netTotal}')
+                : SizedBox.shrink(),
+          ),
           SizedBox(width: 15),
         ],
       ),

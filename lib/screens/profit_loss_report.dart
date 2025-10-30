@@ -63,7 +63,37 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
         title: Text('Profit/Loss Statement${(widget.isPods) ? " (PODs)" : ""}'),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
+          MenuAnchor(
+            builder:
+                (
+                  BuildContext context,
+                  MenuController controller,
+                  Widget? child,
+                ) {
+                  return IconButton(
+                    onPressed: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: 'Show menu',
+                  );
+                },
+            menuChildren: [
+              ListTile(
+                title: Text(' Show All '),
+                onTap: () => profitLossReport.createSummary(
+                  isPods: widget.isPods,
+                  showAll: true,
+                ),
+              ),
+
+              ListTile(onTap: show, title: Text(' Pick date ')),
+            ],
+          ),
         ],
       ),
       body: Padding(

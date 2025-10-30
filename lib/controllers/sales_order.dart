@@ -50,12 +50,24 @@ class SalesOrder extends GetxController {
   Rx<Type?> selectedType = null.obs;
 
   // get sales orders
-  fetchSummary({bool isPods = false}) async {
+  fetchSummary({bool isPods = false, bool showAll = false}) async {
     loading(true);
     _salesOrders.clear();
     filteredSalesOrders.clear();
     try {
-      if (dateSelected.value) {
+      if (showAll) {
+        await sb.supabase.client
+            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .select()
+            .then((val) {
+              _salesOrders(
+                val
+                    .map((e) => sales_order_model.SalesOrder.fromJson(e))
+                    .toList(),
+              );
+            })
+            .catchError((e) => throw e);
+      } else if (dateSelected.value) {
         await sb.supabase.client
             .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
             .select()
