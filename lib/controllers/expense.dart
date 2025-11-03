@@ -69,33 +69,6 @@ class Expense extends GetxController {
     return true;
   }
 
-  // post assets summary
-  Future<bool> postAssetPurchase() async {
-    processing(true);
-    debugPrint('>> preparing assets purchase model');
-    try {
-      expense.billNumber = (bill.value.text);
-      expense.dealer = (dealer.value.text);
-      expense.grossTotal = (double.parse(grossTotal.value.text));
-      expense.discount = (double.parse(totalDiscount.value.text));
-      expense.discountAmount = (double.parse(totalDiscountAmount.value.text));
-      expense.roundOff = (double.parse(roundOff.value.text));
-      expense.netTotal = (double.parse(netTotal.value.text));
-
-      await sb.supabase.client
-          .from(isFixed.value ? fixedAssets : currentAssets)
-          .insert(model_expense.expenseToJson(expense))
-          .catchError((e) => throw e);
-      debugPrint('>> asset purchase posted');
-    } catch (e) {
-      debugPrint('>> error posting asset purchase: ${e.toString()}');
-      rethrow;
-    } finally {
-      processing(false);
-    }
-    return true;
-  }
-
   // calculate summary
   calculateSummary() {
     grossTotal.value.clear();
@@ -117,13 +90,25 @@ class Expense extends GetxController {
   }
 
   // expense summary
-  Future<bool> fetchExpenseSummary() async {
+  Future<bool> fetchExpenseSummary({bool showAll = false}) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
     netTotalSummary(0.0);
+
     try {
-      if (dateSelected.value) {
+      if (showAll) {
+        await sb.supabase.client
+            .from(expenses)
+            .select()
+            .then((val) {
+              expenseList(
+                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
+              );
+              generateReportSummary();
+            })
+            .catchError((e) => throw e);
+      } else if (dateSelected.value) {
         await sb.supabase.client
             .from(expenses)
             .select()
@@ -172,77 +157,6 @@ class Expense extends GetxController {
       loading(false);
     }
     debugPrint('>> expense list: ${expenseList.length}');
-    if (expenseList.isNotEmpty) {
-      for (var e in expenseList) {
-        grossTotalSummary.value += e.grossTotal;
-        discTotalSummary.value += e.discountAmount;
-        netTotalSummary.value += e.netTotal;
-      }
-    }
-    return true;
-  }
-
-  // assets summary
-  Future<bool> fetchAssetsSummary({bool isFixed = false}) async {
-    loading(true);
-
-    grossTotalSummary(0.0);
-    discTotalSummary(0.0);
-    netTotalSummary(0.0);
-
-    // debugPrint('>> is fixed assets: $isFixed $fixedAssets');
-
-    try {
-      if (dateSelected.value) {
-        await sb.supabase.client
-            .from(isFixed ? fixedAssets : currentAssets)
-            .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.start.toIso8601String(),
-              ),
-            )
-            .lte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.end
-                    .add(Duration(days: 1))
-                    .toIso8601String(),
-              ),
-            )
-            .then((val) {
-              expenseList(
-                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
-              );
-              generateReportSummary();
-            })
-            .catchError((e) => throw e);
-      } else {
-        await sb.supabase.client
-            .from(isFixed ? fixedAssets : currentAssets)
-            .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.start.toString(),
-              ).split('T')[0],
-            )
-            .then((val) {
-              expenseList(
-                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
-              );
-              generateReportSummary();
-            })
-            .catchError((e) => throw e);
-      }
-    } catch (e) {
-      debugPrint('>> error getting assets summary: ${e.toString()}');
-    } finally {
-      loading(false);
-    }
-
-    debugPrint('>> assets list: ${expenseList.length}');
     if (expenseList.isNotEmpty) {
       for (var e in expenseList) {
         grossTotalSummary.value += e.grossTotal;

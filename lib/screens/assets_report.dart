@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
-import '../controllers/expense.dart';
+import '../controllers/assets.dart' as controller_assets;
 import '../misc/time_conversion.dart';
 
 class AssetsReport extends StatefulWidget {
@@ -15,13 +15,13 @@ class AssetsReport extends StatefulWidget {
 }
 
 class _AssetsReportState extends State<AssetsReport> {
-  Expense expense = Get.put(Expense());
+  controller_assets.Assets assets = Get.put(controller_assets.Assets());
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    expense.fetchAssetsSummary(isFixed: widget.isFixed);
+    assets.fetchAssetsSummary(isFixed: widget.isFixed);
   }
 
   show() async {
@@ -34,12 +34,12 @@ class _AssetsReportState extends State<AssetsReport> {
         )
         .then((result) {
           if (result != null) {
-            expense.dateSelected(true);
+            assets.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.toString().split(' ')[0]} - ${result.end.toString().split(' ')[0]}',
             );
-            expense.selectedDateRange.value = result;
-            expense.fetchAssetsSummary(isFixed: widget.isFixed);
+            assets.selectedDateRange.value = result;
+            assets.fetchAssetsSummary(isFixed: widget.isFixed);
           }
         })
         .catchError((e) {
@@ -51,7 +51,7 @@ class _AssetsReportState extends State<AssetsReport> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    Get.delete<Expense>();
+    Get.delete<controller_assets.Assets>();
   }
 
   @override
@@ -63,11 +63,40 @@ class _AssetsReportState extends State<AssetsReport> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
+          MenuAnchor(
+            builder:
+                (
+                  BuildContext context,
+                  MenuController controller,
+                  Widget? child,
+                ) {
+                  return IconButton(
+                    onPressed: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: 'Show menu',
+                  );
+                },
+            menuChildren: [
+              ListTile(
+                title: Text(' Show All '),
+                onTap: () => assets.fetchAssetsSummary(
+                  isFixed: widget.isFixed,
+                  showAll: true,
+                ),
+              ),
+              ListTile(onTap: show, title: Text(' Pick date ')),
+            ],
+          ),
         ],
       ),
       body: Obx(
-        () => expense.loading.value
+        () => assets.loading.value
             ? Center(child: CircularProgressIndicator())
             : Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -82,18 +111,18 @@ class _AssetsReportState extends State<AssetsReport> {
                             () => Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                expense.dateSelected.value
+                                assets.dateSelected.value
                                     ? Expanded(
                                         child: Text(
-                                          (expense.selectedDateRange.value.start
+                                          (assets.selectedDateRange.value.start
                                                   .isAtSameMomentAs(
-                                                    expense
+                                                    assets
                                                         .selectedDateRange
                                                         .value
                                                         .end,
                                                   ))
-                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
-                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.end)}',
                                           style: TextStyle(fontSize: 18),
                                         ),
                                       )
@@ -123,8 +152,8 @@ class _AssetsReportState extends State<AssetsReport> {
                                   children: [
                                     Text('Day(s)'),
                                     Text(
-                                      (expense.dateSelected.value)
-                                          ? '${expense.selectedDateRange.value.duration.inDays + 1}'
+                                      (assets.dateSelected.value)
+                                          ? '${assets.selectedDateRange.value.duration.inDays + 1}'
                                           : '1',
                                     ),
                                   ],
@@ -145,7 +174,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                   children: [
                                     Text('Net Cost'),
                                     Text(
-                                      'Rs. ${expense.netOut.toStringAsFixed(2)}',
+                                      'Rs. ${assets.netOut.toStringAsFixed(2)}',
                                     ),
                                   ],
                                 ),
@@ -164,7 +193,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                   spacing: 10,
                                   children: [
                                     Text('Total Assets'),
-                                    Text(expense.totalItems.toString()),
+                                    Text(assets.totalItems.toString()),
                                   ],
                                 ),
                               ),
@@ -182,7 +211,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                   spacing: 10,
                                   children: [
                                     Text('Total Assets Count'),
-                                    Text(expense.expenseList.length.toString()),
+                                    Text(assets.expenseList.length.toString()),
                                   ],
                                 ),
                               ),
@@ -202,22 +231,22 @@ class _AssetsReportState extends State<AssetsReport> {
                             Text('Assets', style: TextStyle(fontSize: 18)),
                             ListView.separated(
                               physics: NeverScrollableScrollPhysics(),
-                              itemCount: expense.expenseList.length,
+                              itemCount: assets.expenseList.length,
                               shrinkWrap: true,
                               itemBuilder: (BuildContext context, int index) {
                                 return ListTile(
                                   title: Text(
-                                    'Dealer: ${expense.expenseList[index].dealer}',
+                                    'Dealer: ${assets.expenseList[index].dealer}',
                                   ),
                                   trailing: Text(
                                     textAlign: TextAlign.center,
                                     full24To12(
-                                      expense.expenseList[index].createdAt
+                                      assets.expenseList[index].createdAt
                                           .toString(),
                                     ).replaceFirst(' ', '\n'),
                                   ),
                                   subtitle: Text(
-                                    'Bill number: ${expense.expenseList[index].billNumber}\nNet Total: Rs ${expense.expenseList[index].netTotal}/-',
+                                    'Bill number: ${assets.expenseList[index].billNumber}\nNet Total: Rs ${assets.expenseList[index].netTotal}/-',
                                   ),
                                 );
                               },

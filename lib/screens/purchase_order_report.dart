@@ -6,9 +6,13 @@ import '../controllers/purchase_order.dart';
 import '../screens/purchase_order.dart' as screen_purchase_order;
 
 class PurchaseOrderReport extends StatefulWidget {
-  const PurchaseOrderReport({super.key, this.isPods = false});
+  const PurchaseOrderReport({
+    super.key,
+    this.isPods = false,
+    this.isSnacks = false,
+  });
 
-  final bool isPods;
+  final bool isPods, isSnacks;
 
   @override
   State<PurchaseOrderReport> createState() => _PurchaseOrderReportState();
@@ -21,7 +25,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    purchaseOrder.fetchSummary(isPods: widget.isPods);
+    purchaseOrder.fetchSummary(
+      isPods: widget.isPods,
+      isSnacks: widget.isSnacks,
+    );
   }
 
   show() async {
@@ -39,7 +46,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             purchaseOrder.selectedDateRange.value = result;
-            purchaseOrder.fetchSummary(isPods: widget.isPods);
+            purchaseOrder.fetchSummary(
+              isPods: widget.isPods,
+              isSnacks: widget.isSnacks,
+            );
           }
         })
         .catchError((e) {
@@ -84,13 +94,11 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                 title: Text(' Show All '),
                 onTap: () => purchaseOrder.fetchSummary(
                   isPods: widget.isPods,
+                  isSnacks: widget.isSnacks,
                   showAll: true,
                 ),
               ),
-              ListTile(
-                onTap: show,
-                title: Text(' Pick date '),
-              ),
+              ListTile(onTap: show, title: Text(' Pick date ')),
             ],
           ),
         ],

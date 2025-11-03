@@ -53,7 +53,11 @@ class PurchaseOrder extends GetxController {
       totalQuantity = 0.obs; // sum of total quantity of each items sold
 
   // get report for purchase orders
-  Future<bool> fetchSummary({bool isPods = false, bool showAll = false}) async {
+  Future<bool> fetchSummary({
+    bool isPods = false,
+    bool isSnacks = false,
+    bool showAll = false,
+  }) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
@@ -70,6 +74,8 @@ class PurchaseOrder extends GetxController {
             .from(
               (isPods)
                   ? constants.purchaseOrdersPods
+                  : (isSnacks)
+                  ? constants.purchaseOrdersSnacks
                   : constants.purchaseOrders,
             )
             .select()
@@ -86,6 +92,8 @@ class PurchaseOrder extends GetxController {
             .from(
               (isPods)
                   ? constants.purchaseOrdersPods
+                  : (isSnacks)
+                  ? constants.purchaseOrdersSnacks
                   : constants.purchaseOrders,
             )
             .select()
@@ -112,6 +120,8 @@ class PurchaseOrder extends GetxController {
             .from(
               (isPods)
                   ? constants.purchaseOrdersPods
+                  : (isSnacks)
+                  ? constants.purchaseOrdersSnacks
                   : constants.purchaseOrders,
             )
             .select()
@@ -224,7 +234,7 @@ class PurchaseOrder extends GetxController {
   }
 
   // post purchase order
-  Future<bool> postSummary({bool isPod = false}) async {
+  Future<bool> postSummary({bool isPod = false, bool isSnacks = false}) async {
     processing(true);
     try {
       purchaseOrder.value.billNumber = (bill.value.text);
@@ -243,7 +253,11 @@ class PurchaseOrder extends GetxController {
 
       await sb.supabase.client
           .from(
-            (isPod) ? constants.purchaseOrdersPods : constants.purchaseOrders,
+            (isPod)
+                ? constants.purchaseOrdersPods
+                : (isSnacks)
+                ? constants.purchaseOrdersSnacks
+                : constants.purchaseOrders,
           )
           .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))
           .catchError((e) => throw e);

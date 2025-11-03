@@ -9,9 +9,13 @@ import '../controllers/sales_order.dart' as sales_order_controller;
 import '../misc/time_conversion.dart';
 
 class SalesOrderReport extends StatefulWidget {
-  const SalesOrderReport({super.key, this.isPods = false});
+  const SalesOrderReport({
+    super.key,
+    this.isPods = false,
+    this.isSnacks = false,
+  });
 
-  final bool isPods;
+  final bool isPods, isSnacks;
 
   @override
   State<SalesOrderReport> createState() => _SalesOrderReportState();
@@ -25,7 +29,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   @override
   initState() {
     super.initState();
-    salesOrder.fetchSummary(isPods: widget.isPods);
+    salesOrder.fetchSummary(isPods: widget.isPods, isSnacks: widget.isSnacks);
   }
 
   show() async {
@@ -43,7 +47,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
             salesOrder.selectedDateRange.value = result;
-            salesOrder.fetchSummary(isPods: widget.isPods);
+            salesOrder.fetchSummary(
+              isPods: widget.isPods,
+              isSnacks: widget.isSnacks,
+            );
           }
         })
         .catchError((e) {
@@ -88,6 +95,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 title: Text(' Show All '),
                 onTap: () => salesOrder.fetchSummary(
                   isPods: widget.isPods,
+                  isSnacks: widget.isSnacks,
                   showAll: true,
                 ),
               ),

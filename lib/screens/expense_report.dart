@@ -59,7 +59,33 @@ class _ExpensesReportState extends State<ExpensesReport> {
         title: Text('Expense Report'),
         centerTitle: true,
         actions: [
-          IconButton(onPressed: show, icon: Icon(Icons.calendar_month)),
+          MenuAnchor(
+            builder:
+                (
+                  BuildContext context,
+                  MenuController controller,
+                  Widget? child,
+                ) {
+                  return IconButton(
+                    onPressed: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    icon: const Icon(Icons.more_horiz),
+                    tooltip: 'Show menu',
+                  );
+                },
+            menuChildren: [
+              ListTile(
+                title: Text(' Show All '),
+                onTap: () => expense.fetchExpenseSummary(showAll: true),
+              ),
+              ListTile(onTap: show, title: Text(' Pick date ')),
+            ],
+          ),
         ],
       ),
       body: Obx(
@@ -161,9 +187,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                   spacing: 10,
                                   children: [
                                     Text('Total Payments'),
-                                    Text(
-                                      expense.totalItems.toString(),
-                                    ),
+                                    Text(expense.totalItems.toString()),
                                   ],
                                 ),
                               ),

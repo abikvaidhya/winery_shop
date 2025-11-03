@@ -72,7 +72,7 @@ class _SalesOrderState extends State<SalesOrder> {
                 spacing: 10,
                 children: [
                   Text(
-                    'Total: Rs.${cartController.cart.value.total.toStringAsFixed(2)} |',
+                    'Total: Rs.${cartController.cart.value.total.toStringAsFixed(2)} (${cartController.cart.value.grossTotal.toStringAsFixed(2)}) |',
                     style: TextStyle(fontSize: 20),
                   ),
                   Text(

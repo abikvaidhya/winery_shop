@@ -50,14 +50,24 @@ class SalesOrder extends GetxController {
   Rx<Type?> selectedType = null.obs;
 
   // get sales orders
-  fetchSummary({bool isPods = false, bool showAll = false}) async {
+  fetchSummary({
+    bool isPods = false,
+    bool isSnacks = false,
+    bool showAll = false,
+  }) async {
     loading(true);
     _salesOrders.clear();
     filteredSalesOrders.clear();
     try {
       if (showAll) {
         await sb.supabase.client
-            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .from(
+              (isPods)
+                  ? constants.salesOrdersPods
+                  : (isSnacks)
+                  ? constants.salesOrdersSnacks
+                  : constants.salesOrders,
+            )
             .select()
             .then((val) {
               _salesOrders(
@@ -69,7 +79,13 @@ class SalesOrder extends GetxController {
             .catchError((e) => throw e);
       } else if (dateSelected.value) {
         await sb.supabase.client
-            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .from(
+              (isPods)
+                  ? constants.salesOrdersPods
+                  : (isSnacks)
+                  ? constants.salesOrdersSnacks
+                  : constants.salesOrders,
+            )
             .select()
             .gte(
               'created_at',
@@ -92,7 +108,13 @@ class SalesOrder extends GetxController {
             .catchError((e) => throw e);
       } else {
         await sb.supabase.client
-            .from((isPods) ? constants.salesOrdersPods : constants.salesOrders)
+            .from(
+              (isPods)
+                  ? constants.salesOrdersPods
+                  : (isSnacks)
+                  ? constants.salesOrdersSnacks
+                  : constants.salesOrders,
+            )
             .select()
             .gte(
               'created_at',
@@ -262,40 +284,54 @@ class SalesOrder extends GetxController {
     processing(true);
     try {
       double grossPods = 0.0, netPods = 0.0, discountPods = 0.0; // pods summary
+      double grossSnacks = 0.0,
+          netSnacks = 0.0,
+          discountSnacks = 0.0; // snacks summary
 
       Map<String, int> products = {}; // normal products
       Map<String, int> pods = {}; // pods
+      Map<String, int> snacks = {}; // snacks
 
       for (var product in cart.products) {
-        // normal products
-        if (product.category.toLowerCase() != 'pods') {
-          products[product.name] = product.qty;
+        // snacks section
+        if (product.category.toLowerCase() == 'snacks') {
+          snacks[product.name] = product.qty;
+          grossSnacks += product.qty * product.retailPrice;
+          netSnacks += product.qty * product.mrp;
         }
         // pods section
-        else {
+        else if (product.category.toLowerCase() == 'pods') {
           pods[product.name] = product.qty;
           grossPods += product.qty * product.retailPrice;
           netPods += product.qty * product.mrp;
+        }
+        // normal products
+        else {
+          products[product.name] = product.qty;
         }
       }
 
       discountPods =
           ((double.parse(discountPerc.value.text) / 100) *
           netPods); // pod discount value
+      discountSnacks =
+          ((double.parse(discountPerc.value.text) / 100) *
+          netPods); // snacks discount value
 
+      // normal products
       if (products.isNotEmpty) {
         sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
           products: products,
           grossTotal:
-              (cart.grossTotal.value - grossPods) +
-              (0.13 * (cart.grossTotal.value - grossPods)),
-          total: cart.total.value - netPods,
+              (cart.grossTotal.value - (grossPods + grossPods)) +
+              (0.13 * (cart.grossTotal.value - (grossPods + grossPods))),
+          total: cart.total.value - (netPods + netSnacks),
           discount: cart.discount.value,
           // discount perc
           netTotal:
-              (cart.total.value - netPods) -
-              (cart.discountAmount.value - discountPods),
+              (cart.total.value - (netPods + netSnacks)) -
+              (cart.discountAmount.value - (discountPods + discountSnacks)),
           remarks: (payment.value == Remarks.others)
               ? remarksController.value.text
               : payment.value.name,
@@ -311,6 +347,7 @@ class SalesOrder extends GetxController {
             .catchError((e) => throw e);
       }
 
+      // PODs
       if (pods.isNotEmpty) {
         sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
@@ -331,6 +368,31 @@ class SalesOrder extends GetxController {
         // post PODs order
         await sb.supabase.client
             .from(constants.salesOrdersPods)
+            .insert(sales_order_model.orderToJson(order))
+            .catchError((e) => throw e);
+      }
+
+      // snacks
+      if (snacks.isNotEmpty) {
+        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
+          id: -1,
+          products: snacks,
+          grossTotal: grossSnacks + (0.13 * grossSnacks),
+          total: netSnacks,
+          discount: cart.discount.value,
+          // discount perc
+          netTotal: netSnacks - discountSnacks,
+          remarks: (payment.value == Remarks.others)
+              ? remarksController.value.text
+              : payment.value.name,
+          type: typeController.value.text,
+          userId: sb.supabase.client.auth.currentUser!.id,
+          createdAt: DateTime.now(),
+        );
+
+        // post snacks order
+        await sb.supabase.client
+            .from(constants.salesOrdersSnacks)
             .insert(sales_order_model.orderToJson(order))
             .catchError((e) => throw e);
       }

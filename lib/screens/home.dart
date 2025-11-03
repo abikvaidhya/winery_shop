@@ -222,6 +222,28 @@ class _HomeState extends State<Home> {
                 ),
 
                 Divider(),
+                Text('Snacks'),
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Sales Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => SalesOrderReport(isSnacks: true)),
+                ),
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Purchase Order'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => PurchaseOrder(isSnacks: true)),
+                  ),
+                ListTile(
+                  title: Text('Purchase Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () =>
+                      Get.to(() => PurchaseOrderReport(isSnacks: true)),
+                ),
+
+                Divider(),
                 Text('Profit/Loss'),
                 Divider(indent: 20, endIndent: 20),
 
