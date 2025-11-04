@@ -403,7 +403,8 @@ class _ExpenseState extends State<Expense> {
         disc = TextEditingController(text: '0.0').obs,
         total = TextEditingController().obs;
 
-    controller_expense.Expense expenses = Get.put(controller_expense.Expense());
+    controller_expense.Expense expenses =
+        Get.find<controller_expense.Expense>();
 
     Get.bottomSheet(
       SingleChildScrollView(

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:winery_shop/controllers/cart.dart';
 import '../models/chart_data.dart';
 import '../models/sales_order.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
@@ -13,9 +14,10 @@ class SalesOrderReport extends StatefulWidget {
     super.key,
     this.isPods = false,
     this.isSnacks = false,
+    this.isCredit = false,
   });
 
-  final bool isPods, isSnacks;
+  final bool isPods, isSnacks, isCredit;
 
   @override
   State<SalesOrderReport> createState() => _SalesOrderReportState();
@@ -25,11 +27,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   sales_order_controller.SalesOrder salesOrder = Get.put(
     sales_order_controller.SalesOrder(),
   );
+  Cart cart = Get.find<Cart>();
 
   @override
   initState() {
     super.initState();
-    salesOrder.fetchSummary(isPods: widget.isPods, isSnacks: widget.isSnacks);
+    salesOrder.fetchSummary(
+      isPods: widget.isPods,
+      isSnacks: widget.isSnacks,
+      isCredit: widget.isCredit,
+    );
   }
 
   show() async {
@@ -50,6 +57,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
             salesOrder.fetchSummary(
               isPods: widget.isPods,
               isSnacks: widget.isSnacks,
+              isCredit: widget.isCredit,
             );
           }
         })
@@ -96,6 +104,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 onTap: () => salesOrder.fetchSummary(
                   isPods: widget.isPods,
                   isSnacks: widget.isSnacks,
+                  isCredit: widget.isCredit,
                   showAll: true,
                 ),
               ),

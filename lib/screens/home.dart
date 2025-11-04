@@ -122,11 +122,15 @@ class _HomeState extends State<Home> {
                 Divider(),
                 Text('Sales Orders'),
                 Divider(indent: 20, endIndent: 20),
-
                 ListTile(
                   title: Text('Sales Order Report'),
                   trailing: Icon(Icons.point_of_sale_sharp),
                   onTap: () => Get.to(() => SalesOrderReport()),
+                ),
+                ListTile(
+                  title: Text('Credit Sales Order Report'),
+                  trailing: Icon(Icons.point_of_sale_sharp),
+                  onTap: () => Get.to(() => SalesOrderReport(isCredit: true)),
                 ),
 
                 Divider(),
@@ -148,7 +152,6 @@ class _HomeState extends State<Home> {
                 Divider(),
                 Text('Assets'),
                 Divider(indent: 20, endIndent: 20),
-
                 if (UniversalPlatform.isDesktopOrWeb)
                   ListTile(
                     title: Text('Current Assets'),
@@ -188,7 +191,6 @@ class _HomeState extends State<Home> {
                 Divider(),
                 Text('Savings'),
                 Divider(indent: 20, endIndent: 20),
-
                 ListTile(
                   title: Text('Savings'),
                   trailing: Icon(Icons.add),

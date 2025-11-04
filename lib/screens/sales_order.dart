@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:winery_shop/misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 import '../controllers/cart.dart';
+import '../models/cart.dart' as models_cart;
 
 class SalesOrder extends StatefulWidget {
   const SalesOrder({super.key});
@@ -37,29 +38,46 @@ class _SalesOrderState extends State<SalesOrder> {
 
     return Scaffold(
       appBar: AppBar(title: Text('Checkout'), centerTitle: true),
-      floatingActionButton: Obx(
-        () => orderController.processing.value
-            ? CircularProgressIndicator()
-            : ElevatedButton(
-                onPressed: () async {
-                  await orderController
-                      .confirmOrder(cart: cartController.cart.value)
-                      .then((response) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text('Yay! Order Completed!'),
-                          ),
-                        );
-                        cartController.clearCart();
-                      })
-                      .catchError((e) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Error! ${e.toString()}')),
-                        );
-                      });
-                },
-                child: Icon(Icons.done_all, color: Colors.green, size: 30),
-              ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 10.0),
+        child: Obx(
+          () => orderController.processing.value
+              ? CircularProgressIndicator()
+              : Row(
+                  spacing: 20,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () async {
+                        displayBottomSheet(cart: cartController.cart.value);
+                      },
+                      child: Text('Post Credit'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        await orderController
+                            .confirmOrder(cart: cartController.cart.value)
+                            .then((response) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text('Yay! Order Completed!'),
+                                ),
+                              );
+                              cartController.clearCart();
+                            })
+                            .catchError((e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error! ${e.toString()}'),
+                                ),
+                              );
+                            });
+                      },
+                      child: Text('Complete Order'),
+                    ),
+                  ],
+                ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -347,29 +365,6 @@ class _SalesOrderState extends State<SalesOrder> {
                               title: const Text('delivery'),
                               leading: Radio<Type>(value: Type.delivery),
                             ),
-
-                            // Container(
-                            //   height: 85,
-                            //   padding: EdgeInsets.symmetric(horizontal: 5),
-                            //   decoration: BoxDecoration(
-                            //     borderRadius: BorderRadius.circular(20),
-                            //     border: Border.all(color: Colors.brown),
-                            //   ),
-                            //   child: Center(
-                            //     child: TextFormField(
-                            //       maxLength: 15,
-                            //       controller:
-                            //           orderController.typeController.value,
-                            //       decoration: InputDecoration(
-                            //         contentPadding: EdgeInsets.symmetric(
-                            //           horizontal: 15,
-                            //         ),
-                            //         hintText: 'store',
-                            //         labelText: 'Type',
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
                           ],
                         ),
                       ),
@@ -381,6 +376,148 @@ class _SalesOrderState extends State<SalesOrder> {
           ),
         ),
       ),
+    );
+  }
+
+  displayBottomSheet({required models_cart.Cart cart}) {
+    final formKey = GlobalKey<FormState>();
+    Rx<TextEditingController> custDetails = TextEditingController().obs;
+
+    sales_order_controller.SalesOrder orderController =
+        Get.find<sales_order_controller.SalesOrder>();
+
+    Get.bottomSheet(
+      SingleChildScrollView(
+        child: Form(
+          key: formKey,
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    spacing: 10,
+                    children: [
+                      Text('Customer detail:', style: TextStyle(fontSize: 20)),
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: TextFormField(
+                          controller: custDetails.value,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: 'Yonex Jonex',
+                            labelText: 'Customer detail (name/phone number)',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter customer details!';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+
+                      Row(
+                        spacing: 10,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              padding: EdgeInsets.symmetric(
+                                vertical: 15,
+                                horizontal: 30,
+                              ),
+                            ),
+                            onPressed: () {
+                              custDetails.value.clear();
+                              Get.back();
+                            },
+                            child: Text(
+                              'Cancel',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                              ),
+                            ),
+                          ),
+
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: EdgeInsets.symmetric(
+                                vertical: 15,
+                                horizontal: 30,
+                              ),
+                            ),
+                            onPressed: () async {
+                              if (formKey.currentState!.validate()) {
+                                await orderController
+                                    .createCreditOrder(
+                                      cart: cart,
+                                      custDetail: custDetails.value.text,
+                                    )
+                                    .then((response) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: const Text(
+                                            'Credit Order saved!',
+                                          ),
+                                        ),
+                                      );
+                                      cartController.clearCart();
+                                    })
+                                    .catchError((e) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Error! ${e.toString()}',
+                                          ),
+                                        ),
+                                      );
+                                    });
+
+                                Get.back();
+                              }
+                            },
+                            child: Text(
+                              'Save',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 20),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      barrierColor: Colors.red[50],
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(20),
+          topLeft: Radius.circular(20),
+        ),
+      ),
+      enableDrag: false, // Disables dragging to dismiss the bottom sheet.
     );
   }
 }
