@@ -6,7 +6,6 @@ import '../models/product.dart' as model_product;
 import '../controllers/credit.dart' as controller_credit;
 import '../controllers/sales_order.dart' as controller_sales_order;
 import '../controllers/product.dart';
-import '../controllers/inventory.dart';
 
 class Credit extends StatefulWidget {
   const Credit({super.key, required this.creditOrder});

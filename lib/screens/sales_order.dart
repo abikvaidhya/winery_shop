@@ -14,7 +14,7 @@ class SalesOrder extends StatefulWidget {
 
 class _SalesOrderState extends State<SalesOrder> {
   final _formKey = GlobalKey<FormState>();
-  Cart cartController = Get.find<Cart>();
+  Cart cartController = Get.put(Cart());
   sales_order_controller.SalesOrder orderController = Get.put(
     sales_order_controller.SalesOrder(),
   );
@@ -24,6 +24,7 @@ class _SalesOrderState extends State<SalesOrder> {
     // TODO: implement dispose
     super.dispose();
     Get.delete<sales_order_controller.SalesOrder>();
+    Get.delete<Cart>();
   }
 
   @override
