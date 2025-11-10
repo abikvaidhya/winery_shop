@@ -25,6 +25,11 @@ class _ProductDetailState extends State<ProductDetail> {
   @override
   void initState() {
     super.initState();
+    dealer.getDealers(
+      isPods: widget.product == null
+          ? false
+          : widget.product!.category.toLowerCase() == 'pods',
+    );
     setItem();
   }
 

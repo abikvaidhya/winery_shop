@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/cart.dart';
+import 'package:winery_shop/screens/credit.dart';
 import '../models/chart_data.dart';
 import '../models/sales_order.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
@@ -76,7 +77,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text((widget.isPods) ? 'Sales Order (PODs)' : 'Sales Order'),
+        title: Text(
+          (widget.isPods)
+              ? 'Sales Order (PODs)'
+              : (widget.isCredit)
+              ? 'Credit history'
+              : 'Sales Order',
+        ),
         centerTitle: true,
         actions: [
           MenuAnchor(
@@ -204,7 +211,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Gross Sales'),
+                                  Text(
+                                    (widget.isCredit)
+                                        ? 'Gross Credit'
+                                        : 'Gross Sales',
+                                  ),
                                   Text(
                                     'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
                                   ),
@@ -224,7 +235,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Net Sales'),
+                                  Text(
+                                    (widget.isCredit)
+                                        ? 'Net Credit Amount'
+                                        : 'Net Sales',
+                                  ),
                                   Text(
                                     'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
                                   ),
@@ -284,7 +299,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Total Orders'),
+                                  Text('Total Credits'),
                                   Text(
                                     salesOrder.filteredSalesOrders.length
                                         .toString(),
@@ -355,15 +370,36 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             itemBuilder: (BuildContext context, int orderIndex) {
                               return ListTile(
                                 minTileHeight: 50,
+                                onTap: () {
+                                  if (widget.isCredit) {
+                                    Get.off(
+                                      () => Credit(
+                                        creditOrder: salesOrder
+                                            .filteredSalesOrders[orderIndex],
+                                      ),
+                                    );
+                                  }
+                                },
+                                leading: (widget.isCredit)
+                                    ? Icon(
+                                        (salesOrder
+                                                .filteredSalesOrders[orderIndex]
+                                                .paid)
+                                            ? Icons.done
+                                            : Icons.error_outline,
+                                      )
+                                    : null,
                                 title: Text(
-                                  'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
+                                  widget.isCredit
+                                      ? 'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id} || ${salesOrder.filteredSalesOrders[orderIndex].customerDetail}'
+                                      : 'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
                                 ),
                                 subtitle: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   spacing: 10,
                                   children: [
                                     Text(
-                                      'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)} | Net total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
+                                      'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
                                     ),
 
                                     ListView.builder(

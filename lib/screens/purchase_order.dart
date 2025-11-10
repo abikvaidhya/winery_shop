@@ -373,6 +373,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         ),
                                       ],
                                     ),
+
+                                    // purchase order items
                                     Expanded(
                                       child: Obx(
                                         () => ListView.builder(

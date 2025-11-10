@@ -19,15 +19,17 @@ class Dealer extends GetxController {
   }
 
   // get all dealers
-  getDealers() async {
+  getDealers({bool isPods = false}) async {
     loadingDealers(true);
 
     allDealers.clear();
     filteredDealers.clear();
 
+    debugPrint('>> getting pods: $isPods');
+
     try {
       await sb.supabase.client
-          .from(constants.dealers)
+          .from(isPods ? constants.dealersPods : constants.dealers)
           .select()
           .then((val) {
             allDealers(
@@ -43,6 +45,8 @@ class Dealer extends GetxController {
         filteredDealers(allDealers);
         sortList();
       }
+
+      debugPrint('>> dealers count= ${filteredDealers.length}');
       loadingDealers(false);
     }
   }

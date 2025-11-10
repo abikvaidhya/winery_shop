@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/screens/sales_order.dart';
 import '../misc/enums.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/product.dart';
 import '../controllers/cart.dart' as controller_cart;
-import 'cart.dart';
 
 class ProductList extends StatefulWidget {
   const ProductList({super.key, required this.productQuery});
@@ -130,7 +130,7 @@ class _ProductListState extends State<ProductList> {
           Obx(() => Text('Cart Total: ${cartController.cart.value.netTotal}')),
           SizedBox(width: 15),
           IconButton(
-            onPressed: () => Get.off(() => Cart()),
+            onPressed: () => Get.off(() => SalesOrder()),
             icon: Icon(Icons.shopping_cart, size: 35),
           ),
         ],

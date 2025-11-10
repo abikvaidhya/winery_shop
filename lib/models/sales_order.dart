@@ -1,5 +1,4 @@
 import 'package:winery_shop/misc/time_conversion.dart';
-
 import '../misc/enums.dart';
 
 SalesOrder getOrderFromJson(Map<String, dynamic> str) =>
@@ -7,14 +6,17 @@ SalesOrder getOrderFromJson(Map<String, dynamic> str) =>
 
 Map<String, dynamic> orderToJson(SalesOrder data) => data.toJson();
 
+Map<String, dynamic> creditOrderToJson(SalesOrder data) => data.toJson();
+
 class SalesOrder {
   int id = -1;
   Map<String, int> products = {};
   double total = 0.0, discount = 0.0, netTotal = 0.0, grossTotal = 0.0;
 
-  String remarks = Remarks.cash.toString();
-  String type = Type.store.toString();
-
+  String remarks = Remarks.cash.toString(),
+      type = Type.store.toString(),
+      customerDetail = '';
+  bool paid = false;
   late var userId;
   DateTime createdAt = DateTime.now();
 
@@ -47,6 +49,8 @@ class SalesOrder {
         ? json['remarks'].toString()
         : getRemark(json['remarks'].toString()).name;
     type = getType(json['type'].toString()).name;
+    customerDetail = (json['customer_detail'] ?? '');
+    paid = json['paid'] ?? false;
   }
 
   Map<String, dynamic> toJson() {
@@ -59,6 +63,21 @@ class SalesOrder {
     order['by'] = userId;
     order['remarks'] = remarks.toString();
     order['type'] = type.toString();
+    return order;
+  }
+
+  Map<String, dynamic> creditToJson() {
+    final order = <String, dynamic>{};
+    order['items'] = products.toString();
+    order['total'] = total.toString();
+    order['discount'] = discount.toString();
+    order['net_total'] = netTotal.toString();
+    order['gross_total'] = grossTotal.toString();
+    order['by'] = userId;
+    order['remarks'] = remarks.toString();
+    order['type'] = type.toString();
+    order['customer_detail'] = customerDetail.toString();
+    order['paid'] = paid.toString();
     return order;
   }
 }

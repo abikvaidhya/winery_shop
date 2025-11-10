@@ -4,6 +4,7 @@ import 'package:universal_platform/universal_platform.dart';
 import 'package:winery_shop/screens/assets.dart';
 import 'package:winery_shop/screens/assets_report.dart';
 import 'package:winery_shop/screens/dealer.dart';
+import 'package:winery_shop/screens/sales_order.dart';
 import 'package:winery_shop/screens/saving.dart';
 import 'profit_loss_report.dart';
 import '../screens/purchase_order_report.dart';
@@ -20,7 +21,6 @@ import '../screens/inventory.dart';
 import '../screens/inventory_report.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
-import '../screens/cart.dart' as cart_screen;
 import 'login.dart';
 
 class Home extends StatefulWidget {
@@ -43,7 +43,7 @@ class _HomeState extends State<Home> {
       floatingActionButton: Obx(
         () => (cartController.cart.value.products.isNotEmpty)
             ? IconButton(
-                onPressed: () => Get.to(() => cart_screen.Cart()),
+                onPressed: () => Get.to(() => SalesOrder()),
                 icon: Icon(Icons.shopping_cart, size: 35),
               )
             : SizedBox.shrink(),

@@ -18,6 +18,7 @@ const expenses = 'operating_expenses';
 const products = 'products';
 const categories = 'category';
 const dealers = 'dealers';
+const dealersPods = 'dealers_pods';
 const cashFlow = 'cash_flow';
 const currentAssets = 'current_assets';
 const fixedAssets = 'fixed_assets';
