@@ -81,7 +81,6 @@ class _HomeState extends State<Home> {
                 Divider(),
                 Text('Inventory'),
                 Divider(indent: 20, endIndent: 20),
-
                 ListTile(
                   title: Text('Inventory'),
                   trailing: Icon(Icons.edit),
@@ -94,19 +93,8 @@ class _HomeState extends State<Home> {
                 ),
 
                 Divider(),
-                Text('Dealer'),
-                Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('Dealers'),
-                  trailing: Icon(Icons.factory_outlined),
-                  onTap: () => Get.to(() => Dealer()),
-                ),
-
-                Divider(),
                 Text('Purchase Orders'),
                 Divider(indent: 20, endIndent: 20),
-
                 if (UniversalPlatform.isDesktopOrWeb)
                   ListTile(
                     title: Text('Purchase Order'),
@@ -131,6 +119,58 @@ class _HomeState extends State<Home> {
                   title: Text('Credit Sales Order Report'),
                   trailing: Icon(Icons.point_of_sale_sharp),
                   onTap: () => Get.to(() => SalesOrderReport(isCredit: true)),
+                ),
+
+                Divider(),
+                Text('PODs'),
+                Divider(indent: 20, endIndent: 20),
+                ListTile(
+                  title: Text('Sales Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => SalesOrderReport(isPods: true)),
+                ),
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Purchase Order'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
+                  ),
+                ListTile(
+                  title: Text('Purchase Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => PurchaseOrderReport(isPods: true)),
+                ),
+
+                Divider(),
+                Text('Snacks'),
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Sales Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () => Get.to(() => SalesOrderReport(isSnacks: true)),
+                ),
+                if (UniversalPlatform.isDesktopOrWeb)
+                  ListTile(
+                    title: Text('Purchase Order'),
+                    trailing: Icon(Icons.add),
+                    onTap: () => Get.to(() => PurchaseOrder(isSnacks: true)),
+                  ),
+                ListTile(
+                  title: Text('Purchase Order Report'),
+                  trailing: Icon(Icons.auto_graph),
+                  onTap: () =>
+                      Get.to(() => PurchaseOrderReport(isSnacks: true)),
+                ),
+
+                Divider(),
+                Text('Dealer'),
+                Divider(indent: 20, endIndent: 20),
+
+                ListTile(
+                  title: Text('Dealers'),
+                  trailing: Icon(Icons.factory_outlined),
+                  onTap: () => Get.to(() => Dealer()),
                 ),
 
                 Divider(),
@@ -174,8 +214,8 @@ class _HomeState extends State<Home> {
                   trailing: Icon(Icons.line_axis_sharp),
                   onTap: () => Get.to(() => AssetsReport(isFixed: true)),
                 ),
-                // Divider(indent: 20, endIndent: 20),
 
+                // Divider(indent: 20, endIndent: 20),
                 // if (UniversalPlatform.isDesktopOrWeb)
                 //   ListTile(
                 //     title: Text('Debit Note'),
@@ -203,59 +243,15 @@ class _HomeState extends State<Home> {
                 //   onTap: () => Get.to(() => Saving()),
                 // ),
                 Divider(),
-                Text('PODs'),
-                Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('Sales Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => SalesOrderReport(isPods: true)),
-                ),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Purchase Order'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
-                  ),
-                ListTile(
-                  title: Text('Purchase Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => PurchaseOrderReport(isPods: true)),
-                ),
-
-                Divider(),
-                Text('Snacks'),
-                Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('Sales Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => SalesOrderReport(isSnacks: true)),
-                ),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Purchase Order'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => PurchaseOrder(isSnacks: true)),
-                  ),
-                ListTile(
-                  title: Text('Purchase Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () =>
-                      Get.to(() => PurchaseOrderReport(isSnacks: true)),
-                ),
-
-                Divider(),
                 Text('Profit/Loss'),
                 Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('P/L Report (PODs)'),
-                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
-                ),
                 ListTile(
                   title: Text('P/L Report'),
                   onTap: () => Get.to(() => ProfitLossReport()),
+                ),
+                ListTile(
+                  title: Text('P/L Report (PODs)'),
+                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
                 ),
                 Divider(),
 
