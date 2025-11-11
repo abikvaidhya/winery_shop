@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/models/cart.dart' as cart_model;
-import 'package:winery_shop/models/product.dart';
-
+import '../models/cart.dart' as cart_model;
+import '../models/product.dart';
 import '../screens/home.dart';
 
 class Cart extends GetxController {
-  Rx<cart_model.Cart> cart = cart_model.Cart(
+  Rx<cart_model.Cart> cart = cart_model
+      .Cart(
     products: <Product>[].obs,
     total: 0.0.obs,
     grossTotal: 0.0.obs,
     netTotal: 0.0.obs,
     discount: 0.0.obs,
     discountAmount: 0.0.obs,
-  ).obs;
+  )
+      .obs;
 
   updateCart({required Product product, bool add = true}) {
     try {
@@ -75,14 +76,16 @@ class Cart extends GetxController {
   }
 
   clearCart() {
-    cart = cart_model.Cart(
+    cart = cart_model
+        .Cart(
       products: <Product>[].obs,
       total: 0.0.obs,
       grossTotal: 0.0.obs,
       netTotal: 0.0.obs,
       discount: 0.0.obs,
       discountAmount: 0.0.obs,
-    ).obs;
+    )
+        .obs;
     Get.offAll(() => Home());
   }
 }
