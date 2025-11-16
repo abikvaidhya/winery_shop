@@ -22,5 +22,6 @@ const dealersPods = 'dealers_pods';
 const cashFlow = 'cash_flow';
 const currentAssets = 'current_assets';
 const fixedAssets = 'fixed_assets';
-const reoccuringPayments = 'reoccuring_payments';
+const reOccurringPayments = 'reoccuring_payments';
 const saving = 'saving';
+const roles= 'roles';

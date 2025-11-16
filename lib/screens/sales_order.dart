@@ -110,7 +110,7 @@ class _SalesOrderState extends State<SalesOrder> {
             children: [
               // cart items
               Obx(
-                    () => ListView.separated(
+                () => ListView.separated(
                   itemCount: cartController.cart.value.products.length,
                   physics: NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
@@ -139,8 +139,7 @@ class _SalesOrderState extends State<SalesOrder> {
                       ),
                       leading: IconButton(
                         onPressed: () => cartController.removeItem(
-                          product:
-                          cartController.cart.value.products[index],
+                          product: cartController.cart.value.products[index],
                         ),
                         icon: Icon(Icons.delete),
                       ),
@@ -150,7 +149,7 @@ class _SalesOrderState extends State<SalesOrder> {
                           IconButton(
                             onPressed: () => cartController.updateCart(
                               product:
-                              cartController.cart.value.products[index],
+                                  cartController.cart.value.products[index],
                             ),
                             icon: Icon(Icons.add_circle_outline),
                           ),
@@ -161,7 +160,7 @@ class _SalesOrderState extends State<SalesOrder> {
                           IconButton(
                             onPressed: () => cartController.updateCart(
                               product:
-                              cartController.cart.value.products[index],
+                                  cartController.cart.value.products[index],
                               add: false,
                             ),
                             icon: Icon(Icons.remove_circle_outline),
@@ -195,21 +194,14 @@ class _SalesOrderState extends State<SalesOrder> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Remarks',
-                                style: TextStyle(fontSize: 18),
-                              ),
+                              Text('Remarks', style: TextStyle(fontSize: 18)),
                               ListTile(
                                 title: const Text('Cash'),
-                                leading: Radio<Remarks>(
-                                  value: Remarks.cash,
-                                ),
+                                leading: Radio<Remarks>(value: Remarks.cash),
                               ),
                               ListTile(
                                 title: const Text('FonePay'),
-                                leading: Radio<Remarks>(
-                                  value: Remarks.fonepay,
-                                ),
+                                leading: Radio<Remarks>(value: Remarks.fonepay),
                               ),
                               ListTile(
                                 title: TextFormField(
@@ -217,9 +209,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                   readOnly:
                                       orderController.payment.value !=
                                       Remarks.others,
-                                  controller: orderController
-                                      .remarksController
-                                      .value,
+                                  controller:
+                                      orderController.remarksController.value,
                                   onTap: () {
                                     orderController.remarksController.value
                                         .clear();
@@ -236,9 +227,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                   ),
                                 ),
-                                leading: Radio<Remarks>(
-                                  value: Remarks.others,
-                                ),
+                                leading: Radio<Remarks>(value: Remarks.others),
                               ),
                             ],
                           ),
@@ -266,10 +255,7 @@ class _SalesOrderState extends State<SalesOrder> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Location',
-                                style: TextStyle(fontSize: 18),
-                              ),
+                              Text('Location', style: TextStyle(fontSize: 18)),
                               ListTile(
                                 title: const Text('Store'),
                                 leading: Radio<Type>(value: Type.store),
@@ -321,31 +307,23 @@ class _SalesOrderState extends State<SalesOrder> {
                               child: Obx(
                                 () => TextFormField(
                                   onTap: () {
-                                    orderController.discountPerc.value
-                                        .clear();
+                                    orderController.discountPerc.value.clear();
                                     orderController.discountAmount.value
                                         .clear();
                                   },
                                   enabled: !orderController.processing.value,
                                   controller:
                                       orderController.discountPerc.value,
-                                  keyboardType:
-                                      TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      orderController
-                                              .discountPerc
-                                              .value
-                                              .text =
+                                      orderController.discountPerc.value.text =
                                           '0.0';
                                     } else if (!value.isNum ||
                                         double.parse(value) < 0) {
-                                      orderController
-                                              .discountPerc
-                                              .value
-                                              .text =
+                                      orderController.discountPerc.value.text =
                                           '0.0';
                                       return 'Invalid number!';
                                     }
@@ -414,18 +392,16 @@ class _SalesOrderState extends State<SalesOrder> {
                               child: Obx(
                                 () => TextFormField(
                                   onTap: () {
-                                    orderController.discountPerc.value
-                                        .clear();
+                                    orderController.discountPerc.value.clear();
                                     orderController.discountAmount.value
                                         .clear();
                                   },
                                   enabled: !orderController.processing.value,
                                   controller:
                                       orderController.discountAmount.value,
-                                  keyboardType:
-                                      TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       orderController
@@ -446,10 +422,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                   },
                                   onFieldSubmitted: (value) {
                                     if (_formKey.currentState!.validate()) {
-                                      orderController
-                                              .discountPerc
-                                              .value
-                                              .text =
+                                      orderController.discountPerc.value.text =
                                           ((double.parse(value) /
                                                       cartController
                                                           .cart
@@ -471,10 +444,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                   },
                                   onTapOutside: (value) {
                                     if (_formKey.currentState!.validate()) {
-                                      orderController
-                                              .discountPerc
-                                              .value
-                                              .text =
+                                      orderController.discountPerc.value.text =
                                           ((double.parse(
                                                         orderController
                                                             .discountAmount
