@@ -1,6 +1,10 @@
 import 'package:get/get.dart';
 import '../models/product.dart';
 
+Cart getCartFromJson(Map<String, dynamic> str) => Cart.fromJson(str);
+
+Map<String, dynamic> cartToJson(Cart data) => data.toJson();
+
 class Cart {
   RxList<Product> products = <Product>[].obs;
   RxDouble grossTotal = 0.0.obs,

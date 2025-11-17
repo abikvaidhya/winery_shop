@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
 import 'package:winery_shop/screens/assets.dart';
 import 'package:winery_shop/screens/assets_report.dart';
+import 'package:winery_shop/screens/components/qr.dart';
+import 'package:winery_shop/screens/loyalty_management.dart';
 import 'package:winery_shop/screens/dealer.dart';
 import 'package:winery_shop/screens/sales_order.dart';
 import 'package:winery_shop/screens/saving.dart';
@@ -67,14 +69,24 @@ class _HomeState extends State<Home> {
               children: [
                 SizedBox(height: 10),
                 ListTile(
-                  onTap: () {
-                    categoriesController.fetchAllCategories();
-                    productController.getAllProducts();
-                  },
-                  trailing: Icon(Icons.refresh),
-                  title: Text('Menu'),
-                  subtitle: Text(
-                    'User : ${sb.auth.currentUser!.email.toString().replaceAll('@winery.com', '')}',
+                  leading: IconButton(
+                    onPressed: () {
+                      Qr().showQR();
+                    },
+                    icon: Icon(Icons.qr_code),
+                  ),
+                  trailing: IconButton(
+                    onPressed: () {
+                      categoriesController.fetchAllCategories();
+                      productController.getAllProducts();
+                    },
+                    icon: Icon(Icons.refresh),
+                  ),
+                  title: Text(
+                    sb.auth.currentUser!.email
+                        .toString()
+                        .replaceAll('@winery.com', '')
+                        .capitalizeFirst!,
                   ),
                 ),
 
@@ -90,6 +102,11 @@ class _HomeState extends State<Home> {
                   title: Text('Inventory Report'),
                   trailing: Icon(Icons.line_axis_sharp),
                   onTap: () => Get.to(() => InventoryReport()),
+                ),
+                ListTile(
+                  title: Text('Customer Loyalty'),
+                  trailing: Icon(Icons.people),
+                  onTap: () => Get.to(() => LoyaltyManagement()),
                 ),
 
                 Divider(),

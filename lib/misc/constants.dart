@@ -24,4 +24,12 @@ const currentAssets = 'current_assets';
 const fixedAssets = 'fixed_assets';
 const reOccurringPayments = 'reoccuring_payments';
 const saving = 'saving';
-const roles= 'roles';
+const roles = 'roles';
+const loyalty = 'loyalty';
+
+// images
+const qr = 'assets/images/qr.jpg';
+const podQr = 'assets/images/pod_qr.jpg';
+const logo = 'assets/images/logo.jpg';
+const logoNoBg = 'assets/images/logo no bg.jpg';
+const podLogo = 'assets/images/pod_logo.jpg';

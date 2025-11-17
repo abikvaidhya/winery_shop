@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/misc/constants.dart';
 import '../controllers/login.dart' as login_controller;
 import '../screens/home.dart';
 
@@ -34,7 +35,7 @@ class _LoginState extends State<Login> {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 10,
         children: [
-          Image.asset('assets/images/logo no bg.png', height: 250),
+          Image.asset(logoNoBg, height: 250),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [Text('Login', style: TextStyle(fontSize: 16))],

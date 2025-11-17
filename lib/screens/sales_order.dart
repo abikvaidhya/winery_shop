@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/loyalty.dart';
 import '../misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 import '../controllers/cart.dart';
 import '../models/cart.dart' as models_cart;
+import '../models/loyalty.dart' as models_loyalty;
+import 'components/qr.dart';
 
 class SalesOrder extends StatefulWidget {
   const SalesOrder({super.key});
@@ -18,6 +21,7 @@ class _SalesOrderState extends State<SalesOrder> {
     sales_order_controller.SalesOrder(),
   );
   Cart cartController = Get.put(Cart());
+  Loyalty loyaltyController = Get.put(Loyalty());
 
   @override
   void dispose() {
@@ -25,6 +29,7 @@ class _SalesOrderState extends State<SalesOrder> {
     super.dispose();
     Get.delete<sales_order_controller.SalesOrder>();
     Get.delete<Cart>();
+    Get.delete<Loyalty>();
   }
 
   @override
@@ -38,6 +43,10 @@ class _SalesOrderState extends State<SalesOrder> {
         .toStringAsFixed(2);
 
     return Scaffold(
+      floatingActionButton: CircleAvatar(
+        child: IconButton(onPressed: Qr().showQR, icon: Icon(Icons.qr_code)),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       appBar: AppBar(
         title: Text('Checkout'),
         centerTitle: true,
@@ -77,12 +86,38 @@ class _SalesOrderState extends State<SalesOrder> {
                       onPressed: () async {
                         await orderController
                             .confirmOrder(cart: cartController.cart.value)
-                            .then((response) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text('Yay! Order Completed!'),
-                                ),
-                              );
+                            .then((response) async {
+                              if (loyaltyController.salesCustomer.value !=
+                                      null &&
+                                  cartController
+                                          .cart
+                                          .value
+                                          .discountAmount
+                                          .value ==
+                                      0.0) {
+                                // applying loyalty
+                                await loyaltyController
+                                    .updateCustomerSalesPoint()
+                                    .then((e) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: const Text(
+                                            'Yay! Order Completed!',
+                                          ),
+                                        ),
+                                      );
+                                    });
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: const Text(
+                                      'Yay! Order Completed!',
+                                    ),
+                                  ),
+                                );
+                              }
                               cartController.clearCart();
                             })
                             .catchError((e) {
@@ -176,9 +211,404 @@ class _SalesOrderState extends State<SalesOrder> {
               ),
               Divider(),
 
+              // loyalty customer selection option
+              Obx(
+                () =>
+                    (cartController.cart.value.netTotal >= 1100 &&
+                        cartController.cart.value.discountAmount.value == 0.0)
+                    ? Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 5,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Autocomplete<models_loyalty.Loyalty>(
+                                textEditingController:
+                                    loyaltyController.name.value,
+                                focusNode: loyaltyController.focusNode,
+                                optionsBuilder:
+                                    (TextEditingValue textEditingValue) {
+                                      if (textEditingValue.text == '') {
+                                        return const Iterable<
+                                          models_loyalty.Loyalty
+                                        >.empty();
+                                      }
+                                      return loyaltyController.allLoyalties
+                                          .where((
+                                            models_loyalty.Loyalty customer,
+                                          ) {
+                                            return (customer.name
+                                                .toLowerCase()
+                                                .contains(
+                                                  textEditingValue.text
+                                                      .toLowerCase(),
+                                                ));
+                                          });
+                                    },
+                                displayStringForOption:
+                                    (models_loyalty.Loyalty customer) =>
+                                        customer.name,
+                                onSelected: (models_loyalty.Loyalty selection) {
+                                  loyaltyController.salesCustomer = selection
+                                      .obs; // set selected customer for loyalty bonus
+
+                                  debugPrint(
+                                    'You just selected ${selection.name}',
+                                  );
+
+                                  // clearing discount to enable loyalty
+                                  orderController.discountPerc.value.text =
+                                      '0.0';
+                                  cartController.cart.value.discount(0.0);
+                                  orderController.discountAmount.value.text =
+                                      '0.0';
+                                  cartController.cart.value.discountAmount(0.0);
+
+                                  cartController.updateTotal();
+                                  orderController.discountAmount.value.text =
+                                      cartController.cart.value.discountAmount
+                                          .toStringAsFixed(1);
+                                },
+                              ),
+                            ),
+                            if (loyaltyController.salesCustomer.value != null)
+                              IconButton(
+                                onPressed: () {
+                                  loyaltyController.salesCustomer(null);
+                                  loyaltyController.name.value.clear();
+                                },
+                                icon: Icon(Icons.remove_circle_outline),
+                              ),
+                          ],
+                        ),
+                      )
+                    : SizedBox.shrink(),
+              ),
+
               // cart details
               Wrap(
                 children: [
+                  // cart total section
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: 10,
+                    children: [
+                      Obx(
+                        () => Text(
+                          '${cartController.cart.value.products.length} item(s)',
+                          style: TextStyle(fontSize: 20),
+                        ),
+                      ),
+
+                      // discount section
+                      Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          spacing: 10,
+                          children: [
+                            // discount percentage
+                            Container(
+                              width: 150,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Obx(
+                                () => TextFormField(
+                                  onTap: () {
+                                    orderController.discountPerc.value.clear();
+                                    orderController.discountAmount.value
+                                        .clear();
+                                  },
+                                  enabled: !orderController.processing.value,
+                                  controller:
+                                      orderController.discountPerc.value,
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      orderController.discountPerc.value.text =
+                                          '0.0';
+                                    } else if (!value.isNum ||
+                                        double.parse(value) < 0) {
+                                      orderController.discountPerc.value.text =
+                                          '0.0';
+                                      return 'Invalid number!';
+                                    }
+                                    return null;
+                                  },
+                                  onFieldSubmitted: (value) {
+                                    if (_formKey.currentState!.validate()) {
+                                      // check if discount percentage is not too high
+                                      if (double.parse(value) <= 2) {
+                                        cartController.cart.value.discount(
+                                          double.parse(value),
+                                        );
+                                      } else {
+                                        orderController
+                                                .discountPerc
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value.discount(0.0);
+                                        orderController
+                                                .discountAmount
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value
+                                            .discountAmount(0.0);
+                                      }
+
+                                      cartController.updateTotal();
+                                      orderController
+                                          .discountAmount
+                                          .value
+                                          .text = cartController
+                                          .cart
+                                          .value
+                                          .discountAmount
+                                          .toStringAsFixed(1);
+                                    }
+                                  },
+                                  onTapOutside: (value) {
+                                    if (_formKey.currentState!.validate()) {
+                                      double tempDisc = double.parse(
+                                        orderController.discountPerc.value.text,
+                                      );
+
+                                      // check if discount percentage is not too high
+                                      if (tempDisc <= 2) {
+                                        cartController.cart.value.discount(
+                                          tempDisc,
+                                        );
+                                      } else {
+                                        orderController
+                                                .discountPerc
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value.discount(0.0);
+                                        orderController
+                                                .discountAmount
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value
+                                            .discountAmount(0.0);
+                                      }
+
+                                      cartController.updateTotal();
+                                      orderController
+                                          .discountAmount
+                                          .value
+                                          .text = cartController
+                                          .cart
+                                          .value
+                                          .discountAmount
+                                          .toStringAsFixed(1);
+                                    }
+                                  },
+                                  textAlign: TextAlign.end,
+                                  decoration: InputDecoration(
+                                    label: Text('Discount percentage'),
+                                    contentPadding: EdgeInsets.all(15),
+                                    border: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // discount amount
+                            Container(
+                              width: 150,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.brown),
+                              ),
+                              child: Obx(
+                                () => TextFormField(
+                                  onTap: () {
+                                    orderController.discountPerc.value.clear();
+                                    orderController.discountAmount.value
+                                        .clear();
+                                  },
+                                  enabled: !orderController.processing.value,
+                                  controller:
+                                      orderController.discountAmount.value,
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      orderController
+                                              .discountAmount
+                                              .value
+                                              .text =
+                                          '0.0';
+                                    } else if (!value.isNum ||
+                                        double.parse(value) < 0) {
+                                      orderController
+                                              .discountAmount
+                                              .value
+                                              .text =
+                                          '0.0';
+                                      return 'Invalid number!';
+                                    }
+                                    return null;
+                                  },
+                                  onFieldSubmitted: (value) {
+                                    if (_formKey.currentState!.validate()) {
+                                      double discPerc =
+                                          ((double.parse(value) /
+                                              cartController
+                                                  .cart
+                                                  .value
+                                                  .netTotal
+                                                  .value) *
+                                          100);
+
+                                      // check if discount percentage is not too high
+                                      if (discPerc <= 2) {
+                                        orderController
+                                            .discountPerc
+                                            .value
+                                            .text = discPerc.toStringAsFixed(
+                                          1,
+                                        );
+                                        cartController.cart.value.discount(
+                                          double.parse(
+                                            orderController
+                                                .discountPerc
+                                                .value
+                                                .text,
+                                          ),
+                                        );
+                                      } else {
+                                        orderController
+                                                .discountPerc
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value.discount(0.0);
+                                        orderController
+                                                .discountAmount
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value
+                                            .discountAmount(0.0);
+                                      }
+                                      cartController.updateTotal();
+                                    }
+                                  },
+                                  onTapOutside: (value) {
+                                    if (_formKey.currentState!.validate()) {
+                                      double discPerc =
+                                          ((double.parse(
+                                                orderController
+                                                    .discountAmount
+                                                    .value
+                                                    .text,
+                                              ) /
+                                              cartController
+                                                  .cart
+                                                  .value
+                                                  .netTotal
+                                                  .value) *
+                                          100);
+
+                                      // check if discount percentage is not too high
+                                      if (discPerc <= 2) {
+                                        orderController
+                                            .discountPerc
+                                            .value
+                                            .text = (discPerc).toStringAsFixed(
+                                          1,
+                                        );
+                                        cartController.cart.value.discount(
+                                          double.parse(
+                                            orderController
+                                                .discountPerc
+                                                .value
+                                                .text,
+                                          ),
+                                        );
+                                      } else {
+                                        orderController
+                                                .discountPerc
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value.discount(0.0);
+                                        orderController
+                                                .discountAmount
+                                                .value
+                                                .text =
+                                            '0.0';
+                                        cartController.cart.value
+                                            .discountAmount(0.0);
+                                      }
+                                      cartController.updateTotal();
+                                    }
+                                  },
+                                  textAlign: TextAlign.end,
+                                  decoration: InputDecoration(
+                                    label: Text('Discount amount'),
+                                    contentPadding: EdgeInsets.all(15),
+                                    border: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // payment amount section (net total)
+                      Container(
+                        width: 400,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: Obx(
+                          () => Text(
+                            'Rs. ${cartController.cart.value.netTotal.toStringAsFixed(2)} /-  ',
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              fontSize: 48,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      Obx(
+                        () => Text(
+                          '(${(cartController.cart.value.grossTotal * 1.13).toStringAsFixed(2)}/-)',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+
+                      Divider(indent: 10, endIndent: 10),
+                    ],
+                  ),
+
+                  Divider(),
+
                   // remarks and location section
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.start,
@@ -272,244 +702,6 @@ class _SalesOrderState extends State<SalesOrder> {
                           ),
                         ),
                       ),
-                    ],
-                  ),
-
-                  Divider(),
-
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: 10,
-                    children: [
-                      Obx(
-                        () => Text(
-                          '${cartController.cart.value.products.length} item(s)',
-                          style: TextStyle(fontSize: 20),
-                        ),
-                      ),
-
-                      // discount section
-                      Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          spacing: 10,
-                          children: [
-                            // discount percentage
-                            Container(
-                              width: 150,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Obx(
-                                () => TextFormField(
-                                  onTap: () {
-                                    orderController.discountPerc.value.clear();
-                                    orderController.discountAmount.value
-                                        .clear();
-                                  },
-                                  enabled: !orderController.processing.value,
-                                  controller:
-                                      orderController.discountPerc.value,
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      orderController.discountPerc.value.text =
-                                          '0.0';
-                                    } else if (!value.isNum ||
-                                        double.parse(value) < 0) {
-                                      orderController.discountPerc.value.text =
-                                          '0.0';
-                                      return 'Invalid number!';
-                                    }
-                                    return null;
-                                  },
-                                  onFieldSubmitted: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      cartController.cart.value.discount(
-                                        double.parse(
-                                          orderController
-                                              .discountPerc
-                                              .value
-                                              .text,
-                                        ),
-                                      );
-                                      cartController.updateTotal();
-                                      orderController
-                                          .discountAmount
-                                          .value
-                                          .text = cartController
-                                          .cart
-                                          .value
-                                          .discountAmount
-                                          .toStringAsFixed(1);
-                                    }
-                                  },
-                                  onTapOutside: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      cartController.cart.value.discount(
-                                        double.parse(
-                                          orderController
-                                              .discountPerc
-                                              .value
-                                              .text,
-                                        ),
-                                      );
-                                      cartController.updateTotal();
-                                      orderController
-                                          .discountAmount
-                                          .value
-                                          .text = cartController
-                                          .cart
-                                          .value
-                                          .discountAmount
-                                          .toStringAsFixed(1);
-                                    }
-                                  },
-                                  textAlign: TextAlign.end,
-                                  decoration: InputDecoration(
-                                    label: Text('Discount percentage'),
-                                    contentPadding: EdgeInsets.all(15),
-                                    border: InputBorder.none,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // discount amount
-                            Container(
-                              width: 150,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Obx(
-                                () => TextFormField(
-                                  onTap: () {
-                                    orderController.discountPerc.value.clear();
-                                    orderController.discountAmount.value
-                                        .clear();
-                                  },
-                                  enabled: !orderController.processing.value,
-                                  controller:
-                                      orderController.discountAmount.value,
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      orderController
-                                              .discountAmount
-                                              .value
-                                              .text =
-                                          '0.0';
-                                    } else if (!value.isNum ||
-                                        double.parse(value) < 0) {
-                                      orderController
-                                              .discountAmount
-                                              .value
-                                              .text =
-                                          '0.0';
-                                      return 'Invalid number!';
-                                    }
-                                    return null;
-                                  },
-                                  onFieldSubmitted: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      orderController.discountPerc.value.text =
-                                          ((double.parse(value) /
-                                                      cartController
-                                                          .cart
-                                                          .value
-                                                          .netTotal
-                                                          .value) *
-                                                  100)
-                                              .toStringAsFixed(1);
-                                      cartController.cart.value.discount(
-                                        double.parse(
-                                          orderController
-                                              .discountPerc
-                                              .value
-                                              .text,
-                                        ),
-                                      );
-                                      cartController.updateTotal();
-                                    }
-                                  },
-                                  onTapOutside: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      orderController.discountPerc.value.text =
-                                          ((double.parse(
-                                                        orderController
-                                                            .discountAmount
-                                                            .value
-                                                            .text,
-                                                      ) /
-                                                      cartController
-                                                          .cart
-                                                          .value
-                                                          .netTotal
-                                                          .value) *
-                                                  100)
-                                              .toStringAsFixed(1);
-                                      cartController.cart.value.discount(
-                                        double.parse(
-                                          orderController
-                                              .discountPerc
-                                              .value
-                                              .text,
-                                        ),
-                                      );
-                                      cartController.updateTotal();
-                                    }
-                                  },
-                                  textAlign: TextAlign.end,
-                                  decoration: InputDecoration(
-                                    label: Text('Discount amount'),
-                                    contentPadding: EdgeInsets.all(15),
-                                    border: InputBorder.none,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // payment amount section (net total)
-                      Container(
-                        width: 400,
-                        height: 70,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.brown),
-                        ),
-                        child: Obx(
-                          () => Text(
-                            'Rs. ${cartController.cart.value.netTotal.toStringAsFixed(2)} /-  ',
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              fontSize: 48,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      Obx(
-                        () => Text(
-                          '(${(cartController.cart.value.grossTotal * 1.13).toStringAsFixed(2)}/-)',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ),
-
-                      Divider(indent: 10, endIndent: 10),
                     ],
                   ),
                 ],

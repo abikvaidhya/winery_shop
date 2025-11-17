@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/models/cart.dart';
+import '../misc/enums.dart';
 import '../models/sales_order.dart';
 import '../models/product.dart' as model_product;
 import '../controllers/credit.dart' as controller_credit;
@@ -443,6 +444,7 @@ class _CreditState extends State<Credit> {
     );
   }
 
+  // dialogue box for order completion
   _confirmSalesOrder() {
     Get.defaultDialog(
       title: "Complete Order?",
@@ -462,16 +464,19 @@ class _CreditState extends State<Credit> {
           discount: 0.0.obs,
           discountAmount: 0.0.obs,
         );
+        _salesOrder.remarksController.value.text = 'cleared';
+        _salesOrder.payment(Remarks.others);
+        _salesOrder.typeController.value.text = 'store';
 
-        Get.back();
         await _salesOrder
             .confirmOrder(cart: creditCart)
             .then((response) async {
               await _credit
                   .updateCredit(clearCredit: true)
                   .then((resp) {
-                    if (!resp)
+                    if (!resp) {
                       throw 'Could not update credit status in credit history!';
+                    }
                   })
                   .catchError((e) => throw e);
               ScaffoldMessenger.of(context).showSnackBar(

@@ -320,46 +320,46 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // remarks chips
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 5,
-                            children: [
-                              for (var r in salesOrder.paymentTypeList)
-                                Obx(
-                                  () => ChoiceChip(
-                                    label: Text(r),
-                                    selected:
-                                        salesOrder.selectedPayment.value ==
-                                        getRemark(r),
-                                    onSelected: (v) {
-                                      if (salesOrder.selectedPayment.value ==
-                                          null) {
-                                        salesOrder.selectedPayment = (getRemark(
+                          if (!widget.isCredit)
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 5,
+                              children: [
+                                for (var r in salesOrder.paymentTypeList)
+                                  Obx(
+                                    () => ChoiceChip(
+                                      label: Text(r),
+                                      selected:
+                                          salesOrder.selectedPayment.value ==
+                                          getRemark(r),
+                                      onSelected: (v) {
+                                        if (salesOrder.selectedPayment.value ==
+                                            null) {
+                                          salesOrder.selectedPayment =
+                                              (getRemark(r)).obs;
+                                        } else if (salesOrder
+                                                .selectedPayment
+                                                .value !=
+                                            getRemark(r)) {
+                                          salesOrder.selectedPayment.value =
+                                              getRemark(r);
+                                        } else {
+                                          salesOrder.selectedPayment = null.obs;
+                                        }
+
+                                        salesOrder.filterSalesOrders(
                                           r,
-                                        )).obs;
-                                      } else if (salesOrder
-                                              .selectedPayment
-                                              .value !=
-                                          getRemark(r)) {
-                                        salesOrder.selectedPayment.value =
-                                            getRemark(r);
-                                      } else {
-                                        salesOrder.selectedPayment = null.obs;
-                                      }
+                                          remove: !v,
+                                        );
 
-                                      salesOrder.filterSalesOrders(
-                                        r,
-                                        remove: !v,
-                                      );
-
-                                      debugPrint(
-                                        '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
-                                      );
-                                    },
+                                        debugPrint(
+                                          '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
+                              ],
+                            ),
                           Text('Sales Orders', style: TextStyle(fontSize: 18)),
 
                           // sales order list
@@ -372,12 +372,19 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 minTileHeight: 50,
                                 onTap: () {
                                   if (widget.isCredit) {
-                                    Get.off(
+                                    Get.to(
                                       () => Credit(
                                         creditOrder: salesOrder
                                             .filteredSalesOrders[orderIndex],
                                       ),
-                                    );
+                                    )!.whenComplete(() {
+                                      debugPrint('>> here');
+                                      salesOrder.fetchSummary(
+                                        isPods: widget.isPods,
+                                        isSnacks: widget.isSnacks,
+                                        isCredit: widget.isCredit,
+                                      );
+                                    });
                                   }
                                 },
                                 leading: (widget.isCredit)
