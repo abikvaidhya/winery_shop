@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/screens/sales_order.dart';
 import '../misc/enums.dart';
 import '../screens/components/products_tile.dart';
-import '../controllers/product.dart';
 import '../controllers/cart.dart' as controller_cart;
 
 class ProductList extends StatefulWidget {
@@ -17,13 +17,13 @@ class ProductList extends StatefulWidget {
 
 class _ProductListState extends State<ProductList> {
   final searchKey = GlobalKey<FormState>();
-  Product productController = Get.find<Product>();
-  controller_cart.Cart cartController = Get.find<controller_cart.Cart>();
+  Inventory product = Get.find<Inventory>();
+  controller_cart.Cart cart = Get.find<controller_cart.Cart>();
 
   @override
   void dispose() {
-    productController.searchController.value.clear();
-    productController.filteredProducts.clear();
+    product.searchController.value.clear();
+    product.filteredList.clear();
     super.dispose();
   }
 
@@ -44,12 +44,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        productController.filterBy(Filter.mrpAsc);
-                        productController.sortProducts();
+                        product.filterBy(Filter.mrpAsc);
+                        product.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (productController.filterBy.value != Filter.mrpAsc)
+                        (product.filterBy.value != Filter.mrpAsc)
                             ? Icons.check_box_outline_blank
                             : Icons.check_box,
                       ),
@@ -60,12 +60,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        productController.filterBy(Filter.mrpDesc);
-                        productController.sortProducts();
+                        product.filterBy(Filter.mrpDesc);
+                        product.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (productController.filterBy.value != Filter.mrpDesc)
+                        (product.filterBy.value != Filter.mrpDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -76,12 +76,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        productController.filterBy(Filter.retailAsc);
-                        productController.sortProducts();
+                        product.filterBy(Filter.retailAsc);
+                        product.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (productController.filterBy.value != Filter.retailAsc)
+                        (product.filterBy.value != Filter.retailAsc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -92,12 +92,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        productController.filterBy(Filter.retailDesc);
-                        productController.sortProducts();
+                        product.filterBy(Filter.retailDesc);
+                        product.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (productController.filterBy.value != Filter.retailDesc)
+                        (product.filterBy.value != Filter.retailDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -127,7 +127,7 @@ class _ProductListState extends State<ProductList> {
       appBar: AppBar(
         title: Text(widget.productQuery),
         actions: [
-          Obx(() => Text('Cart Total: ${cartController.cart.value.netTotal}')),
+          Obx(() => Text('Cart Total: ${cart.cart.value.netTotal}')),
           SizedBox(width: 15),
           IconButton(
             onPressed: () => Get.off(() => SalesOrder()),
@@ -153,7 +153,7 @@ class _ProductListState extends State<ProductList> {
                       child: Form(
                         key: searchKey,
                         child: TextFormField(
-                          controller: productController.searchController.value,
+                          controller: product.searchController.value,
                           decoration: InputDecoration(
                             hintText: 'Item name',
                             labelText: 'Search',
@@ -162,10 +162,10 @@ class _ProductListState extends State<ProductList> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                productController.searchController.value
+                                product.searchController.value
                                     .clear();
-                                productController.filteredProducts(
-                                  productController.products,
+                                product.filteredList(
+                                  product.allProducts,
                                 );
                               },
                               icon: Icon(Icons.clear),
@@ -173,8 +173,8 @@ class _ProductListState extends State<ProductList> {
                           ),
                           onChanged: (value) {
                             if (value.trim().isNotEmpty) {
-                              productController.filteredProducts(
-                                productController.products
+                              product.filteredList(
+                                product.allProducts
                                     .where(
                                       (e) => e.name.toLowerCase().contains(
                                         value.trim().toLowerCase(),
@@ -183,8 +183,8 @@ class _ProductListState extends State<ProductList> {
                                     .toList(),
                               );
                             } else {
-                              productController.filteredProducts(
-                                productController.products,
+                              product.filteredList(
+                                product.allProducts,
                               );
                             }
                           },
@@ -200,15 +200,15 @@ class _ProductListState extends State<ProductList> {
                 ],
               ),
               Obx(
-                () => productController.loadingProducts.value
+                () => product.loading.value
                     ? Center(child: CircularProgressIndicator())
                     : ListView.separated(
                         physics: NeverScrollableScrollPhysics(),
-                        itemCount: productController.filteredProducts.length,
+                        itemCount: product.filteredList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
                           return ProductsTile(
-                            product: productController.filteredProducts[index],
+                            product: product.filteredList[index],
                           );
                         },
                         separatorBuilder: (BuildContext context, int index) {

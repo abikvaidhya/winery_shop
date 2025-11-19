@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/cart.dart';
+import '../../controllers/inventory.dart';
 import '../../models/product.dart' as product_model;
-import '../../controllers/product.dart';
 import '../product_detail.dart';
 
 class ProductsTile extends StatefulWidget {
@@ -20,7 +20,7 @@ class ProductsTile extends StatefulWidget {
 }
 
 class _ProductsTileState extends State<ProductsTile> {
-  Product productController = Get.find<Product>();
+  Inventory inventory = Get.find<Inventory>();
   Cart cartController = Get.find<Cart>();
 
   @override
@@ -30,7 +30,9 @@ class _ProductsTileState extends State<ProductsTile> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       title: Text(widget.product.name),
       onTap: () => widget.isInventory
-          ? Get.to(() => ProductDetail(product: widget.product))
+          ? Get.to(
+              () => ProductDetail(product: widget.product),
+            )!.whenComplete(inventory.fetchProducts)
           : cartController.updateCart(product: widget.product),
       subtitle: Text(
         (widget.isInventory)

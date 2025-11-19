@@ -11,7 +11,7 @@ import 'package:winery_shop/screens/saving.dart';
 import 'profit_loss_report.dart';
 import '../screens/purchase_order_report.dart';
 import '../controllers/categories.dart';
-import '../controllers/product.dart';
+import '../controllers/inventory.dart' as controller_inventory;
 import '../screens/expense.dart';
 import '../screens/expense_report.dart';
 import '../screens/sales_order_report.dart';
@@ -35,7 +35,10 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   final searchKey = GlobalKey<FormState>();
   final sb = SB.instance.supabase.client; // supabase instance
-  Product productController = Get.put(Product(), permanent: true);
+  controller_inventory.Inventory inventory = Get.put(
+    controller_inventory.Inventory(),
+    permanent: true,
+  );
   Categories categoriesController = Get.put(Categories(), permanent: true);
   Cart cartController = Get.put(Cart(), permanent: true);
 
@@ -78,7 +81,7 @@ class _HomeState extends State<Home> {
                   trailing: IconButton(
                     onPressed: () {
                       categoriesController.fetchAllCategories();
-                      productController.getAllProducts();
+                      inventory.fetchAllProducts();
                     },
                     icon: Icon(Icons.refresh),
                   ),
@@ -303,7 +306,7 @@ class _HomeState extends State<Home> {
                       child: Form(
                         key: searchKey,
                         child: TextFormField(
-                          controller: productController.searchController.value,
+                          controller: inventory.searchController.value,
                           decoration: InputDecoration(
                             hintText: 'Item name',
                             labelText: 'Search',
@@ -312,18 +315,18 @@ class _HomeState extends State<Home> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                productController.searchController.value
+                                inventory.searchController.value
                                     .clear();
-                                productController.products.clear();
+                                inventory.filteredList.clear();
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
                           onChanged: (v) {
                             if (v.trim().isNotEmpty) {
-                              productController.fetchProducts();
+                              inventory.fetchProducts();
                             } else {
-                              productController.products.clear();
+                              inventory.filteredList.clear();
                             }
                           },
                           // onFieldSubmitted: (value) {
@@ -342,17 +345,17 @@ class _HomeState extends State<Home> {
 
               Obx(
                 () =>
-                    productController.loadingProducts.value ||
+                    inventory.loading.value ||
                         categoriesController.loadingCategories.value
                     ? Center(child: CircularProgressIndicator())
-                    : productController.searchController.value.text.isNotEmpty
+                    : inventory.searchController.value.text.isNotEmpty
                     ? ListView.separated(
                         physics: NeverScrollableScrollPhysics(),
-                        itemCount: productController.products.length,
+                        itemCount: inventory.filteredList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
                           return ProductsTile(
-                            product: productController.products[index],
+                            product: inventory.filteredList[index],
                           );
                         },
                         separatorBuilder: (BuildContext context, int index) {

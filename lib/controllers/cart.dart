@@ -5,16 +5,14 @@ import '../models/product.dart';
 import '../screens/home.dart';
 
 class Cart extends GetxController {
-  Rx<cart_model.Cart> cart = cart_model
-      .Cart(
+  Rx<cart_model.Cart> cart = cart_model.Cart(
     products: <Product>[].obs,
     total: 0.0.obs,
     grossTotal: 0.0.obs,
     netTotal: 0.0.obs,
     discount: 0.0.obs,
     discountAmount: 0.0.obs,
-  )
-      .obs;
+  ).obs;
 
   updateCart({required Product product, bool add = true}) {
     try {
@@ -71,21 +69,37 @@ class Cart extends GetxController {
     cart.value.products.refresh();
   }
 
+  // check if discount % is viable or not
+  bool checkDiscountPolicy({required double perc}) {
+    bool hasPod = false;
+    // check if cart has POD
+    for (var product in cart.value.products) {
+      if (product.category.toLowerCase() == 'pods') {
+        hasPod = true;
+      }
+    }
+    if (hasPod) {
+      return perc <= 2;
+    } else if (cart.value.total >= 10000) {
+      return perc <= 2.5;
+    } else {
+      return perc <= 1.5;
+    }
+  }
+
   removeItem({required Product product}) {
     cart.value.products.remove(product);
   }
 
   clearCart() {
-    cart = cart_model
-        .Cart(
+    cart = cart_model.Cart(
       products: <Product>[].obs,
       total: 0.0.obs,
       grossTotal: 0.0.obs,
       netTotal: 0.0.obs,
       discount: 0.0.obs,
       discountAmount: 0.0.obs,
-    )
-        .obs;
+    ).obs;
     Get.offAll(() => Home());
   }
 }

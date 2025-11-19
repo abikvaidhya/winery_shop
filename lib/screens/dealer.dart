@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/screens/components/dealer_tile.dart';
 import '../controllers/dealer.dart' as controller_dealer;
-import '../controllers/product.dart';
+import '../controllers/inventory.dart';
 import '../misc/enums.dart';
 
 class Dealer extends StatefulWidget {
@@ -14,7 +14,7 @@ class Dealer extends StatefulWidget {
 
 class _DealerState extends State<Dealer> {
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
-  Product product = Get.find<Product>();
+  Inventory inventory = Get.find<Inventory>();
 
   @override
   void dispose() {
@@ -137,7 +137,7 @@ class _DealerState extends State<Dealer> {
                     itemCount: dealers.filteredDealers.length,
                     shrinkWrap: true,
                     itemBuilder: (BuildContext context, int index) {
-                      dealers.filteredDealers[index].stock = product.allProducts
+                      dealers.filteredDealers[index].stock = inventory.allProducts
                           .where(
                             (p) =>
                                 p.dealer.toLowerCase() ==

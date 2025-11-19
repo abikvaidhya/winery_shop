@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../controllers/inventory.dart' as controller_inventory;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../screens/product_detail.dart';
-import '../controllers/product.dart';
 import 'components/products_tile.dart';
 
 class Inventory extends StatefulWidget {
@@ -15,17 +14,14 @@ class Inventory extends StatefulWidget {
 
 class _InventoryState extends State<Inventory> {
   final searchKey = GlobalKey<FormState>();
-  Product productController = Get.find<Product>();
-  controller_inventory.Inventory inventory = Get.put(
-    controller_inventory.Inventory(),
-  );
+  controller_inventory.Inventory inventory =
+      Get.find<controller_inventory.Inventory>();
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
 
   @override
   void dispose() {
     super.dispose();
-    productController.products.clear();
-    Get.delete<controller_inventory.Inventory>();
+    inventory.filteredList.clear();
     Get.delete<controller_dealer.Dealer>();
   }
 
@@ -37,7 +33,9 @@ class _InventoryState extends State<Inventory> {
         centerTitle: true,
         actions: [
           IconButton(
-            onPressed: () => Get.to(() => ProductDetail()),
+            onPressed: () {
+              Get.to(() => ProductDetail())!.whenComplete(() {});
+            },
             icon: Icon(Icons.add, size: 25),
           ),
         ],
@@ -59,7 +57,7 @@ class _InventoryState extends State<Inventory> {
                       child: Form(
                         key: searchKey,
                         child: TextFormField(
-                          controller: productController.searchController.value,
+                          controller: inventory.searchController.value,
                           decoration: InputDecoration(
                             hintText: 'Item name',
                             labelText: 'Search',
@@ -68,18 +66,18 @@ class _InventoryState extends State<Inventory> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                productController.searchController.value
+                                inventory.searchController.value
                                     .clear();
-                                productController.products.clear();
+                                inventory.filteredList.clear();
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
                           onFieldSubmitted: (value) {
                             if (value.trim().isNotEmpty) {
-                              productController.fetchProducts();
+                              inventory.fetchProducts();
                             } else {
-                              productController.products.clear();
+                              inventory.filteredList.clear();
                             }
                           },
                         ),
@@ -93,11 +91,11 @@ class _InventoryState extends State<Inventory> {
                 () => ListView.separated(
                   padding: EdgeInsets.only(bottom: 20),
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: productController.products.length,
+                  itemCount: inventory.filteredList.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     return ProductsTile(
-                      product: productController.products[index],
+                      product: inventory.filteredList[index],
                       isInventory: true,
                     );
                   },

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/models/cart.dart';
+import '../controllers/inventory.dart';
 import '../misc/enums.dart';
 import '../models/sales_order.dart';
 import '../models/product.dart' as model_product;
 import '../controllers/credit.dart' as controller_credit;
 import '../controllers/sales_order.dart' as controller_sales_order;
-import '../controllers/product.dart';
 
 class Credit extends StatefulWidget {
   const Credit({super.key, required this.creditOrder});
@@ -19,7 +19,7 @@ class Credit extends StatefulWidget {
 
 class _CreditState extends State<Credit> {
   final controller_credit.Credit _credit = Get.put(controller_credit.Credit());
-  final Product _product = Get.find<Product>();
+  final Inventory inventory = Get.find<Inventory>();
   final controller_sales_order.SalesOrder _salesOrder =
       Get.find<controller_sales_order.SalesOrder>();
 
@@ -255,7 +255,7 @@ class _CreditState extends State<Credit> {
                       if (textEditingValue.text == '') {
                         return const Iterable<model_product.Product>.empty();
                       }
-                      return _product.allProducts.where((
+                      return inventory.allProducts.where((
                         model_product.Product product,
                       ) {
                         return (product.name.toLowerCase().contains(

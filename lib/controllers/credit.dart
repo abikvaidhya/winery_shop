@@ -4,7 +4,7 @@ import 'package:winery_shop/misc/constants.dart';
 import '../misc/dependencies.dart';
 import '../models/product.dart';
 import '../models/sales_order.dart';
-import '../controllers/product.dart' as controller_product;
+import '../controllers/inventory.dart' as controller_inventory;
 
 class Credit extends GetxController {
   SB sb = SB.instance;
@@ -26,12 +26,12 @@ class Credit extends GetxController {
 
   // fetch product from product table and maintain a temporary credit cart
   assignProducts({required SalesOrder creditOrder}) {
-    final product = Get.find<controller_product.Product>();
+    final inventory = Get.find<controller_inventory.Inventory>();
 
     this.creditOrder(creditOrder);
 
     for (var key in creditOrder.products.keys) {
-      var tempProduct = product.allProducts.firstWhere(
+      var tempProduct = inventory.allProducts.firstWhere(
         (item) => item.name == key,
       );
       tempProduct.qty = creditOrder.products[key] ?? 1;

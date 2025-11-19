@@ -17,11 +17,11 @@ class SalesOrder extends StatefulWidget {
 
 class _SalesOrderState extends State<SalesOrder> {
   final _formKey = GlobalKey<FormState>();
-  sales_order_controller.SalesOrder orderController = Get.put(
+  sales_order_controller.SalesOrder salesOrder = Get.put(
     sales_order_controller.SalesOrder(),
   );
-  Cart cartController = Get.put(Cart());
-  Loyalty loyaltyController = Get.put(Loyalty());
+  Cart cart = Get.put(Cart());
+  Loyalty loyalty = Get.put(Loyalty());
 
   @override
   void dispose() {
@@ -34,12 +34,9 @@ class _SalesOrderState extends State<SalesOrder> {
 
   @override
   Widget build(BuildContext context) {
-    orderController.discountPerc.value.text = cartController.cart.value.discount
+    salesOrder.discountPerc.value.text = cart.cart.value.discount
         .toStringAsFixed(2);
-    orderController.discountAmount.value.text = cartController
-        .cart
-        .value
-        .discountAmount
+    salesOrder.discountAmount.value.text = cart.cart.value.discountAmount
         .toStringAsFixed(2);
 
     return Scaffold(
@@ -50,11 +47,11 @@ class _SalesOrderState extends State<SalesOrder> {
       appBar: AppBar(
         title: Text('Checkout'),
         centerTitle: true,
-        actions: (cartController.cart.value.products.isNotEmpty)
+        actions: (cart.cart.value.products.isNotEmpty)
             ? [
                 IconButton(
                   onPressed: () {
-                    cartController.clearCart();
+                    cart.clearCart();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: const Text('Cart cleared')),
                     );
@@ -67,7 +64,7 @@ class _SalesOrderState extends State<SalesOrder> {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 10.0),
         child: Obx(
-          () => orderController.processing.value
+          () => salesOrder.processing.value
               ? Center(child: CircularProgressIndicator())
               : Row(
                   spacing: 20,
@@ -75,7 +72,7 @@ class _SalesOrderState extends State<SalesOrder> {
                   children: [
                     ElevatedButton(
                       onPressed: () async {
-                        displayBottomSheet(cart: cartController.cart.value);
+                        displayBottomSheet(cart: cart.cart.value);
                       },
                       child: Text(
                         'Post Credit',
@@ -84,31 +81,23 @@ class _SalesOrderState extends State<SalesOrder> {
                     ),
                     ElevatedButton(
                       onPressed: () async {
-                        await orderController
-                            .confirmOrder(cart: cartController.cart.value)
+                        await salesOrder
+                            .confirmOrder(cart: cart.cart.value)
                             .then((response) async {
-                              if (loyaltyController.salesCustomer.value !=
-                                      null &&
-                                  cartController
-                                          .cart
-                                          .value
-                                          .discountAmount
-                                          .value ==
-                                      0.0) {
+                              if (loyalty.salesCustomer.value != null &&
+                                  cart.cart.value.discountAmount.value == 0.0) {
                                 // applying loyalty
-                                await loyaltyController
-                                    .updateCustomerSalesPoint()
-                                    .then((e) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: const Text(
-                                            'Yay! Order Completed!',
-                                          ),
-                                        ),
-                                      );
-                                    });
+                                await loyalty.updateCustomerSalesPoint().then((
+                                  e,
+                                ) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Text(
+                                        'Yay! Order Completed!',
+                                      ),
+                                    ),
+                                  );
+                                });
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
@@ -118,7 +107,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                   ),
                                 );
                               }
-                              cartController.clearCart();
+                              cart.clearCart();
                             })
                             .catchError((e) {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -146,7 +135,7 @@ class _SalesOrderState extends State<SalesOrder> {
               // cart items
               Obx(
                 () => ListView.separated(
-                  itemCount: cartController.cart.value.products.length,
+                  itemCount: cart.cart.value.products.length,
                   physics: NeverScrollableScrollPhysics(),
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
@@ -161,20 +150,15 @@ class _SalesOrderState extends State<SalesOrder> {
                       ),
                       hoverColor: Colors.brown,
                       title: Text(
-                        cartController
-                            .cart
-                            .value
-                            .products[index]
-                            .name
-                            .capitalizeFirst!,
+                        cart.cart.value.products[index].name.capitalizeFirst!,
                         style: TextStyle(fontSize: 20),
                       ),
                       subtitle: Text(
-                        'Per piece: ${cartController.cart.value.products[index].mrp.toStringAsFixed(2)}\nItem total: ${(cartController.cart.value.products[index].mrp * cartController.cart.value.products[index].qty).toStringAsFixed(2)}',
+                        'Per piece: ${cart.cart.value.products[index].mrp.toStringAsFixed(2)}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
                       ),
                       leading: IconButton(
-                        onPressed: () => cartController.removeItem(
-                          product: cartController.cart.value.products[index],
+                        onPressed: () => cart.removeItem(
+                          product: cart.cart.value.products[index],
                         ),
                         icon: Icon(Icons.delete),
                       ),
@@ -182,20 +166,18 @@ class _SalesOrderState extends State<SalesOrder> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           IconButton(
-                            onPressed: () => cartController.updateCart(
-                              product:
-                                  cartController.cart.value.products[index],
+                            onPressed: () => cart.updateCart(
+                              product: cart.cart.value.products[index],
                             ),
                             icon: Icon(Icons.add_circle_outline),
                           ),
                           Text(
-                            '${cartController.cart.value.products[index].qty}',
+                            '${cart.cart.value.products[index].qty}',
                             style: TextStyle(fontSize: 20),
                           ),
                           IconButton(
-                            onPressed: () => cartController.updateCart(
-                              product:
-                                  cartController.cart.value.products[index],
+                            onPressed: () => cart.updateCart(
+                              product: cart.cart.value.products[index],
                               add: false,
                             ),
                             icon: Icon(Icons.remove_circle_outline),
@@ -214,8 +196,8 @@ class _SalesOrderState extends State<SalesOrder> {
               // loyalty customer selection option
               Obx(
                 () =>
-                    (cartController.cart.value.netTotal >= 1100 &&
-                        cartController.cart.value.discountAmount.value == 0.0)
+                    (cart.cart.value.netTotal >= 1100 &&
+                        cart.cart.value.discountAmount.value == 0.0)
                     ? Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
@@ -229,9 +211,8 @@ class _SalesOrderState extends State<SalesOrder> {
                           children: [
                             Expanded(
                               child: Autocomplete<models_loyalty.Loyalty>(
-                                textEditingController:
-                                    loyaltyController.name.value,
-                                focusNode: loyaltyController.focusNode,
+                                textEditingController: loyalty.name.value,
+                                focusNode: loyalty.focusNode,
                                 optionsBuilder:
                                     (TextEditingValue textEditingValue) {
                                       if (textEditingValue.text == '') {
@@ -239,23 +220,22 @@ class _SalesOrderState extends State<SalesOrder> {
                                           models_loyalty.Loyalty
                                         >.empty();
                                       }
-                                      return loyaltyController.allLoyalties
-                                          .where((
-                                            models_loyalty.Loyalty customer,
-                                          ) {
-                                            return (customer.name
-                                                .toLowerCase()
-                                                .contains(
-                                                  textEditingValue.text
-                                                      .toLowerCase(),
-                                                ));
-                                          });
+                                      return loyalty.allLoyalties.where((
+                                        models_loyalty.Loyalty customer,
+                                      ) {
+                                        return (customer.name
+                                            .toLowerCase()
+                                            .contains(
+                                              textEditingValue.text
+                                                  .toLowerCase(),
+                                            ));
+                                      });
                                     },
                                 displayStringForOption:
                                     (models_loyalty.Loyalty customer) =>
                                         customer.name,
                                 onSelected: (models_loyalty.Loyalty selection) {
-                                  loyaltyController.salesCustomer = selection
+                                  loyalty.salesCustomer = selection
                                       .obs; // set selected customer for loyalty bonus
 
                                   debugPrint(
@@ -263,25 +243,25 @@ class _SalesOrderState extends State<SalesOrder> {
                                   );
 
                                   // clearing discount to enable loyalty
-                                  orderController.discountPerc.value.text =
-                                      '0.0';
-                                  cartController.cart.value.discount(0.0);
-                                  orderController.discountAmount.value.text =
-                                      '0.0';
-                                  cartController.cart.value.discountAmount(0.0);
+                                  salesOrder.discountPerc.value.text = '0.0';
+                                  cart.cart.value.discount(0.0);
+                                  salesOrder.discountAmount.value.text = '0.0';
+                                  cart.cart.value.discountAmount(0.0);
 
-                                  cartController.updateTotal();
-                                  orderController.discountAmount.value.text =
-                                      cartController.cart.value.discountAmount
-                                          .toStringAsFixed(1);
+                                  cart.updateTotal();
+                                  salesOrder.discountAmount.value.text = cart
+                                      .cart
+                                      .value
+                                      .discountAmount
+                                      .toStringAsFixed(1);
                                 },
                               ),
                             ),
-                            if (loyaltyController.salesCustomer.value != null)
+                            if (loyalty.salesCustomer.value != null)
                               IconButton(
                                 onPressed: () {
-                                  loyaltyController.salesCustomer(null);
-                                  loyaltyController.name.value.clear();
+                                  loyalty.salesCustomer(null);
+                                  loyalty.name.value.clear();
                                 },
                                 icon: Icon(Icons.remove_circle_outline),
                               ),
@@ -302,7 +282,7 @@ class _SalesOrderState extends State<SalesOrder> {
                     children: [
                       Obx(
                         () => Text(
-                          '${cartController.cart.value.products.length} item(s)',
+                          '${cart.cart.value.products.length} item(s)',
                           style: TextStyle(fontSize: 20),
                         ),
                       ),
@@ -325,23 +305,23 @@ class _SalesOrderState extends State<SalesOrder> {
                               child: Obx(
                                 () => TextFormField(
                                   onTap: () {
-                                    orderController.discountPerc.value.clear();
-                                    orderController.discountAmount.value
-                                        .clear();
+                                    salesOrder.discountPerc.value.clear();
+                                    salesOrder.discountAmount.value.clear();
                                   },
-                                  enabled: !orderController.processing.value,
-                                  controller:
-                                      orderController.discountPerc.value,
+                                  enabled:
+                                      !salesOrder.processing.value &&
+                                      cart.cart.value.total >= 4500,
+                                  controller: salesOrder.discountPerc.value,
                                   keyboardType: TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      orderController.discountPerc.value.text =
+                                      salesOrder.discountPerc.value.text =
                                           '0.0';
                                     } else if (!value.isNum ||
                                         double.parse(value) < 0) {
-                                      orderController.discountPerc.value.text =
+                                      salesOrder.discountPerc.value.text =
                                           '0.0';
                                       return 'Invalid number!';
                                     }
@@ -349,74 +329,52 @@ class _SalesOrderState extends State<SalesOrder> {
                                   },
                                   onFieldSubmitted: (value) {
                                     if (_formKey.currentState!.validate()) {
-                                      // check if discount percentage is not too high
-                                      if (double.parse(value) <= 2) {
-                                        cartController.cart.value.discount(
+                                      // check discount policy
+                                      if (cart.checkDiscountPolicy(
+                                        perc: double.parse(value),
+                                      )) {
+                                        cart.cart.value.discount(
                                           double.parse(value),
                                         );
                                       } else {
-                                        orderController
-                                                .discountPerc
-                                                .value
-                                                .text =
+                                        salesOrder.discountPerc.value.text =
                                             '0.0';
-                                        cartController.cart.value.discount(0.0);
-                                        orderController
-                                                .discountAmount
-                                                .value
-                                                .text =
+                                        cart.cart.value.discount(0.0);
+                                        salesOrder.discountAmount.value.text =
                                             '0.0';
-                                        cartController.cart.value
-                                            .discountAmount(0.0);
+                                        cart.cart.value.discountAmount(0.0);
                                       }
 
-                                      cartController.updateTotal();
-                                      orderController
-                                          .discountAmount
-                                          .value
-                                          .text = cartController
-                                          .cart
-                                          .value
-                                          .discountAmount
-                                          .toStringAsFixed(1);
+                                      cart.updateTotal();
+                                      salesOrder.discountAmount.value.text =
+                                          cart.cart.value.discountAmount
+                                              .toStringAsFixed(1);
                                     }
                                   },
                                   onTapOutside: (value) {
                                     if (_formKey.currentState!.validate()) {
                                       double tempDisc = double.parse(
-                                        orderController.discountPerc.value.text,
+                                        salesOrder.discountPerc.value.text,
                                       );
 
-                                      // check if discount percentage is not too high
-                                      if (tempDisc <= 2) {
-                                        cartController.cart.value.discount(
-                                          tempDisc,
-                                        );
+                                      // check discount policy
+                                      if (cart.checkDiscountPolicy(
+                                        perc: tempDisc,
+                                      )) {
+                                        cart.cart.value.discount(tempDisc);
                                       } else {
-                                        orderController
-                                                .discountPerc
-                                                .value
-                                                .text =
+                                        salesOrder.discountPerc.value.text =
                                             '0.0';
-                                        cartController.cart.value.discount(0.0);
-                                        orderController
-                                                .discountAmount
-                                                .value
-                                                .text =
+                                        cart.cart.value.discount(0.0);
+                                        salesOrder.discountAmount.value.text =
                                             '0.0';
-                                        cartController.cart.value
-                                            .discountAmount(0.0);
+                                        cart.cart.value.discountAmount(0.0);
                                       }
 
-                                      cartController.updateTotal();
-                                      orderController
-                                          .discountAmount
-                                          .value
-                                          .text = cartController
-                                          .cart
-                                          .value
-                                          .discountAmount
-                                          .toStringAsFixed(1);
+                                      cart.updateTotal();
+                                      salesOrder.discountAmount.value.text =
+                                          cart.cart.value.discountAmount
+                                              .toStringAsFixed(1);
                                     }
                                   },
                                   textAlign: TextAlign.end,
@@ -440,29 +398,23 @@ class _SalesOrderState extends State<SalesOrder> {
                               child: Obx(
                                 () => TextFormField(
                                   onTap: () {
-                                    orderController.discountPerc.value.clear();
-                                    orderController.discountAmount.value
-                                        .clear();
+                                    salesOrder.discountPerc.value.clear();
+                                    salesOrder.discountAmount.value.clear();
                                   },
-                                  enabled: !orderController.processing.value,
-                                  controller:
-                                      orderController.discountAmount.value,
+                                  enabled:
+                                      !salesOrder.processing.value &&
+                                      cart.cart.value.total >= 4500,
+                                  controller: salesOrder.discountAmount.value,
                                   keyboardType: TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
-                                      orderController
-                                              .discountAmount
-                                              .value
-                                              .text =
+                                      salesOrder.discountAmount.value.text =
                                           '0.0';
                                     } else if (!value.isNum ||
                                         double.parse(value) < 0) {
-                                      orderController
-                                              .discountAmount
-                                              .value
-                                              .text =
+                                      salesOrder.discountAmount.value.text =
                                           '0.0';
                                       return 'Invalid number!';
                                     }
@@ -472,95 +424,65 @@ class _SalesOrderState extends State<SalesOrder> {
                                     if (_formKey.currentState!.validate()) {
                                       double discPerc =
                                           ((double.parse(value) /
-                                              cartController
-                                                  .cart
-                                                  .value
-                                                  .netTotal
-                                                  .value) *
+                                              cart.cart.value.netTotal.value) *
                                           100);
 
-                                      // check if discount percentage is not too high
-                                      if (discPerc <= 2) {
-                                        orderController
-                                            .discountPerc
-                                            .value
-                                            .text = discPerc.toStringAsFixed(
-                                          1,
-                                        );
-                                        cartController.cart.value.discount(
+                                      // check discount policy
+                                      if (cart.checkDiscountPolicy(
+                                        perc: discPerc,
+                                      )) {
+                                        // remove restrictions for cart with PODs
+                                        salesOrder.discountPerc.value.text =
+                                            discPerc.toStringAsFixed(1);
+                                        cart.cart.value.discount(
                                           double.parse(
-                                            orderController
-                                                .discountPerc
-                                                .value
-                                                .text,
+                                            salesOrder.discountPerc.value.text,
                                           ),
                                         );
                                       } else {
-                                        orderController
-                                                .discountPerc
-                                                .value
-                                                .text =
+                                        salesOrder.discountPerc.value.text =
                                             '0.0';
-                                        cartController.cart.value.discount(0.0);
-                                        orderController
-                                                .discountAmount
-                                                .value
-                                                .text =
+                                        cart.cart.value.discount(0.0);
+                                        salesOrder.discountAmount.value.text =
                                             '0.0';
-                                        cartController.cart.value
-                                            .discountAmount(0.0);
+                                        cart.cart.value.discountAmount(0.0);
                                       }
-                                      cartController.updateTotal();
+                                      cart.updateTotal();
                                     }
                                   },
                                   onTapOutside: (value) {
                                     if (_formKey.currentState!.validate()) {
                                       double discPerc =
                                           ((double.parse(
-                                                orderController
+                                                salesOrder
                                                     .discountAmount
                                                     .value
                                                     .text,
                                               ) /
-                                              cartController
-                                                  .cart
-                                                  .value
-                                                  .netTotal
-                                                  .value) *
+                                              cart.cart.value.netTotal.value) *
                                           100);
 
-                                      // check if discount percentage is not too high
-                                      if (discPerc <= 2) {
-                                        orderController
-                                            .discountPerc
-                                            .value
-                                            .text = (discPerc).toStringAsFixed(
-                                          1,
-                                        );
-                                        cartController.cart.value.discount(
+                                      // check discount policy
+                                      if (cart.checkDiscountPolicy(
+                                        perc: discPerc,
+                                      )) {
+                                        // remove restrictions for cart with PODs
+                                        salesOrder.discountPerc.value.text =
+                                            discPerc.toStringAsFixed(1);
+                                        cart.cart.value.discount(
                                           double.parse(
-                                            orderController
-                                                .discountPerc
-                                                .value
-                                                .text,
+                                            salesOrder.discountPerc.value.text,
                                           ),
                                         );
                                       } else {
-                                        orderController
-                                                .discountPerc
-                                                .value
-                                                .text =
+                                        salesOrder.discountPerc.value.text =
                                             '0.0';
-                                        cartController.cart.value.discount(0.0);
-                                        orderController
-                                                .discountAmount
-                                                .value
-                                                .text =
+                                        cart.cart.value.discount(0.0);
+                                        salesOrder.discountAmount.value.text =
                                             '0.0';
-                                        cartController.cart.value
-                                            .discountAmount(0.0);
+                                        cart.cart.value.discountAmount(0.0);
                                       }
-                                      cartController.updateTotal();
+                                      cart.updateTotal();
                                     }
                                   },
                                   textAlign: TextAlign.end,
@@ -586,7 +508,7 @@ class _SalesOrderState extends State<SalesOrder> {
                         ),
                         child: Obx(
                           () => Text(
-                            'Rs. ${cartController.cart.value.netTotal.toStringAsFixed(2)} /-  ',
+                            'Rs. ${cart.cart.value.netTotal.toStringAsFixed(2)} /-  ',
                             textAlign: TextAlign.end,
                             style: TextStyle(
                               fontSize: 48,
@@ -598,7 +520,7 @@ class _SalesOrderState extends State<SalesOrder> {
 
                       Obx(
                         () => Text(
-                          '(${(cartController.cart.value.grossTotal * 1.13).toStringAsFixed(2)}/-)',
+                          '(${(cart.cart.value.grossTotal * 1.13).toStringAsFixed(2)}/-)',
                           style: TextStyle(fontSize: 12),
                         ),
                       ),
@@ -617,9 +539,9 @@ class _SalesOrderState extends State<SalesOrder> {
                       // remarks
                       Obx(
                         () => RadioGroup<Remarks>(
-                          groupValue: orderController.payment.value,
+                          groupValue: salesOrder.payment.value,
                           onChanged: (Remarks? value) {
-                            orderController.payment(value);
+                            salesOrder.payment(value);
                           },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -637,14 +559,13 @@ class _SalesOrderState extends State<SalesOrder> {
                                 title: TextFormField(
                                   maxLength: 15,
                                   readOnly:
-                                      orderController.payment.value !=
+                                      salesOrder.payment.value !=
                                       Remarks.others,
                                   controller:
-                                      orderController.remarksController.value,
+                                      salesOrder.remarksController.value,
                                   onTap: () {
-                                    orderController.remarksController.value
-                                        .clear();
-                                    orderController.payment(Remarks.others);
+                                    salesOrder.remarksController.value.clear();
+                                    salesOrder.payment(Remarks.others);
                                   },
                                   keyboardType: TextInputType.text,
                                   decoration: InputDecoration(
@@ -667,19 +588,17 @@ class _SalesOrderState extends State<SalesOrder> {
                       // location
                       Obx(
                         () => RadioGroup<Type>(
-                          groupValue: orderController.type.value,
+                          groupValue: salesOrder.type.value,
                           onChanged: (Type? value) {
-                            orderController.type(value);
+                            salesOrder.type(value);
                             switch (value) {
                               case Type.lc:
-                                orderController.typeController.value.text =
-                                    'lc';
+                                salesOrder.typeController.value.text = 'lc';
                               case Type.delivery:
-                                orderController.typeController.value.text =
+                                salesOrder.typeController.value.text =
                                     'delivery';
                               default:
-                                orderController.typeController.value.text =
-                                    'store';
+                                salesOrder.typeController.value.text = 'store';
                             }
                           },
                           child: Column(
@@ -808,7 +727,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                         ),
                                       );
-                                      cartController.clearCart();
+                                      this.cart.clearCart();
                                     })
                                     .catchError((e) {
                                       ScaffoldMessenger.of(

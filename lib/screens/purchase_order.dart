@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/models/purchase_order.dart';
-import '../controllers/inventory.dart' as controller_inventory;
 import '../models/dealer.dart';
 import '../models/product.dart' as model_product;
 import '../models/purchase_order.dart' as model_purchase_order;
@@ -29,16 +29,14 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
   controller_purchase_order.PurchaseOrder purchaseOrder = Get.put(
     controller_purchase_order.PurchaseOrder(),
   );
+  Inventory inventory = Get.find<Inventory>();
   controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
-  controller_inventory.Inventory inventory = Get.put(
-    controller_inventory.Inventory(),
-  );
 
   @override
   void initState() {
     super.initState();
     if (widget.purchaseOrder == null) {
-      inventory.fetchAllProducts();
+      inventory.fetchProducts();
     } else {
       debugPrint(
         '>> bill number: ${purchaseOrder.purchaseOrder.value.billNumber}',
@@ -99,7 +97,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     super.dispose();
     Get.delete<controller_purchase_order.PurchaseOrder>();
     Get.delete<controller_dealer.Dealer>();
-    Get.delete<controller_inventory.Inventory>();
+    // Get.delete<controller_inventory.Inventory>();
   }
 
   @override
@@ -141,7 +139,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                   .items
                                   .isNotEmpty) {
                                 await purchaseOrder
-                                    .postSummary(isPod: widget.isPods,isSnacks:widget.isSnacks)
+                                    .postSummary(
+                                      isPod: widget.isPods,
+                                      isSnacks: widget.isSnacks,
+                                    )
                                     .then((e) {
                                       ScaffoldMessenger.of(
                                         context,
@@ -830,7 +831,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               model_product.Product
                             >.empty();
                           }
-                          return inventory.filteredList.where((
+                          return inventory.allProducts.where((
                             model_product.Product product,
                           ) {
                             return (product.name.toLowerCase().contains(

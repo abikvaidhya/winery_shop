@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/product.dart';
+import 'package:winery_shop/controllers/inventory.dart';
 import '../product_list.dart';
 
 class CategoryTile extends StatefulWidget {
@@ -13,14 +13,14 @@ class CategoryTile extends StatefulWidget {
 }
 
 class _CategoryTileState extends State<CategoryTile> {
-  Product productController = Get.find<Product>();
+  Inventory inventory = Get.find<Inventory>();
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        productController.searchController.value.clear();
-        productController.fetchProducts(query: widget.category);
+        inventory.searchController.value.clear();
+        inventory.fetchProducts(query: widget.category);
         Get.to(() => ProductList(productQuery: widget.category));
       },
       child: Container(

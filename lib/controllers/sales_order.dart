@@ -287,6 +287,59 @@ class SalesOrder extends GetxController {
     createSummary();
   }
 
+  // post sales order as credit
+  Future<bool> createCreditOrder({
+    required Cart cart,
+    required String custDetail,
+  }) async {
+    processing(true);
+    try {
+      Map<String, int> products = {}; // credit products
+
+      for (var product in cart.products) {
+        products[product.name] = product.qty;
+      }
+
+      // credit products
+      if (products.isNotEmpty) {
+        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
+          id: -1,
+          products: products,
+          grossTotal:
+              (cart.grossTotal.value) + (0.13 * (cart.grossTotal.value)),
+          total: cart.total.value,
+          discount: cart.discount.value,
+          // discount perc
+          netTotal: (cart.total.value) - (cart.discountAmount.value),
+          remarks: (payment.value == Remarks.others)
+              ? remarksController.value.text
+              : payment.value.name,
+          type: typeController.value.text,
+          userId: sb.supabase.client.auth.currentUser!.id,
+          createdAt: DateTime.now(),
+        );
+
+        Map<String, dynamic> creditSalesOrders = sales_order_model.orderToJson(
+          order,
+        );
+        creditSalesOrders.addAll({'customer_detail': custDetail});
+
+        // post credit sales order
+        await sb.supabase.client
+            .from(constants.creditSalesOrders)
+            .insert(creditSalesOrders)
+            .catchError((e) => throw e);
+      }
+    } catch (e) {
+      debugPrint('>> error placing credit order: ${e.toString()}');
+      rethrow;
+    } finally {
+      processing(false);
+    }
+    updateStock(cart: cart);
+    return true;
+  }
+
   // post sales order
   Future<bool> confirmOrder({required Cart cart}) async {
     processing(true);
@@ -406,59 +459,6 @@ class SalesOrder extends GetxController {
       }
     } catch (e) {
       debugPrint('>> error placing order: ${e.toString()}');
-      rethrow;
-    } finally {
-      processing(false);
-    }
-    updateStock(cart: cart);
-    return true;
-  }
-
-  // post sales order as credit
-  Future<bool> createCreditOrder({
-    required Cart cart,
-    required String custDetail,
-  }) async {
-    processing(true);
-    try {
-      Map<String, int> products = {}; // credit products
-
-      for (var product in cart.products) {
-        products[product.name] = product.qty;
-      }
-
-      // credit products
-      if (products.isNotEmpty) {
-        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
-          id: -1,
-          products: products,
-          grossTotal:
-              (cart.grossTotal.value) + (0.13 * (cart.grossTotal.value)),
-          total: cart.total.value,
-          discount: cart.discount.value,
-          // discount perc
-          netTotal: (cart.total.value) - (cart.discountAmount.value),
-          remarks: (payment.value == Remarks.others)
-              ? remarksController.value.text
-              : payment.value.name,
-          type: typeController.value.text,
-          userId: sb.supabase.client.auth.currentUser!.id,
-          createdAt: DateTime.now(),
-        );
-
-        Map<String, dynamic> creditSalesOrders = sales_order_model.orderToJson(
-          order,
-        );
-        creditSalesOrders.addAll({'customer_detail': custDetail});
-
-        // post credit sales order
-        await sb.supabase.client
-            .from(constants.creditSalesOrders)
-            .insert(creditSalesOrders)
-            .catchError((e) => throw e);
-      }
-    } catch (e) {
-      debugPrint('>> error placing credit order: ${e.toString()}');
       rethrow;
     } finally {
       processing(false);

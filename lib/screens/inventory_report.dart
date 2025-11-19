@@ -19,11 +19,11 @@ class _InventoryReportState extends State<InventoryReport> {
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
   Categories categories = Get.find<Categories>();
 
-  @override
-  void initState() {
-    super.initState();
-    inventory.fetchAllProducts();
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   inventory.fetchAllProducts();
+  // }
 
   @override
   void dispose() {
@@ -164,6 +164,12 @@ class _InventoryReportState extends State<InventoryReport> {
             icon: Icon(Icons.filter_alt_outlined),
           ),
         ],
+      ),
+      floatingActionButton: CircleAvatar(
+        child: IconButton(
+          onPressed: inventory.fetchAllProducts,
+          icon: Icon(Icons.refresh),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0),

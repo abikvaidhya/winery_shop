@@ -17,14 +17,23 @@ class Inventory extends GetxController {
       dealer = TextEditingController().obs,
       stock = TextEditingController().obs;
   RxBool loading = true.obs, processing = false.obs;
-  RxList<product_model.Product> allProduct = <product_model.Product>[].obs,
+  RxList<product_model.Product> allProducts = <product_model.Product>[].obs,
       filteredList = <product_model.Product>[].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
   Rx<Category?> selectedCategory = null.obs;
+  Rx<TextEditingController> searchController =
+      TextEditingController().obs; // search textbox controller
 
+  // @override
+  // onInit() {
+  //   super.onInit();
+  //   fetchAllProducts();
+  // }
+
+  // get all products
   fetchAllProducts() async {
     loading(true);
-    allProduct.clear();
+    allProducts.clear();
     filteredList.clear();
 
     debugPrint('>> getting all products');
@@ -32,33 +41,73 @@ class Inventory extends GetxController {
       await sb.supabase.client
           .from(products)
           .select()
-          // .order('stock', ascending: true)
           .then((val) {
-            allProduct(
+            allProducts(
               val.map((e) => product_model.Product.fromJson(e)).toList(),
             );
           })
           .catchError((e) => throw e);
     } catch (e) {
-      allProduct.clear();
+      allProducts.clear();
       filteredList.clear();
       debugPrint('>> error getting all products');
     } finally {
       loading(false);
     }
 
-    if (allProduct.isNotEmpty) {
-      filteredList(allProduct);
+    if (allProducts.isNotEmpty) {
+      filteredList(allProducts);
       sortList();
+    }
+  }
+
+  // fetch product as user's query
+  Future<void> fetchProducts({String? query, bool isCategory = true}) async {
+    loading(true);
+    List<product_model.Product> tempList = <product_model.Product>[];
+    tempList.clear();
+
+    try {
+      if (query != null) {
+        await sb.supabase.client
+            .from(products)
+            .select()
+            .like('name', '%${searchController.value.text}%')
+            .filter((isCategory) ? 'type' : 'dealer', 'eq', query)
+            .then((val) {
+              tempList.addAll(
+                val.map((e) => product_model.Product.fromJson(e)).toList(),
+              );
+            })
+            .catchError((e) => throw e);
+      } else {
+        await sb.supabase.client
+            .from(products)
+            .select()
+            .ilike('name', '%${searchController.value.text}%')
+            .then((val) {
+              tempList.addAll(
+                val.map((e) => product_model.Product.fromJson(e)).toList(),
+              );
+            })
+            .catchError((e) => throw e);
+      }
+      debugPrint('>> ${products.length} product found');
+    } catch (e) {
+      debugPrint('>> error getting products: ${e.toString()}');
+    } finally {
+      filteredList(tempList);
+      sortList();
+      loading(false);
     }
   }
 
   filterList() {
     if (selectedCategory.value == null) {
-      filteredList(allProduct);
+      filteredList(allProducts);
     } else {
       filteredList(
-        allProduct
+        allProducts
             .where((e) => e.category == selectedCategory.value!.name)
             .toList(),
       );
