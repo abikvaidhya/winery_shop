@@ -24,12 +24,6 @@ class Inventory extends GetxController {
   Rx<TextEditingController> searchController =
       TextEditingController().obs; // search textbox controller
 
-  // @override
-  // onInit() {
-  //   super.onInit();
-  //   fetchAllProducts();
-  // }
-
   // get all products
   fetchAllProducts() async {
     loading(true);
@@ -69,30 +63,48 @@ class Inventory extends GetxController {
 
     try {
       if (query != null) {
-        await sb.supabase.client
-            .from(products)
-            .select()
-            .like('name', '%${searchController.value.text}%')
-            .filter((isCategory) ? 'type' : 'dealer', 'eq', query)
-            .then((val) {
-              tempList.addAll(
-                val.map((e) => product_model.Product.fromJson(e)).toList(),
-              );
-            })
-            .catchError((e) => throw e);
+        tempList.addAll(
+          allProducts.where(
+            (p) =>
+                p.name.toLowerCase().contains(
+                  searchController.value.text.toLowerCase(),
+                ) &&
+                (isCategory
+                    ? p.category.toLowerCase().contains(query.toLowerCase())
+                    : p.dealer.toLowerCase().contains(query.toLowerCase())),
+          ),
+        );
+        // await sb.supabase.client
+        //     .from(products)
+        //     .select()
+        //     .like('name', '%${searchController.value.text}%')
+        //     .filter((isCategory) ? 'type' : 'dealer', 'eq', query)
+        //     .then((val) {
+        //       tempList.addAll(
+        //         val.map((e) => product_model.Product.fromJson(e)).toList(),
+        //       );
+        //     })
+        //     .catchError((e) => throw e);
       } else {
-        await sb.supabase.client
-            .from(products)
-            .select()
-            .ilike('name', '%${searchController.value.text}%')
-            .then((val) {
-              tempList.addAll(
-                val.map((e) => product_model.Product.fromJson(e)).toList(),
-              );
-            })
-            .catchError((e) => throw e);
+        tempList.addAll(
+          allProducts.where(
+            (p) => p.name.toLowerCase().contains(
+              searchController.value.text.toLowerCase(),
+            ),
+          ),
+        );
+        // await sb.supabase.client
+        //     .from(products)
+        //     .select()
+        //     .ilike('name', '%${searchController.value.text}%')
+        //     .then((val) {
+        //       tempList.addAll(
+        //         val.map((e) => product_model.Product.fromJson(e)).toList(),
+        //       );
+        //     })
+        //     .catchError((e) => throw e);
       }
-      debugPrint('>> ${products.length} product found');
+      debugPrint('>> ${tempList.length} product found');
     } catch (e) {
       debugPrint('>> error getting products: ${e.toString()}');
     } finally {

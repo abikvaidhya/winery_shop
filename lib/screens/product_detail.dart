@@ -21,16 +21,19 @@ class _ProductDetailState extends State<ProductDetail> {
   Inventory inventory = Get.find<Inventory>();
   Categories categories = Get.find<Categories>();
   controller_dealer.Dealer dealer = Get.find<controller_dealer.Dealer>();
+  RxBool includeVat = false.obs;
 
   @override
   void initState() {
     super.initState();
+
     dealer.getDealers(
       isPods: widget.product == null
           ? false
           : widget.product!.category.toLowerCase() == 'pods',
     );
     setItem();
+    includeVat(widget.product == null ? false : widget.product!.includeVat);
   }
 
   setItem() {
@@ -113,6 +116,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                     inventory.landingPrice.value.text,
                                   ),
                                   mrp: double.parse(inventory.mrp.value.text),
+                                  includeVat: includeVat.value,
                                 ),
                               )
                               .then((e) {
@@ -147,6 +151,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                     inventory.landingPrice.value.text,
                                   ),
                                   mrp: double.parse(inventory.mrp.value.text),
+                                  includeVat: includeVat.value,
                                 ),
                               )
                               .then((e) {
@@ -191,6 +196,7 @@ class _ProductDetailState extends State<ProductDetail> {
           child: Column(
             spacing: 20,
             children: [
+              // name
               Row(
                 spacing: 10,
                 children: [
@@ -224,6 +230,8 @@ class _ProductDetailState extends State<ProductDetail> {
                   ),
                 ],
               ),
+
+              // landing price (cog)
               Row(
                 spacing: 10,
                 children: [
@@ -269,6 +277,7 @@ class _ProductDetailState extends State<ProductDetail> {
                 ],
               ),
 
+              // vat added price (selling price)
               Row(
                 spacing: 10,
                 children: [
@@ -284,6 +293,7 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                       child: Obx(
                         () => TextFormField(
+                          enabled: includeVat.value,
                           onTap: () {
                             inventory.retailPrice.value.text =
                                 (double.parse(
@@ -318,8 +328,18 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                     ),
                   ),
+                  Obx(
+                    () => Checkbox(
+                      value: includeVat.value,
+                      onChanged: (bool? newValue) {
+                        includeVat(newValue);
+                      },
+                    ),
+                  ),
                 ],
               ),
+
+              // selling price
               Row(
                 spacing: 10,
                 children: [
@@ -357,6 +377,8 @@ class _ProductDetailState extends State<ProductDetail> {
                   ),
                 ],
               ),
+
+              // product category
               Row(
                 spacing: 10,
                 children: [
@@ -403,6 +425,8 @@ class _ProductDetailState extends State<ProductDetail> {
                   ),
                 ],
               ),
+
+              // product dealer
               Row(
                 spacing: 10,
                 children: [
@@ -447,6 +471,8 @@ class _ProductDetailState extends State<ProductDetail> {
                   ),
                 ],
               ),
+
+              // stock count
               Row(
                 spacing: 10,
                 children: [

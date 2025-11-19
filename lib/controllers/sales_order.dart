@@ -344,12 +344,14 @@ class SalesOrder extends GetxController {
   Future<bool> confirmOrder({required Cart cart}) async {
     processing(true);
     try {
+      double grossWo = 0.0, netWo = 0.0, discountWo = 0.0; // wo summary
       double grossPods = 0.0, netPods = 0.0, discountPods = 0.0; // pods summary
       double grossSnacks = 0.0,
           netSnacks = 0.0,
           discountSnacks = 0.0; // snacks summary
 
       Map<String, int> products = {}; // normal products
+      Map<String, int> productsWo = {}; // products without
       Map<String, int> pods = {}; // pods
       Map<String, int> snacks = {}; // snacks
 
@@ -367,11 +369,18 @@ class SalesOrder extends GetxController {
           netPods += product.qty * product.mrp;
         }
         // normal products
-        else {
+        else if (!product.includeVat) {
+          productsWo[product.name] = product.qty;
+          grossWo += product.qty * product.retailPrice;
+          netWo += product.qty * product.mrp;
+        } else {
           products[product.name] = product.qty;
         }
       }
 
+      discountWo =
+          ((double.parse(discountPerc.value.text) / 100) *
+          netWo); // Wo discount value
       discountPods =
           ((double.parse(discountPerc.value.text) / 100) *
           netPods); // pod discount value
@@ -404,6 +413,31 @@ class SalesOrder extends GetxController {
         // post normal order
         await sb.supabase.client
             .from(constants.salesOrders)
+            .insert(sales_order_model.orderToJson(order))
+            .catchError((e) => throw e);
+      }
+
+      // wo normal products
+      if (productsWo.isNotEmpty) {
+        sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
+          id: -1,
+          products: productsWo,
+          grossTotal: grossWo,
+          total: netWo,
+          discount: cart.discount.value,
+          // discount perc
+          netTotal: netWo,
+          remarks: (payment.value == Remarks.others)
+              ? remarksController.value.text
+              : payment.value.name,
+          type: typeController.value.text,
+          userId: sb.supabase.client.auth.currentUser!.id,
+          createdAt: DateTime.now(),
+        );
+
+        // post wo order
+        await sb.supabase.client
+            .from(constants.salesOrdersWo)
             .insert(sales_order_model.orderToJson(order))
             .catchError((e) => throw e);
       }

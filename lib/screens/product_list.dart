@@ -162,11 +162,8 @@ class _ProductListState extends State<ProductList> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                product.searchController.value
-                                    .clear();
-                                product.filteredList(
-                                  product.allProducts,
-                                );
+                                product.searchController.value.clear();
+                                product.filteredList(product.allProducts);
                               },
                               icon: Icon(Icons.clear),
                             ),
@@ -176,16 +173,18 @@ class _ProductListState extends State<ProductList> {
                               product.filteredList(
                                 product.allProducts
                                     .where(
-                                      (e) => e.name.toLowerCase().contains(
-                                        value.trim().toLowerCase(),
-                                      ),
+                                      (e) =>
+                                          e.name.toLowerCase().contains(
+                                            value.trim().toLowerCase(),
+                                          ) &&
+                                          e.category.contains(
+                                            widget.productQuery,
+                                          ),
                                     )
                                     .toList(),
                               );
                             } else {
-                              product.filteredList(
-                                product.allProducts,
-                              );
+                              product.filteredList(product.allProducts);
                             }
                           },
                         ),

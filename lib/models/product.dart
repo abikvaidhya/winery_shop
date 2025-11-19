@@ -7,6 +7,7 @@ class Product {
   String name = '', dealer = '', category = '';
   double retailPrice = 0.0, mrp = 0.0;
   DateTime restocked = DateTime.now();
+  bool includeVat = true;
 
   Product({
     required this.id,
@@ -17,6 +18,7 @@ class Product {
     required this.category,
     required this.retailPrice,
     required this.mrp,
+    required this.includeVat,
   });
 
   Product.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,7 @@ class Product {
     category = json['type'] ?? '';
     retailPrice = double.parse(json['retail'].toString());
     mrp = double.parse(json['mrp'].toString());
+    includeVat = (json['VAT'] ?? false);
   }
 
   Map<String, dynamic> toJson() {
@@ -39,6 +42,7 @@ class Product {
     product['stock'] = stock.toString();
     product['dealer'] = dealer.toString();
     product['type'] = category.toString();
+    product['VAT'] = includeVat.toString();
 
     return product;
   }
