@@ -1,29 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:universal_platform/universal_platform.dart';
-import 'package:winery_shop/screens/assets.dart';
-import 'package:winery_shop/screens/assets_report.dart';
-import 'package:winery_shop/screens/components/qr.dart';
-import 'package:winery_shop/screens/loyalty_management.dart';
-import 'package:winery_shop/screens/dealer.dart';
+import 'package:winery_shop/screens/components/home_drawer.dart';
 import 'package:winery_shop/screens/sales_order.dart';
-import 'package:winery_shop/screens/saving.dart';
-import 'profit_loss_report.dart';
-import '../screens/purchase_order_report.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart' as controller_inventory;
-import '../screens/expense.dart';
-import '../screens/expense_report.dart';
-import '../screens/sales_order_report.dart';
 import '../models/category.dart';
 import '../screens/components/category_tile.dart';
 import '../screens/components/products_tile.dart';
-import '../screens/purchase_order.dart';
-import '../screens/inventory.dart';
-import '../screens/inventory_report.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
-import 'login.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -39,8 +24,8 @@ class _HomeState extends State<Home> {
     controller_inventory.Inventory(),
     permanent: true,
   );
-  Categories categoriesController = Get.put(Categories(), permanent: true);
-  Cart cartController = Get.put(Cart(), permanent: true);
+  Categories categories = Get.put(Categories(), permanent: true);
+  Cart cart = Get.put(Cart(), permanent: true);
 
   @override
   void initState() {
@@ -53,7 +38,7 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: Obx(
-        () => (cartController.cart.value.products.isNotEmpty)
+        () => (cart.cart.value.products.isNotEmpty)
             ? IconButton(
                 onPressed: () => Get.to(() => SalesOrder()),
                 icon: Icon(Icons.shopping_cart, size: 35),
@@ -65,236 +50,14 @@ class _HomeState extends State<Home> {
         centerTitle: true,
         actions: [
           Obx(
-            () => (cartController.cart.value.products.isNotEmpty)
-                ? Text('Cart Total: ${cartController.cart.value.netTotal}')
+            () => (cart.cart.value.products.isNotEmpty)
+                ? Text('Cart Total: ${cart.cart.value.netTotal}')
                 : SizedBox.shrink(),
           ),
           SizedBox(width: 15),
         ],
       ),
-      drawer: SafeArea(
-        child: Drawer(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                SizedBox(height: 10),
-                ListTile(
-                  leading: IconButton(
-                    onPressed: () {
-                      Qr().showQR();
-                    },
-                    icon: Icon(Icons.qr_code),
-                  ),
-                  trailing: IconButton(
-                    onPressed: () {
-                      categoriesController.fetchAllCategories();
-                      inventory.fetchAllProducts();
-                    },
-                    icon: Icon(Icons.refresh),
-                  ),
-                  title: Text(
-                    sb.auth.currentUser!.email
-                        .toString()
-                        .replaceAll('@winery.com', '')
-                        .capitalizeFirst!,
-                  ),
-                ),
-
-                Divider(),
-                Text('Inventory'),
-                Divider(indent: 20, endIndent: 20),
-                ListTile(
-                  title: Text('Inventory'),
-                  trailing: Icon(Icons.edit),
-                  onTap: () => Get.to(() => Inventory()),
-                ),
-                ListTile(
-                  title: Text('Inventory Report'),
-                  trailing: Icon(Icons.line_axis_sharp),
-                  onTap: () => Get.to(() => InventoryReport()),
-                ),
-                ListTile(
-                  title: Text('Customer Loyalty'),
-                  trailing: Icon(Icons.people),
-                  onTap: () => Get.to(() => LoyaltyManagement()),
-                ),
-
-                Divider(),
-                Text('Purchase Orders'),
-                Divider(indent: 20, endIndent: 20),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Purchase Order'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => PurchaseOrder()),
-                  ),
-                ListTile(
-                  title: Text('Purchase Order Report'),
-                  trailing: Icon(Icons.line_axis_sharp),
-                  onTap: () => Get.to(() => PurchaseOrderReport()),
-                ),
-
-                Divider(),
-                Text('Sales Orders'),
-                Divider(indent: 20, endIndent: 20),
-                ListTile(
-                  title: Text('Sales Order Report'),
-                  trailing: Icon(Icons.point_of_sale_sharp),
-                  onTap: () => Get.to(() => SalesOrderReport()),
-                ),
-                ListTile(
-                  title: Text('Credit Sales Order Report'),
-                  trailing: Icon(Icons.point_of_sale_sharp),
-                  onTap: () => Get.to(() => SalesOrderReport(isCredit: true)),
-                ),
-
-                Divider(),
-                Text('PODs'),
-                Divider(indent: 20, endIndent: 20),
-                ListTile(
-                  title: Text('Sales Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => SalesOrderReport(isPods: true)),
-                ),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Purchase Order'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => PurchaseOrder(isPods: true)),
-                  ),
-                ListTile(
-                  title: Text('Purchase Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => PurchaseOrderReport(isPods: true)),
-                ),
-
-                Divider(),
-                Text('Snacks'),
-                Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('Sales Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () => Get.to(() => SalesOrderReport(isSnacks: true)),
-                ),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Purchase Order'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => PurchaseOrder(isSnacks: true)),
-                  ),
-                ListTile(
-                  title: Text('Purchase Order Report'),
-                  trailing: Icon(Icons.auto_graph),
-                  onTap: () =>
-                      Get.to(() => PurchaseOrderReport(isSnacks: true)),
-                ),
-
-                Divider(),
-                Text('Dealer'),
-                Divider(indent: 20, endIndent: 20),
-
-                ListTile(
-                  title: Text('Dealers'),
-                  trailing: Icon(Icons.factory_outlined),
-                  onTap: () => Get.to(() => Dealer()),
-                ),
-
-                Divider(),
-                Text('Expenses'),
-                Divider(indent: 20, endIndent: 20),
-
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Expense'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => Expense()),
-                  ),
-                ListTile(
-                  title: Text('Expense Report'),
-                  trailing: Icon(Icons.line_axis_sharp),
-                  onTap: () => Get.to(() => ExpensesReport()),
-                ),
-
-                Divider(),
-                Text('Assets'),
-                Divider(indent: 20, endIndent: 20),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Current Assets'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => Assets(isFixed: false)),
-                  ),
-                ListTile(
-                  title: Text('Current Assets Report'),
-                  trailing: Icon(Icons.line_axis_sharp),
-                  onTap: () => Get.to(() => AssetsReport(isFixed: false)),
-                ),
-                if (UniversalPlatform.isDesktopOrWeb)
-                  ListTile(
-                    title: Text('Fixed Assets'),
-                    trailing: Icon(Icons.add),
-                    onTap: () => Get.to(() => Assets(isFixed: true)),
-                  ),
-                ListTile(
-                  title: Text('Fixed Assets Report'),
-                  trailing: Icon(Icons.line_axis_sharp),
-                  onTap: () => Get.to(() => AssetsReport(isFixed: true)),
-                ),
-
-                // Divider(indent: 20, endIndent: 20),
-                // if (UniversalPlatform.isDesktopOrWeb)
-                //   ListTile(
-                //     title: Text('Debit Note'),
-                //     trailing: Icon(Icons.add),
-                //     onTap: () => Get.to(() => Expense()),
-                //   ),
-                // if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                //   ListTile(
-                //     title: Text('Debit Note History'),
-                //     trailing: Icon(Icons.assignment_return),
-                //     onTap: () => Get.to(() => Expense()),
-                //   ),
-                Divider(),
-                Text('Savings'),
-                Divider(indent: 20, endIndent: 20),
-                ListTile(
-                  title: Text('Savings'),
-                  trailing: Icon(Icons.add),
-                  onTap: () => Get.to(() => Saving()),
-                ),
-
-                // ListTile(
-                //   title: Text('Savings Report'),
-                //   trailing: Icon(Icons.auto_graph),
-                //   onTap: () => Get.to(() => Saving()),
-                // ),
-                Divider(),
-                Text('Profit/Loss'),
-                Divider(indent: 20, endIndent: 20),
-                ListTile(
-                  title: Text('P/L Report'),
-                  onTap: () => Get.to(() => ProfitLossReport()),
-                ),
-                ListTile(
-                  title: Text('P/L Report (PODs)'),
-                  onTap: () => Get.to(() => ProfitLossReport(isPods: true)),
-                ),
-                Divider(),
-
-                ListTile(
-                  title: Text('Logout'),
-                  onTap: () {
-                    SB.instance.supabase.client.auth.signOut();
-                    Get.offAll(() => Login());
-                  },
-                  trailing: Icon(Icons.logout),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      drawer: SafeArea(child: Drawer(child: HomeDrawer())),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: SingleChildScrollView(
@@ -324,12 +87,22 @@ class _HomeState extends State<Home> {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 inventory.searchController.value.clear();
                                 inventory.filteredList.clear();
+                                // inventory.fetchAllProducts();
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          onChanged: (v) {
+                          onFieldSubmitted: (v) {
                             if (v.trim().isNotEmpty) {
+                              inventory.fetchProducts();
+                            } else {
+                              inventory.filteredList.clear();
+                            }
+                          },
+                          onTapOutside: (v) {
+                            if (inventory.searchController.value.text
+                                .trim()
+                                .isNotEmpty) {
                               inventory.fetchProducts();
                             } else {
                               inventory.filteredList.clear();
@@ -346,7 +119,7 @@ class _HomeState extends State<Home> {
               Obx(
                 () =>
                     inventory.loading.value ||
-                        categoriesController.loadingCategories.value
+                        categories.loadingCategories.value
                     ? Center(child: CircularProgressIndicator())
                     : inventory.searchController.value.text.isNotEmpty
                     ? ListView.separated(
@@ -365,7 +138,9 @@ class _HomeState extends State<Home> {
                     : Wrap(
                         alignment: WrapAlignment.center,
                         children: [
-                          for (Category i in categoriesController.categories)
+                          for (Category i in categories.categories.where(
+                            (cat) => cat.show,
+                          ))
                             CategoryTile(category: i.name),
                         ],
                       ),

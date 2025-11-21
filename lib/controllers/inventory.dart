@@ -49,30 +49,33 @@ class Inventory extends GetxController {
       loading(false);
     }
 
-    if (allProducts.isNotEmpty) {
-      filteredList(allProducts);
-      sortList();
-    }
+    // if (allProducts.isNotEmpty) {
+    //   filteredList(allProducts);
+    //   sortList();
+    // }
   }
 
   // fetch product as user's query
   Future<void> fetchProducts({String? query, bool isCategory = true}) async {
     loading(true);
-    List<product_model.Product> tempList = <product_model.Product>[];
-    tempList.clear();
+    // List<product_model.Product> tempList = <product_model.Product>[];
+    // tempList.clear();
+    filteredList.clear();
 
     try {
       if (query != null) {
-        tempList.addAll(
-          allProducts.where(
-            (p) =>
-                p.name.toLowerCase().contains(
-                  searchController.value.text.toLowerCase(),
-                ) &&
-                (isCategory
-                    ? p.category.toLowerCase().contains(query.toLowerCase())
-                    : p.dealer.toLowerCase().contains(query.toLowerCase())),
-          ),
+        filteredList.addAll(
+          allProducts
+              .where(
+                (p) =>
+                    p.name.toLowerCase().contains(
+                      searchController.value.text.toLowerCase(),
+                    ) &&
+                    (isCategory
+                        ? p.category.toLowerCase().contains(query.toLowerCase())
+                        : p.dealer.toLowerCase().contains(query.toLowerCase())),
+              )
+              .toList(),
         );
         // await sb.supabase.client
         //     .from(products)
@@ -86,12 +89,14 @@ class Inventory extends GetxController {
         //     })
         //     .catchError((e) => throw e);
       } else {
-        tempList.addAll(
-          allProducts.where(
-            (p) => p.name.toLowerCase().contains(
-              searchController.value.text.toLowerCase(),
-            ),
-          ),
+        filteredList.addAll(
+          allProducts
+              .where(
+                (p) => p.name.toLowerCase().contains(
+                  searchController.value.text.toLowerCase(),
+                ),
+              )
+              .toList(),
         );
         // await sb.supabase.client
         //     .from(products)
@@ -104,12 +109,12 @@ class Inventory extends GetxController {
         //     })
         //     .catchError((e) => throw e);
       }
-      debugPrint('>> ${tempList.length} product found');
+      debugPrint('>> ${filteredList.length} product found');
     } catch (e) {
       debugPrint('>> error getting products: ${e.toString()}');
     } finally {
-      filteredList(tempList);
-      sortList();
+      // filteredList(tempList);
+      // sortList();
       loading(false);
     }
   }
@@ -187,6 +192,8 @@ class Inventory extends GetxController {
       debugPrint('>> error updating product: ${e.toString()}');
       rethrow;
     } finally {
+      await fetchAllProducts();
+      fetchProducts();
       processing(false);
     }
     return true;

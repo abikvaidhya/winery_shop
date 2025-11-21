@@ -66,8 +66,7 @@ class _InventoryState extends State<Inventory> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                inventory.searchController.value
-                                    .clear();
+                                inventory.searchController.value.clear();
                                 inventory.filteredList.clear();
                               },
                               icon: Icon(Icons.clear),
@@ -88,21 +87,23 @@ class _InventoryState extends State<Inventory> {
               ),
 
               Obx(
-                () => ListView.separated(
-                  padding: EdgeInsets.only(bottom: 20),
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: inventory.filteredList.length,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return ProductsTile(
-                      product: inventory.filteredList[index],
-                      isInventory: true,
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 20);
-                  },
-                ),
+                () => (inventory.loading.value)
+                    ? Center(child: CircularProgressIndicator())
+                    : ListView.separated(
+                        padding: EdgeInsets.only(bottom: 20),
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: inventory.filteredList.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ProductsTile(
+                            product: inventory.filteredList[index],
+                            isInventory: true,
+                          );
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return SizedBox(height: 20);
+                        },
+                      ),
               ),
             ],
           ),

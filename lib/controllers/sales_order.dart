@@ -394,14 +394,17 @@ class SalesOrder extends GetxController {
           id: -1,
           products: products,
           grossTotal:
-              (cart.grossTotal.value - (grossPods + grossSnacks)) +
-              (0.13 * (cart.grossTotal.value - (grossPods + grossSnacks))),
-          total: cart.total.value - (netPods + netSnacks),
+              (cart.grossTotal.value - (grossPods + grossSnacks + grossWo)) +
+              (0.13 *
+                  (cart.grossTotal.value -
+                      (grossPods + grossSnacks + grossWo))),
+          total: cart.total.value - (netPods + netSnacks + netWo),
           discount: cart.discount.value,
           // discount perc
           netTotal:
-              (cart.total.value - (netPods + netSnacks)) -
-              (cart.discountAmount.value - (discountPods + discountSnacks)),
+              (cart.total.value - (netPods + netSnacks + netWo)) -
+              (cart.discountAmount.value -
+                  (discountPods + discountSnacks + discountWo)),
           remarks: (payment.value == Remarks.others)
               ? remarksController.value.text
               : payment.value.name,

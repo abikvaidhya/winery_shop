@@ -163,11 +163,14 @@ class _ProductListState extends State<ProductList> {
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
                                 product.searchController.value.clear();
-                                product.filteredList(product.allProducts);
+                                product.fetchProducts(
+                                  query: widget.productQuery,
+                                );
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
+                          // onFieldSubmitted: (value){},
                           onChanged: (value) {
                             if (value.trim().isNotEmpty) {
                               product.filteredList(
@@ -184,7 +187,49 @@ class _ProductListState extends State<ProductList> {
                                     .toList(),
                               );
                             } else {
-                              product.filteredList(product.allProducts);
+                              product.fetchProducts(query: widget.productQuery);
+                            }
+                          },
+                          onFieldSubmitted: (value) {
+                            if (value.trim().isNotEmpty) {
+                              product.filteredList(
+                                product.allProducts
+                                    .where(
+                                      (e) =>
+                                          e.name.toLowerCase().contains(
+                                            value.trim().toLowerCase(),
+                                          ) &&
+                                          e.category.contains(
+                                            widget.productQuery,
+                                          ),
+                                    )
+                                    .toList(),
+                              );
+                            } else {
+                              product.fetchProducts(query: widget.productQuery);
+                            }
+                          },
+                          onTapOutside: (value) {
+                            if (product.searchController.value.text
+                                .trim()
+                                .isNotEmpty) {
+                              product.filteredList(
+                                product.allProducts
+                                    .where(
+                                      (e) =>
+                                          e.name.toLowerCase().contains(
+                                            product.searchController.value.text
+                                                .trim()
+                                                .toLowerCase(),
+                                          ) &&
+                                          e.category.contains(
+                                            widget.productQuery,
+                                          ),
+                                    )
+                                    .toList(),
+                              );
+                            } else {
+                              product.fetchProducts(query: widget.productQuery);
                             }
                           },
                         ),
