@@ -25,11 +25,15 @@ class Credit extends GetxController {
   RxBool processing = false.obs;
 
   // fetch product from product table and maintain a temporary credit cart
-  assignProducts({required SalesOrder creditOrder}) {
+  assignProducts({required SalesOrder creditOrder}) async {
     final inventory = Get.find<controller_inventory.Inventory>();
 
     this.creditOrder(creditOrder);
 
+    if (inventory.allProducts.isEmpty) {
+      await inventory.fetchAllProducts();
+    }
+    
     for (var key in creditOrder.products.keys) {
       var tempProduct = inventory.allProducts.firstWhere(
         (item) => item.name == key,

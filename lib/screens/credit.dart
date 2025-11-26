@@ -45,11 +45,77 @@ class _CreditState extends State<Credit> {
           IconButton(icon: Icon(Icons.add), onPressed: _displayBottomSheet),
         ],
       ),
+      bottomNavigationBar: // save credit
+      (!_credit.creditOrder.value.paid)
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  Obx(
+                    () => (_credit.processing.value)
+                        ? Center(child: CircularProgressIndicator())
+                        : ElevatedButton(
+                            onPressed: () {
+                              _credit
+                                  .updateCredit()
+                                  .then((response) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Text(
+                                          'Credit order updated!',
+                                        ),
+                                      ),
+                                    );
+                                    Get.back();
+                                  })
+                                  .catchError((e) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Error! ${e.toString()}'),
+                                      ),
+                                    );
+                                  });
+                            },
+                            child: Row(
+                              spacing: 10,
+                              children: [
+                                Icon(Icons.save),
+                                Text('Save', style: TextStyle()),
+                              ],
+                            ),
+                          ),
+                  ),
+
+                  // migrate credit to sales order
+                  Obx(
+                    () => (_salesOrder.processing.value)
+                        ? Center(child: CircularProgressIndicator())
+                        : ElevatedButton(
+                            onPressed: _confirmSalesOrder,
+                            child: Row(
+                              spacing: 10,
+                              children: [
+                                Icon(Icons.done_all, color: Colors.green),
+                                Text(
+                                  'Complete Order',
+                                  style: TextStyle(color: Colors.green),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            )
+          : null,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0),
         child: Column(
           spacing: 10,
           children: [
+            // header
             Obx(
               () => Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -68,6 +134,7 @@ class _CreditState extends State<Credit> {
 
             // credit order items
             Expanded(
+              flex: 2,
               child: Obx(
                 () => ListView.builder(
                   shrinkWrap: true,
@@ -118,101 +185,73 @@ class _CreditState extends State<Credit> {
             ),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: 10,
+                Text('Total amount: ', style: TextStyle(fontSize: 20)),
+                Obx(
+                  () => Text(
+                    'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                  ),
+                ),
+                Text('/-', style: TextStyle(fontSize: 20)),
+              ],
+            ),
+
+            // remarks/payment section
+            Expanded(
+              child: Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 20,
                   children: [
-                    Row(
-                      children: [
-                        Text('Total amount: ', style: TextStyle(fontSize: 20)),
-                        Obx(
-                          () => Text(
-                            'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
+                    Obx(
+                      () => RadioGroup<Remarks>(
+                        groupValue: _salesOrder.payment.value,
+                        onChanged: (Remarks? value) {
+                          _salesOrder.payment(value);
+                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Remarks', style: TextStyle(fontSize: 18)),
+                            ListTile(
+                              title: const Text('Cash'),
+                              leading: Radio<Remarks>(value: Remarks.cash),
                             ),
-                          ),
+                            ListTile(
+                              title: const Text('FonePay'),
+                              leading: Radio<Remarks>(value: Remarks.fonepay),
+                            ),
+                            ListTile(
+                              title: TextFormField(
+                                maxLength: 15,
+                                readOnly:
+                                    _salesOrder.payment.value != Remarks.others,
+                                controller: _salesOrder.remarksController.value,
+                                onTap: () {
+                                  _salesOrder.remarksController.value.clear();
+                                  _salesOrder.payment(Remarks.others);
+                                },
+                                keyboardType: TextInputType.text,
+                                decoration: InputDecoration(
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 15,
+                                  ),
+                                  hintText: 'cash 200',
+                                  hintStyle: TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                              leading: Radio<Remarks>(value: Remarks.others),
+                            ),
+                          ],
                         ),
-                        Text('/-', style: TextStyle(fontSize: 20)),
-                      ],
-                    ),
-
-                    // save credit
-                    if (!_credit.creditOrder.value.paid)
-                      Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Obx(
-                            () => (_credit.processing.value)
-                                ? Center(child: CircularProgressIndicator())
-                                : ElevatedButton(
-                                    onPressed: () {
-                                      _credit
-                                          .updateCredit()
-                                          .then((response) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: const Text(
-                                                  'Credit order updated!',
-                                                ),
-                                              ),
-                                            );
-                                            Get.back();
-                                          })
-                                          .catchError((e) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  'Error! ${e.toString()}',
-                                                ),
-                                              ),
-                                            );
-                                          });
-                                    },
-                                    child: Row(
-                                      spacing: 10,
-                                      children: [
-                                        Icon(Icons.save),
-                                        Text('Save', style: TextStyle()),
-                                      ],
-                                    ),
-                                  ),
-                          ),
-
-                          // migrate credit to sales order
-                          Obx(
-                            () => (_salesOrder.processing.value)
-                                ? Center(child: CircularProgressIndicator())
-                                : ElevatedButton(
-                                    onPressed: _confirmSalesOrder,
-                                    child: Row(
-                                      spacing: 10,
-                                      children: [
-                                        Icon(
-                                          Icons.done_all,
-                                          color: Colors.green,
-                                        ),
-                                        Text(
-                                          'Complete Order',
-                                          style: TextStyle(color: Colors.green),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                          ),
-                        ],
                       ),
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
             SizedBox(height: 20),
           ],
@@ -464,8 +503,8 @@ class _CreditState extends State<Credit> {
           discount: 0.0.obs,
           discountAmount: 0.0.obs,
         );
-        _salesOrder.remarksController.value.text = 'cleared';
-        _salesOrder.payment(Remarks.others);
+        _salesOrder.remarksController.value.text = Remarks.credit.name;
+        _salesOrder.payment(Remarks.credit);
         _salesOrder.typeController.value.text = 'store';
 
         await _salesOrder

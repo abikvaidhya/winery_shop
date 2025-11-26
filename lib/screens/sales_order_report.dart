@@ -41,6 +41,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
     );
   }
 
+  // calendar
   show() async {
     await showDateRangePicker(
           context: context,
@@ -438,6 +439,20 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 minTileHeight: 50,
                                 onTap: () {
                                   if (widget.isCredit) {
+                                    salesOrder.payment(
+                                      getRemark(
+                                        salesOrder
+                                            .filteredSalesOrders[orderIndex]
+                                            .remarks,
+                                      ),
+                                    );
+                                    if (salesOrder.payment.value ==
+                                        Remarks.others) {
+                                      salesOrder.remarksController.value.text =
+                                          salesOrder
+                                              .filteredSalesOrders[orderIndex]
+                                              .remarks;
+                                    }
                                     Get.to(
                                       () => Credit(
                                         creditOrder: salesOrder
