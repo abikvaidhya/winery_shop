@@ -11,6 +11,7 @@ import '../dealer.dart';
 import '../expense.dart';
 import '../expense_report.dart';
 import '../inventory_report.dart';
+import '../inventory.dart' as screen_inventory;
 import '../login.dart';
 import '../loyalty_management.dart';
 import '../profit_loss_report.dart';
@@ -49,7 +50,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
             trailing: IconButton(
               onPressed: () {
                 categories.fetchAllCategories();
-                inventory.fetchAllProducts();
+                inventory.resetInventory(fetch: true);
                 Get.back();
               },
               icon: Icon(Icons.refresh),
@@ -81,12 +82,16 @@ class _HomeDrawerState extends State<HomeDrawer> {
           ListTile(
             title: Text('Inventory'),
             trailing: Icon(Icons.edit),
-            onTap: () => Get.to(() => Inventory()),
+            onTap: () => Get.to(
+              () => screen_inventory.Inventory(),
+            )!.whenComplete(() => inventory.resetInventory()),
           ),
           ListTile(
             title: Text('Inventory Report'),
             // trailing: Icon(Icons.line_axis_sharp),
-            onTap: () => Get.to(() => InventoryReport()),
+            onTap: () => Get.to(
+              () => InventoryReport(),
+            )!.whenComplete(() => inventory.resetInventory()),
           ),
 
           // customer loyalty

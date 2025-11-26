@@ -85,9 +85,7 @@ class _HomeState extends State<Home> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                inventory.searchController.value.clear();
-                                inventory.filteredList.clear();
-                                // inventory.fetchAllProducts();
+                                inventory.resetInventory(fetch: true);
                               },
                               icon: Icon(Icons.clear),
                             ),
@@ -96,7 +94,7 @@ class _HomeState extends State<Home> {
                             if (v.trim().isNotEmpty) {
                               inventory.fetchProducts();
                             } else {
-                              inventory.filteredList.clear();
+                              inventory.resetInventory();
                             }
                           },
                           onTapOutside: (v) {
@@ -105,7 +103,7 @@ class _HomeState extends State<Home> {
                                 .isNotEmpty) {
                               inventory.fetchProducts();
                             } else {
-                              inventory.filteredList.clear();
+                              inventory.resetInventory();
                             }
                           },
                         ),
@@ -141,7 +139,7 @@ class _HomeState extends State<Home> {
                           for (Category i in categories.categories.where(
                             (cat) => cat.show,
                           ))
-                            CategoryTile(category: i.name),
+                            CategoryTile(category: i),
                         ],
                       ),
               ),

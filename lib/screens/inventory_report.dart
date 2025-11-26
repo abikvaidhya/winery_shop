@@ -19,17 +19,18 @@ class _InventoryReportState extends State<InventoryReport> {
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
   Categories categories = Get.find<Categories>();
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   inventory.fetchAllProducts();
-  // }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      inventory.filterList();
+    });
+  }
 
   @override
-  void dispose() {
-    // TODO: implement dispose
+  dispose() {
     super.dispose();
-    Get.delete<Inventory>();
+    Get.delete<controller_dealer.Dealer>();
   }
 
   _showSortSheet() {

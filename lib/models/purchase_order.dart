@@ -47,7 +47,7 @@ class PurchaseOrder {
     items = extractPurchaseOrderItemItems(json['items']);
     createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     paymentDate = DateTime.parse(utcToNepaliString(json['payment_date']));
-    paid = bool.parse((json['payment'] ?? '--').toString());
+    paid = bool.parse((json['paid'] ?? '--').toString());
   }
 
   Map<String, dynamic> toJson() {

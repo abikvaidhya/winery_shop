@@ -23,8 +23,12 @@ class _DealerTileState extends State<DealerTile> {
     return ListTile(
       onTap: () {
         inventory.searchController.value.clear();
-        inventory.fetchProducts(query: widget.dealer.name, isCategory: false);
-        Get.to(() => ProductList(productQuery: widget.dealer.name));
+        inventory.selectedDealer = widget.dealer.obs;
+        inventory.fetchProducts();
+
+        Get.to(
+          () => ProductList(productQuery: widget.dealer.name),
+        )!.whenComplete(() => inventory.selectedDealer = null.obs);
       },
       title: SizedBox(
         height: 100,

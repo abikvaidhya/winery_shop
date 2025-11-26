@@ -20,8 +20,8 @@ class _InventoryState extends State<Inventory> {
 
   @override
   void dispose() {
+    // TODO: implement dispose
     super.dispose();
-    inventory.filteredList.clear();
     Get.delete<controller_dealer.Dealer>();
   }
 

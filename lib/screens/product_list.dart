@@ -17,13 +17,13 @@ class ProductList extends StatefulWidget {
 
 class _ProductListState extends State<ProductList> {
   final searchKey = GlobalKey<FormState>();
-  Inventory product = Get.find<Inventory>();
+  Inventory inventory = Get.find<Inventory>();
   controller_cart.Cart cart = Get.find<controller_cart.Cart>();
 
   @override
   void dispose() {
-    product.searchController.value.clear();
-    product.filteredList.clear();
+    inventory.searchController.value.clear();
+    inventory.filteredList.clear();
     super.dispose();
   }
 
@@ -44,12 +44,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        product.filterBy(Filter.mrpAsc);
-                        product.sortList();
+                        inventory.filterBy(Filter.mrpAsc);
+                        inventory.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (product.filterBy.value != Filter.mrpAsc)
+                        (inventory.filterBy.value != Filter.mrpAsc)
                             ? Icons.check_box_outline_blank
                             : Icons.check_box,
                       ),
@@ -60,12 +60,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        product.filterBy(Filter.mrpDesc);
-                        product.sortList();
+                        inventory.filterBy(Filter.mrpDesc);
+                        inventory.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (product.filterBy.value != Filter.mrpDesc)
+                        (inventory.filterBy.value != Filter.mrpDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -76,12 +76,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        product.filterBy(Filter.retailAsc);
-                        product.sortList();
+                        inventory.filterBy(Filter.retailAsc);
+                        inventory.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (product.filterBy.value != Filter.retailAsc)
+                        (inventory.filterBy.value != Filter.retailAsc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -92,12 +92,12 @@ class _ProductListState extends State<ProductList> {
                   Obx(
                     () => ListTile(
                       onTap: () {
-                        product.filterBy(Filter.retailDesc);
-                        product.sortList();
+                        inventory.filterBy(Filter.retailDesc);
+                        inventory.sortList();
                         Get.back();
                       },
                       leading: Icon(
-                        (product.filterBy.value != Filter.retailDesc)
+                        (inventory.filterBy.value != Filter.retailDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
@@ -153,7 +153,7 @@ class _ProductListState extends State<ProductList> {
                       child: Form(
                         key: searchKey,
                         child: TextFormField(
-                          controller: product.searchController.value,
+                          controller: inventory.searchController.value,
                           decoration: InputDecoration(
                             hintText: 'Item name',
                             labelText: 'Search',
@@ -162,74 +162,25 @@ class _ProductListState extends State<ProductList> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                product.searchController.value.clear();
-                                product.fetchProducts(
-                                  query: widget.productQuery,
-                                );
+                                inventory.resetInventory();
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          // onFieldSubmitted: (value){},
-                          onChanged: (value) {
-                            if (value.trim().isNotEmpty) {
-                              product.filteredList(
-                                product.allProducts
-                                    .where(
-                                      (e) =>
-                                          e.name.toLowerCase().contains(
-                                            value.trim().toLowerCase(),
-                                          ) &&
-                                          e.category.contains(
-                                            widget.productQuery,
-                                          ),
-                                    )
-                                    .toList(),
-                              );
-                            } else {
-                              product.fetchProducts(query: widget.productQuery);
-                            }
-                          },
                           onFieldSubmitted: (value) {
                             if (value.trim().isNotEmpty) {
-                              product.filteredList(
-                                product.allProducts
-                                    .where(
-                                      (e) =>
-                                          e.name.toLowerCase().contains(
-                                            value.trim().toLowerCase(),
-                                          ) &&
-                                          e.category.contains(
-                                            widget.productQuery,
-                                          ),
-                                    )
-                                    .toList(),
-                              );
+                              inventory.fetchProducts();
                             } else {
-                              product.fetchProducts(query: widget.productQuery);
+                              inventory.resetInventory();
                             }
                           },
                           onTapOutside: (value) {
-                            if (product.searchController.value.text
+                            if (inventory.searchController.value.text
                                 .trim()
                                 .isNotEmpty) {
-                              product.filteredList(
-                                product.allProducts
-                                    .where(
-                                      (e) =>
-                                          e.name.toLowerCase().contains(
-                                            product.searchController.value.text
-                                                .trim()
-                                                .toLowerCase(),
-                                          ) &&
-                                          e.category.contains(
-                                            widget.productQuery,
-                                          ),
-                                    )
-                                    .toList(),
-                              );
+                              inventory.fetchProducts();
                             } else {
-                              product.fetchProducts(query: widget.productQuery);
+                              inventory.resetInventory();
                             }
                           },
                         ),
@@ -244,15 +195,15 @@ class _ProductListState extends State<ProductList> {
                 ],
               ),
               Obx(
-                () => product.loading.value
+                () => inventory.loading.value
                     ? Center(child: CircularProgressIndicator())
                     : ListView.separated(
                         physics: NeverScrollableScrollPhysics(),
-                        itemCount: product.filteredList.length,
+                        itemCount: inventory.filteredList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
                           return ProductsTile(
-                            product: product.filteredList[index],
+                            product: inventory.filteredList[index],
                           );
                         },
                         separatorBuilder: (BuildContext context, int index) {

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/models/dealer.dart';
 import '../models/category.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
@@ -21,6 +22,7 @@ class Inventory extends GetxController {
       filteredList = <product_model.Product>[].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
   Rx<Category?> selectedCategory = null.obs;
+  Rx<Dealer?> selectedDealer = null.obs;
   Rx<TextEditingController> searchController =
       TextEditingController().obs; // search textbox controller
 
@@ -36,9 +38,10 @@ class Inventory extends GetxController {
           .from(products)
           .select()
           .then((val) {
-            allProducts(
+            allProducts.addAll(
               val.map((e) => product_model.Product.fromJson(e)).toList(),
             );
+            debugPrint('>> ${allProducts.length} products in total');
           })
           .catchError((e) => throw e);
     } catch (e) {
@@ -48,86 +51,155 @@ class Inventory extends GetxController {
     } finally {
       loading(false);
     }
-
-    // if (allProducts.isNotEmpty) {
-    //   filteredList(allProducts);
-    //   sortList();
-    // }
   }
 
   // fetch product as user's query
-  Future<void> fetchProducts({String? query, bool isCategory = true}) async {
+  Future<void> fetchProducts() async {
     loading(true);
-    // List<product_model.Product> tempList = <product_model.Product>[];
-    // tempList.clear();
     filteredList.clear();
 
     try {
-      if (query != null) {
-        filteredList.addAll(
-          allProducts
-              .where(
-                (p) =>
-                    p.name.toLowerCase().contains(
-                      searchController.value.text.toLowerCase(),
-                    ) &&
-                    (isCategory
-                        ? p.category.toLowerCase().contains(query.toLowerCase())
-                        : p.dealer.toLowerCase().contains(query.toLowerCase())),
-              )
-              .toList(),
-        );
-        // await sb.supabase.client
-        //     .from(products)
-        //     .select()
-        //     .like('name', '%${searchController.value.text}%')
-        //     .filter((isCategory) ? 'type' : 'dealer', 'eq', query)
-        //     .then((val) {
-        //       tempList.addAll(
-        //         val.map((e) => product_model.Product.fromJson(e)).toList(),
-        //       );
-        //     })
-        //     .catchError((e) => throw e);
-      } else {
-        filteredList.addAll(
-          allProducts
-              .where(
-                (p) => p.name.toLowerCase().contains(
-                  searchController.value.text.toLowerCase(),
-                ),
-              )
-              .toList(),
-        );
-        // await sb.supabase.client
-        //     .from(products)
-        //     .select()
-        //     .ilike('name', '%${searchController.value.text}%')
-        //     .then((val) {
-        //       tempList.addAll(
-        //         val.map((e) => product_model.Product.fromJson(e)).toList(),
-        //       );
-        //     })
-        //     .catchError((e) => throw e);
+      // for dealer section
+      if (selectedDealer.value != null) {
+        if (searchController.value.text.isNotEmpty) {
+          debugPrint(
+            '>> dealer(${selectedDealer.value!.name}) + search(${searchController.value.text})',
+          );
+          await sb.supabase.client
+              .from(products)
+              .select()
+              .ilike('name', '%${searchController.value.text}%')
+              .filter('dealer', 'eq', selectedDealer.value!.name)
+              .then((val) {
+                filteredList(
+                  val.map((e) => product_model.Product.fromJson(e)).toList(),
+                );
+              })
+              .catchError((e) => throw e);
+          // filteredList.addAll(
+          //   allProducts
+          //       .where(
+          //         (p) =>
+          //             p.name.toString().isCaseInsensitiveContainsAny(
+          //               searchController.value.text,
+          //             ) &&
+          //             p.dealer == selectedDealer.value!.name,
+          //       )
+          //       .toList(),
+          // );
+        } else {
+          debugPrint('>> dealer(${selectedDealer.value!.name})');
+          await sb.supabase.client
+              .from(products)
+              .select()
+              // .like('name', '%${searchController.value.text}%')
+              .filter('dealer', 'eq', selectedDealer.value!.name)
+              .then((val) {
+                filteredList(
+                  val.map((e) => product_model.Product.fromJson(e)).toList(),
+                );
+              })
+              .catchError((e) => throw e);
+          filteredList.addAll(
+            allProducts
+                .where((p) => p.dealer == selectedDealer.value!.name)
+                .toList(),
+          );
+        }
       }
-      debugPrint('>> ${filteredList.length} product found');
+      // for category section
+      else if (selectedCategory.value != null) {
+        if (searchController.value.text.isNotEmpty) {
+          debugPrint(
+            '>> category(${selectedCategory.value!.name}) + search(${searchController.value.text})',
+          );
+          await sb.supabase.client
+              .from(products)
+              .select()
+              .ilike('name', '%${searchController.value.text}%')
+              .filter('type', 'eq', selectedCategory.value!.name)
+              .then((val) {
+                filteredList(
+                  val.map((e) => product_model.Product.fromJson(e)).toList(),
+                );
+              })
+              .catchError((e) => throw e);
+          // filteredList.addAll(
+          //   allProducts
+          //       .where(
+          //         (p) =>
+          //             p.name.toString().isCaseInsensitiveContainsAny(
+          //               searchController.value.text,
+          //             ) &&
+          //             p.category == selectedCategory.value!.name,
+          //       )
+          //       .toList(),
+          // );
+        } else {
+          debugPrint('>> category(${selectedCategory.value!.name})');
+          await sb.supabase.client
+              .from(products)
+              .select()
+              .filter('type', 'eq', selectedCategory.value!.name)
+              .then((val) {
+                filteredList(
+                  val.map((e) => product_model.Product.fromJson(e)).toList(),
+                );
+              })
+              .catchError((e) => throw e);
+          filteredList.addAll(
+            allProducts
+                .where((p) => p.dealer == selectedDealer.value!.name)
+                .toList(),
+          );
+          // filteredList.addAll(
+          //   allProducts
+          //       .where((p) => p.category == selectedCategory.value!.name)
+          //       .toList(),
+          // );
+        }
+      }
+      // normal search section
+      else {
+        debugPrint('>> search(${searchController.value.text})');
+        await sb.supabase.client
+            .from(products)
+            .select()
+            .ilike('name', '%${searchController.value.text}%')
+            .then((val) {
+              filteredList(
+                val.map((e) => product_model.Product.fromJson(e)).toList(),
+              );
+            })
+            .catchError((e) => throw e);
+        // filteredList.addAll(
+        //   allProducts
+        //       .where(
+        //         (p) => p.name.toString().isCaseInsensitiveContainsAny(
+        //           searchController.value.text,
+        //         ),
+        //       )
+        //       .toList(),
+        // );
+      }
     } catch (e) {
       debugPrint('>> error getting products: ${e.toString()}');
     } finally {
       // filteredList(tempList);
       // sortList();
+      debugPrint('>> ${filteredList.length} product found');
+      debugPrint('>> ${allProducts.length} products in total');
       loading(false);
     }
   }
 
   filterList() {
     if (selectedCategory.value == null) {
-      filteredList(allProducts);
+      filteredList.value = allProducts;
     } else {
-      filteredList(
-        allProducts
-            .where((e) => e.category == selectedCategory.value!.name)
-            .toList(),
-      );
+      filteredList.value = allProducts
+          .where((e) => e.category == selectedCategory.value!.name)
+          .toList();
     }
     sortList();
   }
@@ -150,6 +222,16 @@ class Inventory extends GetxController {
     }
 
     filteredList.refresh();
+  }
+
+  resetInventory({bool fetch = false}) async {
+    searchController.value.clear(); // reset search controller
+    if (fetch) {
+      await fetchAllProducts(); // get all products
+      filteredList(allProducts);
+    } else {
+      filteredList.clear();
+    }
   }
 
   Future<bool> addNewItem({required Product product}) async {
