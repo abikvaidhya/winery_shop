@@ -170,8 +170,9 @@ class SalesOrder extends GetxController {
         createSummary();
         createRemarkAndTypeList();
         generateGraphData();
-        if (isCredit)
-          filterSalesOrders(selectedCredit.value!.name, isCredit: true);
+        if (isCredit) {
+          filterSalesOrders(isCredit: true);
+        }
       }
     }
     return true;
@@ -264,38 +265,34 @@ class SalesOrder extends GetxController {
             value: int.parse(salesOrderItems[key]!.round().toString()),
           ),
         );
-        // debugPrint(
-        //   '>> item : $key || quantity: ${salesOrderItems[key] ?? 0.0}',
-        // );
       }
     }
-
-    // debugPrint('>> graph section data count: ${salesOrderItems.keys.length}');
-    // for (var key in salesOrderItems.keys) {
-    //   salesOrderItemChartData[key](
-    //     PieChartSectionData(
-    //       // radius: 1,
-    //       value: double.parse((salesOrderItems[key] ?? 0).toString()),
-    //       title: key,
-    //     ),
-    //   );
-    // }
   }
 
   // filter sales order list
-  filterSalesOrders(String r, {bool remove = false, bool isCredit = false}) {
-    if (remove) {
-      filteredSalesOrders(_salesOrders);
-    } else if (isCredit) {
-      filteredSalesOrders.value = _salesOrders
+  filterSalesOrders({bool remove = false, bool isCredit = false}) {
+    List<sales_order_model.SalesOrder> tempList = [];
+
+    // reset filters
+    if (remove ||
+        (selectedType.value == null && selectedPayment.value == null)) {
+      tempList = _salesOrders;
+    }
+    // filter credit sales order list
+    else if (isCredit) {
+      tempList = _salesOrders
           .where((e) => selectedCredit.value == Credits.paid ? e.paid : !e.paid)
           .toList();
-    } else {
-      Remarks temp = sales_order_model.getRemark(r);
+    }
+    // filter normal sales order
+    else if (selectedPayment.value != null) {
+      Remarks temp = selectedPayment.value ?? Remarks.others;
+
+      // filter for non-other remarked sales orders
       if (temp != Remarks.cash &&
           temp != Remarks.fonepay &&
           temp != Remarks.credit) {
-        filteredSalesOrders.value = _salesOrders
+        tempList = _salesOrders
             .where(
               (e) =>
                   (e.remarks != Remarks.cash.name &&
@@ -303,11 +300,20 @@ class SalesOrder extends GetxController {
                   e.remarks != Remarks.credit.name),
             )
             .toList();
-      } else {
-        filteredSalesOrders.value = _salesOrders
-            .where((e) => e.remarks == r)
-            .toList();
       }
+      // filter for other remarked sales orders
+      else {
+        tempList = _salesOrders.where((e) => e.remarks == temp.name).toList();
+      }
+    }
+
+    // filter according to sales order location
+    if (selectedType.value != null) {
+      filteredSalesOrders.value = tempList
+          .where((e) => e.type == selectedType.value!.name)
+          .toList();
+    } else {
+      filteredSalesOrders.value = tempList;
     }
 
     createSummary();

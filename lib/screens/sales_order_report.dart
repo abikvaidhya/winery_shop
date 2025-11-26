@@ -330,50 +330,146 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         spacing: 10,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // remarks chips
                           (!widget.isCredit)
-                              ? Wrap(
-                                  spacing: 10,
-                                  runSpacing: 5,
+                              ? Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    for (var r in salesOrder.paymentTypeList)
-                                      Obx(
-                                        () => ChoiceChip(
-                                          label: Text(r),
-                                          selected:
-                                              salesOrder
-                                                  .selectedPayment
-                                                  .value ==
-                                              getRemark(r),
-                                          onSelected: (v) {
-                                            if (salesOrder
-                                                    .selectedPayment
-                                                    .value ==
-                                                null) {
-                                              salesOrder.selectedPayment =
-                                                  (getRemark(r)).obs;
-                                            } else if (salesOrder
-                                                    .selectedPayment
-                                                    .value !=
-                                                getRemark(r)) {
-                                              salesOrder.selectedPayment.value =
-                                                  getRemark(r);
-                                            } else {
-                                              salesOrder.selectedPayment =
-                                                  null.obs;
-                                            }
+                                    // remarks chips
+                                    Wrap(
+                                      spacing: 10,
+                                      runSpacing: 5,
+                                      children: [
+                                        for (var r
+                                            in salesOrder.paymentTypeList)
+                                          Obx(
+                                            () => ChoiceChip(
+                                              label: Text(r),
+                                              selected:
+                                                  salesOrder
+                                                      .selectedPayment
+                                                      .value ==
+                                                  getRemark(r),
+                                              onSelected: (v) {
+                                                if (salesOrder
+                                                        .selectedPayment
+                                                        .value ==
+                                                    null) {
+                                                  salesOrder.selectedPayment =
+                                                      (getRemark(r)).obs;
+                                                } else if (salesOrder
+                                                        .selectedPayment
+                                                        .value !=
+                                                    getRemark(r)) {
+                                                  salesOrder
+                                                      .selectedPayment
+                                                      .value = getRemark(
+                                                    r,
+                                                  );
+                                                } else {
+                                                  salesOrder.selectedPayment =
+                                                      null.obs;
+                                                }
 
-                                            salesOrder.filterSalesOrders(
-                                              r,
-                                              remove: !v,
-                                            );
+                                                salesOrder.filterSalesOrders(
+                                                  remove: !v,
+                                                );
 
-                                            debugPrint(
-                                              '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
-                                            );
-                                          },
-                                        ),
+                                                debugPrint(
+                                                  '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+
+                                    // location chips
+                                    Obx(
+                                      () => Wrap(
+                                        spacing: 10,
+                                        runSpacing: 5,
+                                        children: [
+                                          ChoiceChip(
+                                            label: Text(Type.store.name),
+                                            selected:
+                                                salesOrder.selectedType.value ==
+                                                Type.store,
+                                            onSelected: (v) {
+                                              if (salesOrder
+                                                      .selectedType
+                                                      .value ==
+                                                  null) {
+                                                salesOrder.selectedType =
+                                                    Type.store.obs;
+                                              } else if (salesOrder
+                                                      .selectedType
+                                                      .value !=
+                                                  Type.store) {
+                                                salesOrder.selectedType.value =
+                                                    Type.store;
+                                              } else {
+                                                salesOrder.selectedType =
+                                                    null.obs;
+                                              }
+
+                                              salesOrder.filterSalesOrders();
+                                            },
+                                          ),
+
+                                          ChoiceChip(
+                                            label: Text(Type.lc.name),
+                                            selected:
+                                                salesOrder.selectedType.value ==
+                                                Type.lc,
+                                            onSelected: (v) {
+                                              if (salesOrder
+                                                      .selectedType
+                                                      .value ==
+                                                  null) {
+                                                salesOrder.selectedType =
+                                                    Type.lc.obs;
+                                              } else if (salesOrder
+                                                      .selectedType
+                                                      .value !=
+                                                  Type.lc) {
+                                                salesOrder.selectedType.value =
+                                                    Type.lc;
+                                              } else {
+                                                salesOrder.selectedType =
+                                                    null.obs;
+                                              }
+                                              salesOrder.filterSalesOrders();
+                                            },
+                                          ),
+                                          ChoiceChip(
+                                            label: Text(Type.delivery.name),
+                                            selected:
+                                                salesOrder.selectedType.value ==
+                                                Type.delivery,
+                                            onSelected: (v) {
+                                              if (salesOrder
+                                                      .selectedType
+                                                      .value ==
+                                                  null) {
+                                                salesOrder.selectedType =
+                                                    Type.delivery.obs;
+                                              } else if (salesOrder
+                                                      .selectedType
+                                                      .value !=
+                                                  Type.delivery) {
+                                                salesOrder.selectedType.value =
+                                                    Type.delivery;
+                                              } else {
+                                                salesOrder.selectedType =
+                                                    null.obs;
+                                              }
+                                              salesOrder.filterSalesOrders();
+                                            },
+                                          ),
+                                        ],
                                       ),
+                                    ),
                                   ],
                                 )
                               : Obx(
@@ -396,7 +492,6 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                 null.obs;
                                           }
                                           salesOrder.filterSalesOrders(
-                                            Credits.paid.name,
                                             remove: !v,
                                             isCredit: true,
                                           );
@@ -418,7 +513,6 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                 null.obs;
                                           }
                                           salesOrder.filterSalesOrders(
-                                            Credits.paid.name,
                                             remove: !v,
                                             isCredit: true,
                                           );
@@ -427,113 +521,136 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     ],
                                   ),
                                 ),
-                          Text('Sales Orders', style: TextStyle(fontSize: 18)),
+                          Text(
+                            (widget.isCredit)
+                                ? 'Credit Sales Orders'
+                                : 'Sales Orders',
+                            style: TextStyle(fontSize: 18),
+                          ),
 
                           // sales order list
-                          ListView.separated(
-                            physics: NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: salesOrder.filteredSalesOrders.length,
-                            itemBuilder: (BuildContext context, int orderIndex) {
-                              return ListTile(
-                                minTileHeight: 50,
-                                onTap: () {
-                                  if (widget.isCredit) {
-                                    salesOrder.payment(
-                                      getRemark(
-                                        salesOrder
-                                            .filteredSalesOrders[orderIndex]
-                                            .remarks,
-                                      ),
-                                    );
-                                    if (salesOrder.payment.value ==
-                                        Remarks.others) {
-                                      salesOrder.remarksController.value.text =
-                                          salesOrder
-                                              .filteredSalesOrders[orderIndex]
-                                              .remarks;
-                                    }
-                                    Get.to(
-                                      () => Credit(
-                                        creditOrder: salesOrder
-                                            .filteredSalesOrders[orderIndex],
-                                      ),
-                                    )!.whenComplete(() {
-                                      debugPrint('>> here');
-                                      salesOrder.fetchSummary(
-                                        isPods: widget.isPods,
-                                        isSnacks: widget.isSnacks,
-                                        isCredit: widget.isCredit,
-                                      );
-                                    });
-                                  }
-                                },
-                                leading: (widget.isCredit)
-                                    ? Icon(
-                                        (salesOrder
-                                                .filteredSalesOrders[orderIndex]
-                                                .paid)
-                                            ? Icons.done
-                                            : Icons.error_outline,
-                                      )
-                                    : null,
-                                title: Text(
-                                  widget.isCredit
-                                      ? 'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id} || ${salesOrder.filteredSalesOrders[orderIndex].customerDetail}'
-                                      : 'Order number : ${salesOrder.filteredSalesOrders[orderIndex].id}',
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 10,
-                                  children: [
-                                    Text(
-                                      'Gross total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrder.filteredSalesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrder.filteredSalesOrders[orderIndex].netTotal - salesOrder.filteredSalesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
-                                    ),
+                          Obx(
+                            () => ListView.separated(
+                              physics: NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: salesOrder.filteredSalesOrders.length,
+                              // itemCount: salesOrder.selectedType.value == null
+                              //     ? salesOrder.filteredSalesOrders.length
+                              //     : salesOrder.filteredSalesOrders
+                              //           .where(
+                              //             (so) =>
+                              //                 so.type ==
+                              //                 salesOrder.selectedType.value!.name
+                              //                     .toString(),
+                              //           )
+                              //           .toList()
+                              //           .length,
+                              itemBuilder: (BuildContext context, int orderIndex) {
+                                SalesOrder salesOrderRecord =
+                                    salesOrder.filteredSalesOrders[orderIndex];
 
-                                    ListView.builder(
-                                      itemCount: salesOrder
-                                          .filteredSalesOrders[orderIndex]
-                                          .products
-                                          .keys
-                                          .length,
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemBuilder:
-                                          (
-                                            BuildContext context,
-                                            int productIndex,
-                                          ) {
-                                            return Text(
-                                              '${productIndex + 1}. ${salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]} x ${salesOrder.filteredSalesOrders[orderIndex].products[salesOrder.filteredSalesOrders[orderIndex].products.keys.toList()[productIndex]]}',
-                                            );
-                                          },
-                                    ),
-                                    Text(
-                                      'Remarks : ${salesOrder.filteredSalesOrders[orderIndex].remarks} | ${salesOrder.filteredSalesOrders[orderIndex].type}',
-                                    ),
-                                  ],
-                                ),
-                                trailing: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  spacing: 5,
-                                  children: [
-                                    Text(
-                                      textAlign: TextAlign.center,
-                                      full24To12(
+                                // salesOrder.selectedType.value == null
+                                // ? salesOrder.filteredSalesOrders[orderIndex]
+                                // : salesOrder.filteredSalesOrders
+                                //       .where(
+                                //         (so) =>
+                                //             so.type ==
+                                //             salesOrder.selectedType.value
+                                //                 .toString(),
+                                //       )
+                                //       .toList()[orderIndex];
+                                return ListTile(
+                                  minTileHeight: 50,
+                                  onTap: () {
+                                    if (widget.isCredit) {
+                                      salesOrder.payment(
+                                        getRemark(salesOrderRecord.remarks),
+                                      );
+                                      if (salesOrder.payment.value ==
+                                          Remarks.others) {
                                         salesOrder
+                                                .remarksController
+                                                .value
+                                                .text =
+                                            salesOrderRecord.remarks;
+                                      }
+                                      Get.to(
+                                        () => Credit(
+                                          creditOrder: salesOrderRecord,
+                                        ),
+                                      )!.whenComplete(() {
+                                        debugPrint('>> here');
+                                        salesOrder.fetchSummary(
+                                          isPods: widget.isPods,
+                                          isSnacks: widget.isSnacks,
+                                          isCredit: widget.isCredit,
+                                        );
+                                      });
+                                    }
+                                  },
+                                  leading: (widget.isCredit)
+                                      ? Icon(
+                                          (salesOrderRecord.paid)
+                                              ? Icons.done
+                                              : Icons.error_outline,
+                                        )
+                                      : null,
+                                  title: Text(
+                                    widget.isCredit
+                                        ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
+                                        : 'Order number : ${salesOrderRecord.id}',
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
+                                      ),
+
+                                      ListView.builder(
+                                        itemCount: salesOrder
                                             .filteredSalesOrders[orderIndex]
-                                            .createdAt
-                                            .toString(),
-                                      ).replaceFirst(' ', '\n'),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                            separatorBuilder:
-                                (BuildContext context, int index) {
-                                  return Divider(endIndent: 30, indent: 30);
-                                },
+                                            .products
+                                            .keys
+                                            .length,
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        itemBuilder:
+                                            (
+                                              BuildContext context,
+                                              int productIndex,
+                                            ) {
+                                              return Text(
+                                                '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
+                                              );
+                                            },
+                                      ),
+                                      Text(
+                                        'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
+                                      ),
+                                    ],
+                                  ),
+                                  trailing: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    spacing: 5,
+                                    children: [
+                                      Text(
+                                        textAlign: TextAlign.center,
+                                        full24To12(
+                                          salesOrderRecord.createdAt.toString(),
+                                        ).replaceFirst(' ', '\n'),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return Divider(endIndent: 30, indent: 30);
+                                  },
+                            ),
                           ),
                         ],
                       ),

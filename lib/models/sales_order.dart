@@ -13,8 +13,8 @@ class SalesOrder {
   Map<String, int> products = {};
   double total = 0.0, discount = 0.0, netTotal = 0.0, grossTotal = 0.0;
 
-  String remarks = Remarks.cash.toString(),
-      type = Type.store.toString(),
+  String remarks = Remarks.cash.name.toString(),
+      type = Type.store.name.toString(),
       customerDetail = '';
   bool paid = false;
   late var userId;
