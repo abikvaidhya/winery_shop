@@ -10,9 +10,10 @@ class PurchaseOrderReport extends StatefulWidget {
     super.key,
     this.isPods = false,
     this.isSnacks = false,
+    this.isLamachour = false,
   });
 
-  final bool isPods, isSnacks;
+  final bool isPods, isSnacks, isLamachour;
 
   @override
   State<PurchaseOrderReport> createState() => _PurchaseOrderReportState();
@@ -28,6 +29,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
     purchaseOrder.fetchSummary(
       isPods: widget.isPods,
       isSnacks: widget.isSnacks,
+      isLamachour: widget.isLamachour,
     );
   }
 
@@ -49,6 +51,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
             purchaseOrder.fetchSummary(
               isPods: widget.isPods,
               isSnacks: widget.isSnacks,
+              isLamachour: widget.isLamachour,
             );
           }
         })
@@ -67,7 +70,11 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}'),
+        title: Text(
+          (widget.isLamachour)
+              ? "Supply Order Report"
+              : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
+        ),
         centerTitle: true,
         actions: [
           MenuAnchor(
@@ -95,6 +102,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                 onTap: () => purchaseOrder.fetchSummary(
                   isPods: widget.isPods,
                   isSnacks: widget.isSnacks,
+                  isLamachour: widget.isLamachour,
                   showAll: true,
                 ),
               ),
@@ -141,7 +149,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         ),
                                       )
                                     : Text(
-                                        'Summary for today',
+                                        'Summary',
                                         style: TextStyle(fontSize: 18),
                                       ),
                               ],
@@ -256,27 +264,28 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             ),
 
                             // vendor chips
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 5,
-                              children: [
-                                for (var vendor in purchaseOrder.vendorList)
-                                  Obx(
-                                    () => ChoiceChip(
-                                      label: Text(vendor),
-                                      selected:
-                                          vendor ==
-                                          purchaseOrder.selectedVendor.value,
-                                      onSelected: (v) {
-                                        purchaseOrder.selectedVendor(vendor);
-                                        purchaseOrder.filterPurchaseOrderList(
-                                          add: v,
-                                        );
-                                      },
+                            if (!widget.isLamachour)
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 5,
+                                children: [
+                                  for (var vendor in purchaseOrder.vendorList)
+                                    Obx(
+                                      () => ChoiceChip(
+                                        label: Text(vendor),
+                                        selected:
+                                            vendor ==
+                                            purchaseOrder.selectedVendor.value,
+                                        onSelected: (v) {
+                                          purchaseOrder.selectedVendor(vendor);
+                                          purchaseOrder.filterPurchaseOrderList(
+                                            add: v,
+                                          );
+                                        },
+                                      ),
                                     ),
-                                  ),
-                              ],
-                            ),
+                                ],
+                              ),
 
                             // purchase list
                             ListView.separated(
@@ -291,12 +300,14 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     () => screen_purchase_order.PurchaseOrder(
                                       purchaseOrder: purchaseOrder
                                           .filteredPurchaseOrders[index],
+                                      isLamachour: widget.isLamachour,
                                     ),
                                   ),
-                                  leading:
-                                      (purchaseOrder
-                                          .filteredPurchaseOrders[index]
-                                          .paid)
+                                  leading: (widget.isLamachour)
+                                      ? null
+                                      : (purchaseOrder
+                                            .filteredPurchaseOrders[index]
+                                            .paid)
                                       ? Icon(
                                           Icons.done_all,
                                           color: Colors.green,
@@ -310,7 +321,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     style: TextStyle(fontSize: 18),
                                   ),
                                   trailing: Text(
-                                    "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
+                                    (widget.isLamachour)
+                                        ? "Supply date\n${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
+                                        : "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
                                     style: TextStyle(
                                       // fontSize: 16,
                                       fontWeight: FontWeight.normal,
@@ -321,11 +334,12 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         CrossAxisAlignment.start,
                                     spacing: 10,
                                     children: [
-                                      Text(
-                                        purchaseOrder
-                                            .filteredPurchaseOrders[index]
-                                            .dealer,
-                                      ),
+                                      if (!widget.isLamachour)
+                                        Text(
+                                          purchaseOrder
+                                              .filteredPurchaseOrders[index]
+                                              .dealer,
+                                        ),
                                       Text(
                                         '${purchaseOrder.filteredPurchaseOrders[index].items.length} item(s)',
                                       ),

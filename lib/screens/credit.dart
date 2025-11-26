@@ -491,6 +491,7 @@ class _CreditState extends State<Credit> {
               ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
             });
         Get.back();
+        Get.back();
       },
     );
   }

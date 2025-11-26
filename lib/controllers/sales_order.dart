@@ -48,6 +48,7 @@ class SalesOrder extends GetxController {
   Rx<Remarks?> selectedPayment = null.obs;
   Rx<Type> type = Type.store.obs;
   Rx<Type?> selectedType = null.obs;
+  Rx<Credits?> selectedCredit = Credits.pending.obs;
 
   // get sales orders
   fetchSummary({
@@ -61,6 +62,7 @@ class SalesOrder extends GetxController {
     filteredSalesOrders.clear();
 
     try {
+      // fetch all data
       if (showAll) {
         await sb.supabase.client
             .from(
@@ -68,8 +70,8 @@ class SalesOrder extends GetxController {
                   ? constants.salesOrdersPods
                   : (isSnacks)
                   ? constants.salesOrdersSnacks
-                  : (isCredit)
-                  ? constants.creditSalesOrders
+                  // : (isCredit)
+                  // ? constants.creditSalesOrders
                   : constants.salesOrders,
             )
             .select()
@@ -81,15 +83,31 @@ class SalesOrder extends GetxController {
               );
             })
             .catchError((e) => throw e);
-      } else if (dateSelected.value) {
+      }
+      // for credit
+      else if (isCredit) {
+        await sb.supabase.client
+            .from(constants.creditSalesOrders)
+            .select()
+            .then((val) {
+              _salesOrders(
+                val
+                    .map((e) => sales_order_model.SalesOrder.fromJson(e))
+                    .toList(),
+              );
+            })
+            .catchError((e) => throw e);
+      }
+      // non-credit sales report
+      else if (dateSelected.value) {
         await sb.supabase.client
             .from(
               (isPods)
                   ? constants.salesOrdersPods
                   : (isSnacks)
                   ? constants.salesOrdersSnacks
-                  : (isCredit)
-                  ? constants.creditSalesOrders
+                  // : (isCredit)
+                  // ? constants.creditSalesOrders
                   : constants.salesOrders,
             )
             .select()
@@ -112,15 +130,17 @@ class SalesOrder extends GetxController {
               );
             })
             .catchError((e) => throw e);
-      } else {
+      }
+      // fetch initial sales report
+      else {
         await sb.supabase.client
             .from(
               (isPods)
                   ? constants.salesOrdersPods
                   : (isSnacks)
                   ? constants.salesOrdersSnacks
-                  : (isCredit)
-                  ? constants.creditSalesOrders
+                  // : (isCredit)
+                  // ? constants.creditSalesOrders
                   : constants.salesOrders,
             )
             .select()
@@ -150,6 +170,8 @@ class SalesOrder extends GetxController {
         createSummary();
         createRemarkAndTypeList();
         generateGraphData();
+        if (isCredit)
+          filterSalesOrders(selectedCredit.value!.name, isCredit: true);
       }
     }
     return true;
@@ -261,9 +283,13 @@ class SalesOrder extends GetxController {
   }
 
   // filter sales order list
-  filterSalesOrders(String r, {bool remove = false}) {
+  filterSalesOrders(String r, {bool remove = false, bool isCredit = false}) {
     if (remove) {
       filteredSalesOrders(_salesOrders);
+    } else if (isCredit) {
+      filteredSalesOrders.value = _salesOrders
+          .where((e) => selectedCredit.value == Credits.paid ? e.paid : !e.paid)
+          .toList();
     } else {
       Remarks temp = sales_order_model.getRemark(r);
       if (temp != Remarks.cash &&
@@ -308,12 +334,10 @@ class SalesOrder extends GetxController {
           grossTotal:
               (cart.grossTotal.value) + (0.13 * (cart.grossTotal.value)),
           total: cart.total.value,
-          discount: cart.discount.value,
+          discount: 0.0,
           // discount perc
-          netTotal: (cart.total.value) - (cart.discountAmount.value),
-          remarks: (payment.value == Remarks.others)
-              ? remarksController.value.text
-              : payment.value.name,
+          netTotal: (cart.total.value),
+          remarks: Remarks.credit.name.toString(),
           type: typeController.value.text,
           userId: sb.supabase.client.auth.currentUser!.id,
           createdAt: DateTime.now(),

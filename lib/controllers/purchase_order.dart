@@ -56,6 +56,7 @@ class PurchaseOrder extends GetxController {
   Future<bool> fetchSummary({
     bool isPods = false,
     bool isSnacks = false,
+    bool isLamachour = false,
     bool showAll = false,
   }) async {
     loading(true);
@@ -76,6 +77,8 @@ class PurchaseOrder extends GetxController {
                   ? constants.purchaseOrdersPods
                   : (isSnacks)
                   ? constants.purchaseOrdersSnacks
+                  : (isLamachour)
+                  ? constants.purchaseOrdersLamachour
                   : constants.purchaseOrders,
             )
             .select()
@@ -94,6 +97,8 @@ class PurchaseOrder extends GetxController {
                   ? constants.purchaseOrdersPods
                   : (isSnacks)
                   ? constants.purchaseOrdersSnacks
+                  : (isLamachour)
+                  ? constants.purchaseOrdersLamachour
                   : constants.purchaseOrders,
             )
             .select()
@@ -122,6 +127,8 @@ class PurchaseOrder extends GetxController {
                   ? constants.purchaseOrdersPods
                   : (isSnacks)
                   ? constants.purchaseOrdersSnacks
+                  : (isLamachour)
+                  ? constants.purchaseOrdersLamachour
                   : constants.purchaseOrders,
             )
             .select()
@@ -137,7 +144,6 @@ class PurchaseOrder extends GetxController {
                     .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
                     .toList(),
               );
-              // generateSummary();
             })
             .catchError((e) => throw e);
       }
@@ -234,11 +240,17 @@ class PurchaseOrder extends GetxController {
   }
 
   // post purchase order
-  Future<bool> postSummary({bool isPod = false, bool isSnacks = false}) async {
+  Future<bool> postSummary({
+    bool isPod = false,
+    bool isSnacks = false,
+    bool isLamachour = false,
+  }) async {
     processing(true);
     try {
-      purchaseOrder.value.billNumber = (bill.value.text);
-      purchaseOrder.value.cheque = (cheque.value.text);
+      purchaseOrder.value.billNumber = isLamachour
+          ? '${nepaliToUtcString(DateTime.now().toString())}--LC'
+          : bill.value.text;
+      purchaseOrder.value.cheque = isLamachour ? 'credit' : cheque.value.text;
       purchaseOrder.value.grossTotal = (double.parse(grossTotal.value.text));
       purchaseOrder.value.discount = (double.parse(totalDiscount.value.text));
       purchaseOrder.value.discountAmount = double.parse(
@@ -247,8 +259,12 @@ class PurchaseOrder extends GetxController {
       purchaseOrder.value.roundOff = (double.parse(roundOff.value.text));
       purchaseOrder.value.netTotal = (double.parse(netTotal.value.text));
 
-      for (var item in purchaseOrder.value.items) {
-        await updateItem(product: item);
+      if (!isLamachour) {
+        for (var item in purchaseOrder.value.items) {
+          await updateItem(product: item);
+        }
+      } else {
+        purchaseOrder.value.dealer = 'Winery Shop';
       }
 
       await sb.supabase.client
@@ -257,6 +273,8 @@ class PurchaseOrder extends GetxController {
                 ? constants.purchaseOrdersPods
                 : (isSnacks)
                 ? constants.purchaseOrdersSnacks
+                : (isLamachour)
+                ? constants.purchaseOrdersLamachour
                 : constants.purchaseOrders,
           )
           .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))

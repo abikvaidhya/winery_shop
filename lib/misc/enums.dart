@@ -12,3 +12,5 @@ enum Filter {
 enum Remarks { cash, fonepay, credit, others }
 
 enum Type { store, lc, delivery }
+
+enum Credits { paid, pending }

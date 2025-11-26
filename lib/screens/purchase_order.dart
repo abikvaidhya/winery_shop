@@ -15,9 +15,10 @@ class PurchaseOrder extends StatefulWidget {
     this.purchaseOrder,
     this.isPods = false,
     this.isSnacks = false,
+    this.isLamachour = false,
   });
 
-  final bool isPods, isSnacks;
+  final bool isPods, isSnacks, isLamachour;
   final model_purchase_order.PurchaseOrder? purchaseOrder;
 
   @override
@@ -97,7 +98,6 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     super.dispose();
     Get.delete<controller_purchase_order.PurchaseOrder>();
     Get.delete<controller_dealer.Dealer>();
-    // Get.delete<controller_inventory.Inventory>();
   }
 
   @override
@@ -142,14 +142,17 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                     .postSummary(
                                       isPod: widget.isPods,
                                       isSnacks: widget.isSnacks,
+                                      isLamachour: widget.isLamachour,
                                     )
                                     .then((e) {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
                                         SnackBar(
-                                          content: const Text(
-                                            'Order summary posted!',
+                                          content: Text(
+                                            (widget.isLamachour)
+                                                ? 'Products added for lamachour.'
+                                                : 'Order summary posted!',
                                           ),
                                         ),
                                       );
@@ -223,128 +226,132 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                       spacing: 20,
                       children: [
                         // header
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 10,
-                          children: [
-                            // vendor
-                            Expanded(
-                              flex: 2,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: Obx(
-                                    () => DropdownButton(
-                                      value:
+                        if (!widget.isLamachour)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 10,
+                            children: [
+                              // vendor
+                              Expanded(
+                                flex: 2,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: Obx(
+                                      () => DropdownButton(
+                                        value:
+                                            purchaseOrder
+                                                .purchaseOrder
+                                                .value
+                                                .dealer
+                                                .isEmpty
+                                            ? null
+                                            : purchaseOrder
+                                                  .purchaseOrder
+                                                  .value
+                                                  .dealer,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 15,
+                                        ),
+                                        isExpanded: false,
+                                        hint: Text(
+                                          'Select vendor',
+                                          style: TextStyle(
+                                            fontStyle: FontStyle.italic,
+                                          ),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.keyboard_arrow_down,
+                                        ),
+                                        items: dealer.filteredDealers.map((
+                                          Dealer dealer,
+                                        ) {
+                                          return DropdownMenuItem(
+                                            value: dealer.name,
+                                            child: Text(dealer.name),
+                                          );
+                                        }).toList(),
+                                        onChanged: (String? newValue) {
                                           purchaseOrder
-                                              .purchaseOrder
-                                              .value
-                                              .dealer
-                                              .isEmpty
-                                          ? null
-                                          : purchaseOrder
-                                                .purchaseOrder
-                                                .value
-                                                .dealer,
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 15,
+                                                  .purchaseOrder
+                                                  .value
+                                                  .dealer =
+                                              newValue!;
+                                          debugPrint(
+                                            '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
+                                          );
+                                          purchaseOrder.purchaseOrder.refresh();
+                                        },
                                       ),
-                                      isExpanded: false,
-                                      hint: Text(
-                                        'Select vendor',
-                                        style: TextStyle(
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                      ),
-                                      icon: const Icon(
-                                        Icons.keyboard_arrow_down,
-                                      ),
-                                      items: dealer.filteredDealers.map((
-                                        Dealer dealer,
-                                      ) {
-                                        return DropdownMenuItem(
-                                          value: dealer.name,
-                                          child: Text(dealer.name),
-                                        );
-                                      }).toList(),
-                                      onChanged: (String? newValue) {
-                                        purchaseOrder
-                                                .purchaseOrder
-                                                .value
-                                                .dealer =
-                                            newValue!;
-                                        debugPrint(
-                                          '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
-                                        );
-                                        purchaseOrder.purchaseOrder.refresh();
-                                      },
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
 
-                            Expanded(
-                              child: Column(
-                                spacing: 10,
-                                children: [
-                                  // bill number
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Obx(
-                                      () => TextFormField(
-                                        keyboardType: TextInputType.text,
-                                        controller: purchaseOrder.bill.value,
-                                        textInputAction: TextInputAction.next,
-                                        readOnly: widget.purchaseOrder != null,
-                                        decoration: InputDecoration(
-                                          labelText: 'Bill No',
-                                          hintText: 'SH-0356',
-                                          hintStyle: TextStyle(
-                                            fontStyle: FontStyle.italic,
+                              Expanded(
+                                child: Column(
+                                  spacing: 10,
+                                  children: [
+                                    // bill number
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: Colors.brown),
+                                      ),
+                                      child: Obx(
+                                        () => TextFormField(
+                                          keyboardType: TextInputType.text,
+                                          controller: purchaseOrder.bill.value,
+                                          textInputAction: TextInputAction.next,
+                                          readOnly:
+                                              widget.purchaseOrder != null,
+                                          decoration: InputDecoration(
+                                            labelText: 'Bill No',
+                                            hintText: 'SH-0356',
+                                            hintStyle: TextStyle(
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
                                           ),
-                                          contentPadding: EdgeInsets.all(15),
-                                          border: InputBorder.none,
                                         ),
                                       ),
                                     ),
-                                  ),
 
-                                  // cheque detail
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Obx(
-                                      () => TextFormField(
-                                        keyboardType: TextInputType.number,
-                                        controller: purchaseOrder.cheque.value,
-                                        textInputAction: TextInputAction.next,
-                                        readOnly: widget.purchaseOrder != null,
-                                        decoration: InputDecoration(
-                                          labelText: 'Cheque Number',
-                                          hintText: '0189',
-                                          hintStyle: TextStyle(
-                                            fontStyle: FontStyle.italic,
+                                    // cheque detail
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: Colors.brown),
+                                      ),
+                                      child: Obx(
+                                        () => TextFormField(
+                                          keyboardType: TextInputType.number,
+                                          controller:
+                                              purchaseOrder.cheque.value,
+                                          textInputAction: TextInputAction.next,
+                                          readOnly:
+                                              widget.purchaseOrder != null,
+                                          decoration: InputDecoration(
+                                            labelText: 'Cheque Number',
+                                            hintText: '0189',
+                                            hintStyle: TextStyle(
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
                                           ),
-                                          contentPadding: EdgeInsets.all(15),
-                                          border: InputBorder.none,
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
                         // purchase order content
                         Expanded(
@@ -368,6 +375,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                             style: TextStyle(fontSize: 20),
                                           ),
                                         ),
+
                                         IconButton(
                                           onPressed: _displayBottomSheet,
                                           icon: Icon(Icons.add),
@@ -886,6 +894,32 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 }
                                 return null;
                               },
+                              onTapOutside: (v) {
+                                if (rate.value.text.isNotEmpty &&
+                                    qty.value.text.isNotEmpty) {
+                                  double tempTotal =
+                                      (double.parse(rate.value.text) *
+                                      double.parse(qty.value.text));
+
+                                  total.value.text =
+                                      (tempTotal -
+                                              double.parse(disc.value.text))
+                                          .toStringAsFixed(2);
+                                }
+                              },
+                              onFieldSubmitted: (v) {
+                                if (rate.value.text.isNotEmpty &&
+                                    v.isNotEmpty) {
+                                  double tempTotal =
+                                      (double.parse(rate.value.text) *
+                                      double.parse(v));
+
+                                  total.value.text =
+                                      (tempTotal -
+                                              double.parse(disc.value.text))
+                                          .toStringAsFixed(2);
+                                }
+                              },
                             ),
                           ),
                         ),
@@ -905,6 +939,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                       child: TextFormField(
                         keyboardType: TextInputType.number,
                         controller: rate.value,
+                        enabled: !widget.isLamachour,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(
                           hintText: '349.93',
@@ -930,6 +965,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                       ),
                       child: TextFormField(
                         keyboardType: TextInputType.number,
+                        enabled: !widget.isLamachour,
                         controller: disc.value,
                         textInputAction: TextInputAction.next,
                         decoration: InputDecoration(

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/cart.dart';
+import 'package:winery_shop/misc/enums.dart';
 import 'package:winery_shop/screens/credit.dart';
 import '../models/chart_data.dart';
 import '../models/sales_order.dart';
@@ -85,41 +86,43 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               : 'Sales Order',
         ),
         centerTitle: true,
-        actions: [
-          MenuAnchor(
-            builder:
-                (
-                  BuildContext context,
-                  MenuController controller,
-                  Widget? child,
-                ) {
-                  return IconButton(
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    icon: const Icon(Icons.more_horiz),
-                    tooltip: 'Show menu',
-                  );
-                },
-            menuChildren: [
-              ListTile(
-                title: Text(' Show All '),
-                onTap: () => salesOrder.fetchSummary(
-                  isPods: widget.isPods,
-                  isSnacks: widget.isSnacks,
-                  isCredit: widget.isCredit,
-                  showAll: true,
-                ),
-              ),
+        actions: (widget.isCredit)
+            ? []
+            : [
+                MenuAnchor(
+                  builder:
+                      (
+                        BuildContext context,
+                        MenuController controller,
+                        Widget? child,
+                      ) {
+                        return IconButton(
+                          onPressed: () {
+                            if (controller.isOpen) {
+                              controller.close();
+                            } else {
+                              controller.open();
+                            }
+                          },
+                          icon: const Icon(Icons.more_horiz),
+                          tooltip: 'Show menu',
+                        );
+                      },
+                  menuChildren: [
+                    ListTile(
+                      title: Text(' Show All '),
+                      onTap: () => salesOrder.fetchSummary(
+                        isPods: widget.isPods,
+                        isSnacks: widget.isSnacks,
+                        isCredit: widget.isCredit,
+                        showAll: true,
+                      ),
+                    ),
 
-              ListTile(onTap: show, title: Text(' Pick date ')),
-            ],
-          ),
-        ],
+                    ListTile(onTap: show, title: Text(' Pick date ')),
+                  ],
+                ),
+              ],
       ),
       body: PageView(children: [summaryView(), graphView()]),
     );
@@ -164,7 +167,9 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       ),
                                     )
                                   : Text(
-                                      'Summary for today',
+                                      (!widget.isCredit)
+                                          ? 'Summary for today'
+                                          : 'Credit summary',
                                       style: TextStyle(fontSize: 18),
                                     ),
                             ],
@@ -176,28 +181,29 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
+                            if (!widget.isCredit)
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                margin: EdgeInsets.all(10),
+                                height: 130,
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 10,
+                                  children: [
+                                    Text('Day(s)'),
+                                    Text(
+                                      (salesOrder.dateSelected.value)
+                                          ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
+                                          : '1',
+                                    ),
+                                  ],
+                                ),
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Day(s)'),
-                                  Text(
-                                    (salesOrder.dateSelected.value)
-                                        ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
-                                        : '1',
-                                  ),
-                                ],
-                              ),
-                            ),
                             Container(
                               padding: EdgeInsets.symmetric(vertical: 10),
                               margin: EdgeInsets.all(10),
@@ -299,7 +305,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 10,
                                 children: [
-                                  Text('Total Credits'),
+                                  Text(
+                                    (widget.isCredit)
+                                        ? 'Total Credits'
+                                        : 'Total Sales',
+                                  ),
                                   Text(
                                     salesOrder.filteredSalesOrders.length
                                         .toString(),
@@ -320,46 +330,102 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // remarks chips
-                          if (!widget.isCredit)
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 5,
-                              children: [
-                                for (var r in salesOrder.paymentTypeList)
-                                  Obx(
-                                    () => ChoiceChip(
-                                      label: Text(r),
-                                      selected:
-                                          salesOrder.selectedPayment.value ==
-                                          getRemark(r),
-                                      onSelected: (v) {
-                                        if (salesOrder.selectedPayment.value ==
-                                            null) {
-                                          salesOrder.selectedPayment =
-                                              (getRemark(r)).obs;
-                                        } else if (salesOrder
-                                                .selectedPayment
-                                                .value !=
-                                            getRemark(r)) {
-                                          salesOrder.selectedPayment.value =
-                                              getRemark(r);
-                                        } else {
-                                          salesOrder.selectedPayment = null.obs;
-                                        }
+                          (!widget.isCredit)
+                              ? Wrap(
+                                  spacing: 10,
+                                  runSpacing: 5,
+                                  children: [
+                                    for (var r in salesOrder.paymentTypeList)
+                                      Obx(
+                                        () => ChoiceChip(
+                                          label: Text(r),
+                                          selected:
+                                              salesOrder
+                                                  .selectedPayment
+                                                  .value ==
+                                              getRemark(r),
+                                          onSelected: (v) {
+                                            if (salesOrder
+                                                    .selectedPayment
+                                                    .value ==
+                                                null) {
+                                              salesOrder.selectedPayment =
+                                                  (getRemark(r)).obs;
+                                            } else if (salesOrder
+                                                    .selectedPayment
+                                                    .value !=
+                                                getRemark(r)) {
+                                              salesOrder.selectedPayment.value =
+                                                  getRemark(r);
+                                            } else {
+                                              salesOrder.selectedPayment =
+                                                  null.obs;
+                                            }
 
-                                        salesOrder.filterSalesOrders(
-                                          r,
-                                          remove: !v,
-                                        );
+                                            salesOrder.filterSalesOrders(
+                                              r,
+                                              remove: !v,
+                                            );
 
-                                        debugPrint(
-                                          '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
-                                        );
-                                      },
-                                    ),
+                                            debugPrint(
+                                              '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                )
+                              : Obx(
+                                  () => Wrap(
+                                    spacing: 10,
+                                    children: [
+                                      ChoiceChip(
+                                        label: Text('Cleared'),
+                                        selected:
+                                            salesOrder.selectedCredit.value !=
+                                                null &&
+                                            salesOrder.selectedCredit.value ==
+                                                Credits.paid,
+                                        onSelected: (v) {
+                                          if (v) {
+                                            salesOrder.selectedCredit =
+                                                Credits.paid.obs;
+                                          } else {
+                                            salesOrder.selectedCredit =
+                                                null.obs;
+                                          }
+                                          salesOrder.filterSalesOrders(
+                                            Credits.paid.name,
+                                            remove: !v,
+                                            isCredit: true,
+                                          );
+                                        },
+                                      ),
+                                      ChoiceChip(
+                                        label: Text('Pending'),
+                                        selected:
+                                            salesOrder.selectedCredit.value !=
+                                                null &&
+                                            salesOrder.selectedCredit.value ==
+                                                Credits.pending,
+                                        onSelected: (v) {
+                                          if (v) {
+                                            salesOrder.selectedCredit =
+                                                Credits.pending.obs;
+                                          } else {
+                                            salesOrder.selectedCredit =
+                                                null.obs;
+                                          }
+                                          salesOrder.filterSalesOrders(
+                                            Credits.paid.name,
+                                            remove: !v,
+                                            isCredit: true,
+                                          );
+                                        },
+                                      ),
+                                    ],
                                   ),
-                              ],
-                            ),
+                                ),
                           Text('Sales Orders', style: TextStyle(fontSize: 18)),
 
                           // sales order list
