@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/landing.dart' as landing_controller;
+import '../controllers/account.dart';
 
 class Landing extends StatefulWidget {
   const Landing({super.key, required this.isDesktop});
@@ -12,14 +12,12 @@ class Landing extends StatefulWidget {
 }
 
 class _LandingState extends State<Landing> {
-  landing_controller.Landing landingController = Get.put(
-    landing_controller.Landing(),
-  );
+  Account accounts = Get.put(Account(), permanent: true);
 
   @override
   void initState() {
     super.initState();
-    landingController.checkSession(isDesktop: widget.isDesktop);
+    accounts.checkSession(isDesktop: widget.isDesktop);
   }
 
   @override

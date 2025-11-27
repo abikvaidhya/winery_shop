@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/screens/components/home_drawer.dart';
-import 'package:winery_shop/screens/sales_order.dart';
+import '../screens/components/home_drawer.dart';
+import '../screens/sales_order.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart' as controller_inventory;
 import '../models/category.dart';

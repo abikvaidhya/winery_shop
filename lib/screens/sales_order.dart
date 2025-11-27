@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/account.dart';
 import '../controllers/loyalty.dart';
 import '../misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
@@ -17,6 +18,7 @@ class SalesOrder extends StatefulWidget {
 
 class _SalesOrderState extends State<SalesOrder> {
   final _formKey = GlobalKey<FormState>();
+  Account account = Get.find<Account>();
   sales_order_controller.SalesOrder salesOrder = Get.put(
     sales_order_controller.SalesOrder(),
   );
@@ -30,6 +32,12 @@ class _SalesOrderState extends State<SalesOrder> {
     Get.delete<sales_order_controller.SalesOrder>();
     Get.delete<Cart>();
     Get.delete<Loyalty>();
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
   }
 
   @override
@@ -70,15 +78,17 @@ class _SalesOrderState extends State<SalesOrder> {
                   spacing: 20,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    ElevatedButton(
-                      onPressed: () async {
-                        displayBottomSheet(cart: cart.cart.value);
-                      },
-                      child: Text(
-                        'Post Credit',
-                        style: TextStyle(fontSize: 18),
+                    if (account.userRole.value.admin ||
+                        account.userRole.value.staff)
+                      ElevatedButton(
+                        onPressed: () async {
+                          displayBottomSheet(cart: cart.cart.value);
+                        },
+                        child: Text(
+                          'Post Credit',
+                          style: TextStyle(fontSize: 18),
+                        ),
                       ),
-                    ),
                     ElevatedButton(
                       onPressed: () async {
                         await salesOrder
@@ -197,7 +207,9 @@ class _SalesOrderState extends State<SalesOrder> {
               Obx(
                 () =>
                     (cart.cart.value.netTotal >= 1100 &&
-                        cart.cart.value.discountAmount.value == 0.0)
+                        cart.cart.value.discountAmount.value == 0.0 &&
+                        (account.userRole.value.admin ||
+                            account.userRole.value.staff))
                     ? Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
@@ -288,215 +300,233 @@ class _SalesOrderState extends State<SalesOrder> {
                       ),
 
                       // discount section
-                      Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          spacing: 10,
-                          children: [
-                            // discount percentage
-                            Container(
-                              width: 150,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Obx(
-                                () => TextFormField(
-                                  onTap: () {
-                                    salesOrder.discountPerc.value.clear();
-                                    salesOrder.discountAmount.value.clear();
-                                  },
-                                  enabled:
-                                      !salesOrder.processing.value &&
-                                      cart.cart.value.total >= 4500,
-                                  controller: salesOrder.discountPerc.value,
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      salesOrder.discountPerc.value.text =
-                                          '0.0';
-                                    } else if (!value.isNum ||
-                                        double.parse(value) < 0) {
-                                      salesOrder.discountPerc.value.text =
-                                          '0.0';
-                                      return 'Invalid number!';
-                                    }
-                                    return null;
-                                  },
-                                  onFieldSubmitted: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      // check discount policy
-                                      if (cart.checkDiscountPolicy(
-                                        perc: double.parse(value),
-                                      )) {
-                                        cart.cart.value.discount(
-                                          double.parse(value),
+                      if (account.userRole.value.admin ||
+                          account.userRole.value.staff)
+                        Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            spacing: 10,
+                            children: [
+                              // discount percentage
+                              Container(
+                                width: 150,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Obx(
+                                  () => TextFormField(
+                                    onTap: () {
+                                      salesOrder.discountPerc.value.clear();
+                                      salesOrder.discountAmount.value.clear();
+                                    },
+                                    enabled:
+                                        !salesOrder.processing.value &&
+                                        cart.cart.value.total >= 4500,
+                                    controller: salesOrder.discountPerc.value,
+                                    keyboardType:
+                                        TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        salesOrder.discountPerc.value.text =
+                                            '0.0';
+                                      } else if (!value.isNum ||
+                                          double.parse(value) < 0) {
+                                        salesOrder.discountPerc.value.text =
+                                            '0.0';
+                                        return 'Invalid number!';
+                                      }
+                                      return null;
+                                    },
+                                    onFieldSubmitted: (value) {
+                                      if (_formKey.currentState!.validate()) {
+                                        // check discount policy
+                                        if (cart.checkDiscountPolicy(
+                                          perc: double.parse(value),
+                                        )) {
+                                          cart.cart.value.discount(
+                                            double.parse(value),
+                                          );
+                                        } else {
+                                          salesOrder.discountPerc.value.text =
+                                              '0.0';
+                                          cart.cart.value.discount(0.0);
+                                          salesOrder.discountAmount.value.text =
+                                              '0.0';
+                                          cart.cart.value.discountAmount(0.0);
+                                        }
+
+                                        cart.updateTotal();
+                                        salesOrder.discountAmount.value.text =
+                                            cart.cart.value.discountAmount
+                                                .toStringAsFixed(1);
+                                      }
+                                    },
+                                    onTapOutside: (value) {
+                                      if (_formKey.currentState!.validate()) {
+                                        double tempDisc = double.parse(
+                                          salesOrder.discountPerc.value.text,
                                         );
-                                      } else {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                        cart.cart.value.discount(0.0);
+
+                                        // check discount policy
+                                        if (cart.checkDiscountPolicy(
+                                          perc: tempDisc,
+                                        )) {
+                                          cart.cart.value.discount(tempDisc);
+                                        } else {
+                                          salesOrder.discountPerc.value.text =
+                                              '0.0';
+                                          cart.cart.value.discount(0.0);
+                                          salesOrder.discountAmount.value.text =
+                                              '0.0';
+                                          cart.cart.value.discountAmount(0.0);
+                                        }
+
+                                        cart.updateTotal();
                                         salesOrder.discountAmount.value.text =
-                                            '0.0';
-                                        cart.cart.value.discountAmount(0.0);
+                                            cart.cart.value.discountAmount
+                                                .toStringAsFixed(1);
                                       }
-
-                                      cart.updateTotal();
-                                      salesOrder.discountAmount.value.text =
-                                          cart.cart.value.discountAmount
-                                              .toStringAsFixed(1);
-                                    }
-                                  },
-                                  onTapOutside: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      double tempDisc = double.parse(
-                                        salesOrder.discountPerc.value.text,
-                                      );
-
-                                      // check discount policy
-                                      if (cart.checkDiscountPolicy(
-                                        perc: tempDisc,
-                                      )) {
-                                        cart.cart.value.discount(tempDisc);
-                                      } else {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                        cart.cart.value.discount(0.0);
-                                        salesOrder.discountAmount.value.text =
-                                            '0.0';
-                                        cart.cart.value.discountAmount(0.0);
-                                      }
-
-                                      cart.updateTotal();
-                                      salesOrder.discountAmount.value.text =
-                                          cart.cart.value.discountAmount
-                                              .toStringAsFixed(1);
-                                    }
-                                  },
-                                  textAlign: TextAlign.end,
-                                  decoration: InputDecoration(
-                                    label: Text('Discount percentage'),
-                                    contentPadding: EdgeInsets.all(15),
-                                    border: InputBorder.none,
+                                    },
+                                    textAlign: TextAlign.end,
+                                    decoration: InputDecoration(
+                                      label: Text('Discount percentage'),
+                                      contentPadding: EdgeInsets.all(15),
+                                      border: InputBorder.none,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
 
-                            // discount amount
-                            Container(
-                              width: 150,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Obx(
-                                () => TextFormField(
-                                  onTap: () {
-                                    salesOrder.discountPerc.value.clear();
-                                    salesOrder.discountAmount.value.clear();
-                                  },
-                                  enabled:
-                                      !salesOrder.processing.value &&
-                                      cart.cart.value.total >= 4500,
-                                  controller: salesOrder.discountAmount.value,
-                                  keyboardType: TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      salesOrder.discountAmount.value.text =
-                                          '0.0';
-                                    } else if (!value.isNum ||
-                                        double.parse(value) < 0) {
-                                      salesOrder.discountAmount.value.text =
-                                          '0.0';
-                                      return 'Invalid number!';
-                                    }
-                                    return null;
-                                  },
-                                  onFieldSubmitted: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      double discPerc =
-                                          ((double.parse(value) /
-                                              cart.cart.value.netTotal.value) *
-                                          100);
-
-                                      // check discount policy
-                                      if (cart.checkDiscountPolicy(
-                                        perc: discPerc,
-                                      )) {
-                                        // remove restrictions for cart with PODs
-                                        salesOrder.discountPerc.value.text =
-                                            discPerc.toStringAsFixed(1);
-                                        cart.cart.value.discount(
-                                          double.parse(
-                                            salesOrder.discountPerc.value.text,
-                                          ),
-                                        );
-                                      } else {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                        cart.cart.value.discount(0.0);
+                              // discount amount
+                              Container(
+                                width: 150,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                child: Obx(
+                                  () => TextFormField(
+                                    onTap: () {
+                                      salesOrder.discountPerc.value.clear();
+                                      salesOrder.discountAmount.value.clear();
+                                    },
+                                    enabled:
+                                        !salesOrder.processing.value &&
+                                        cart.cart.value.total >= 4500,
+                                    controller: salesOrder.discountAmount.value,
+                                    keyboardType:
+                                        TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
                                         salesOrder.discountAmount.value.text =
                                             '0.0';
-                                        cart.cart.value.discountAmount(0.0);
+                                      } else if (!value.isNum ||
+                                          double.parse(value) < 0) {
+                                        salesOrder.discountAmount.value.text =
+                                            '0.0';
+                                        return 'Invalid number!';
                                       }
-                                      cart.updateTotal();
-                                    }
-                                  },
-                                  onTapOutside: (value) {
-                                    if (_formKey.currentState!.validate()) {
-                                      double discPerc =
-                                          ((double.parse(
-                                                salesOrder
-                                                    .discountAmount
+                                      return null;
+                                    },
+                                    onFieldSubmitted: (value) {
+                                      if (_formKey.currentState!.validate()) {
+                                        double discPerc =
+                                            ((double.parse(value) /
+                                                cart
+                                                    .cart
                                                     .value
-                                                    .text,
-                                              ) /
-                                              cart.cart.value.netTotal.value) *
-                                          100);
+                                                    .netTotal
+                                                    .value) *
+                                            100);
 
-                                      // check discount policy
-                                      if (cart.checkDiscountPolicy(
-                                        perc: discPerc,
-                                      )) {
-                                        // remove restrictions for cart with PODs
-                                        salesOrder.discountPerc.value.text =
-                                            discPerc.toStringAsFixed(1);
-                                        cart.cart.value.discount(
-                                          double.parse(
-                                            salesOrder.discountPerc.value.text,
-                                          ),
-                                        );
-                                      } else {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                        cart.cart.value.discount(0.0);
-                                        salesOrder.discountAmount.value.text =
-                                            '0.0';
-                                        cart.cart.value.discountAmount(0.0);
+                                        // check discount policy
+                                        if (cart.checkDiscountPolicy(
+                                          perc: discPerc,
+                                        )) {
+                                          // remove restrictions for cart with PODs
+                                          salesOrder.discountPerc.value.text =
+                                              discPerc.toStringAsFixed(1);
+                                          cart.cart.value.discount(
+                                            double.parse(
+                                              salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text,
+                                            ),
+                                          );
+                                        } else {
+                                          salesOrder.discountPerc.value.text =
+                                              '0.0';
+                                          cart.cart.value.discount(0.0);
+                                          salesOrder.discountAmount.value.text =
+                                              '0.0';
+                                          cart.cart.value.discountAmount(0.0);
+                                        }
+                                        cart.updateTotal();
                                       }
-                                      cart.updateTotal();
-                                    }
-                                  },
-                                  textAlign: TextAlign.end,
-                                  decoration: InputDecoration(
-                                    label: Text('Discount amount'),
-                                    contentPadding: EdgeInsets.all(15),
-                                    border: InputBorder.none,
+                                    },
+                                    onTapOutside: (value) {
+                                      if (_formKey.currentState!.validate()) {
+                                        double discPerc =
+                                            ((double.parse(
+                                                  salesOrder
+                                                      .discountAmount
+                                                      .value
+                                                      .text,
+                                                ) /
+                                                cart
+                                                    .cart
+                                                    .value
+                                                    .netTotal
+                                                    .value) *
+                                            100);
+
+                                        // check discount policy
+                                        if (cart.checkDiscountPolicy(
+                                          perc: discPerc,
+                                        )) {
+                                          // remove restrictions for cart with PODs
+                                          salesOrder.discountPerc.value.text =
+                                              discPerc.toStringAsFixed(1);
+                                          cart.cart.value.discount(
+                                            double.parse(
+                                              salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text,
+                                            ),
+                                          );
+                                        } else {
+                                          salesOrder.discountPerc.value.text =
+                                              '0.0';
+                                          cart.cart.value.discount(0.0);
+                                          salesOrder.discountAmount.value.text =
+                                              '0.0';
+                                          cart.cart.value.discountAmount(0.0);
+                                        }
+                                        cart.updateTotal();
+                                      }
+                                    },
+                                    textAlign: TextAlign.end,
+                                    decoration: InputDecoration(
+                                      label: Text('Discount amount'),
+                                      contentPadding: EdgeInsets.all(15),
+                                      border: InputBorder.none,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
 
                       // payment amount section (net total)
                       Container(
@@ -613,10 +643,12 @@ class _SalesOrderState extends State<SalesOrder> {
                                 title: const Text('Lamachour'),
                                 leading: Radio<Type>(value: Type.lc),
                               ),
-                              ListTile(
-                                title: const Text('delivery'),
-                                leading: Radio<Type>(value: Type.delivery),
-                              ),
+                              if (account.userRole.value.admin ||
+                                  account.userRole.value.staff)
+                                ListTile(
+                                  title: const Text('delivery'),
+                                  leading: Radio<Type>(value: Type.delivery),
+                                ),
                             ],
                           ),
                         ),

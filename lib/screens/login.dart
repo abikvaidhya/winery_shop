@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/misc/constants.dart';
-import '../controllers/login.dart' as login_controller;
 import '../screens/home.dart';
 
 class Login extends StatefulWidget {
@@ -13,19 +12,12 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  login_controller.Login login = Get.put(login_controller.Login());
+  Account accounts = Get.find<Account>();
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    login.getVersion();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    Get.delete<login_controller.Login>();
   }
 
   @override
@@ -51,7 +43,7 @@ class _LoginState extends State<Login> {
               ),
             ),
             child: TextField(
-              controller: login.userId.value,
+              controller: accounts.userId.value,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                 hintText: 'username',
@@ -74,13 +66,13 @@ class _LoginState extends State<Login> {
             child: Obx(
               () => TextField(
                 keyboardType: TextInputType.visiblePassword,
-                obscureText: login.obscure.value,
-                controller: login.password.value,
+                obscureText: accounts.obscure.value,
+                controller: accounts.password.value,
                 decoration: InputDecoration(
                   suffix: GestureDetector(
-                    onTap: () => login.obscure(!login.obscure.value),
+                    onTap: () => accounts.obscure(!accounts.obscure.value),
                     child: Icon(
-                      login.obscure.value
+                      accounts.obscure.value
                           ? Icons.visibility_off
                           : Icons.visibility,
                       size: 16,
@@ -96,27 +88,11 @@ class _LoginState extends State<Login> {
           ),
 
           Obx(
-            () => login.processing.value
+            () => accounts.processing.value
                 ? Center(child: CircularProgressIndicator())
                 : Column(
                     spacing: 5,
                     children: [
-                      (UniversalPlatform.isWeb ||
-                              UniversalPlatform.isDesktopOrWeb)
-                          ? SizedBox.shrink()
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Obx(
-                                  () => Checkbox(
-                                    value: login.rememberLogin.value,
-                                    onChanged: (value) =>
-                                        login.rememberLogin(value),
-                                  ),
-                                ),
-                                Text('Save credentials'),
-                              ],
-                            ),
                       ElevatedButton(
                         onPressed: () {
                           submitLogin();
@@ -127,9 +103,11 @@ class _LoginState extends State<Login> {
                   ),
           ),
 
-          Text(
-            'App Version: ${login.myPackageData['version']}',
-            style: TextStyle(fontSize: 12),
+          Obx(
+            () => Text(
+              'App Version: ${accounts.myPackageData['version']}',
+              style: TextStyle(fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -137,7 +115,7 @@ class _LoginState extends State<Login> {
   }
 
   submitLogin() async {
-    await login
+    await accounts
         .login()
         .then((e) {
           if (context.mounted) {
