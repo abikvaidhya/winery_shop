@@ -30,9 +30,7 @@ class _ProductsTileState extends State<ProductsTile> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       title: Text(widget.product.name),
       onTap: () => widget.isInventory
-          ? Get.to(
-              () => ProductDetail(product: widget.product),
-            )!.whenComplete(() => inventory.fetchAllProducts())
+          ? Get.to(() => ProductDetail(product: widget.product))
           : cartController.updateCart(product: widget.product),
       subtitle: Text(
         (widget.isInventory)

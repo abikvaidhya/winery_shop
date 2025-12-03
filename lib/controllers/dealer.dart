@@ -12,11 +12,11 @@ class Dealer extends GetxController {
   RxBool loadingDealers = true.obs;
   Rx<Filter> filterBy = Filter.nameAsc.obs;
 
-  @override
-  onInit() {
-    super.onInit();
-    getDealers();
-  }
+  // @override
+  // onInit() {
+  //   super.onInit();
+  //   getDealers();
+  // }
 
   // get all dealers
   getDealers({bool isPods = false}) async {
@@ -46,7 +46,7 @@ class Dealer extends GetxController {
         sortList();
       }
 
-      debugPrint('>> dealers count= ${filteredDealers.length}');
+      debugPrint('>> dealers count: ${filteredDealers.length}');
       loadingDealers(false);
     }
   }

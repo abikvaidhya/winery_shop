@@ -24,19 +24,12 @@ class _ProductDetailState extends State<ProductDetail> {
   RxBool includeVat = false.obs;
 
   @override
-  void initState() {
+  initState() {
     super.initState();
-
-    dealer.getDealers(
-      isPods: widget.product == null
-          ? false
-          : widget.product!.category.toLowerCase() == 'pods',
-    );
     setItem();
-    includeVat(widget.product == null ? false : widget.product!.includeVat);
   }
 
-  setItem() {
+  setItem() async {
     if (widget.product != null) {
       inventory.name.value.text = widget.product!.name;
       inventory.landingPrice.value.text = widget.product!.retailPrice
@@ -47,9 +40,21 @@ class _ProductDetailState extends State<ProductDetail> {
               .toStringAsFixed(2);
       inventory.mrp.value.text = widget.product!.mrp.toStringAsFixed(2);
       inventory.category.value.text = widget.product!.category;
-      inventory.dealer.value.text = widget.product!.dealer;
       inventory.stock.value.text = widget.product!.stock.toString();
+
+      await dealer.getDealers(
+        isPods: widget.product!.category.toLowerCase() == 'pods',
+      );
+      debugPrint('>> ${widget.product!.category}');
+
+      inventory.dealer.value.text = dealer.filteredDealers
+          .firstWhere(
+            (d) => d.name.toLowerCase() == widget.product!.dealer.toLowerCase(),
+          )
+          .name;
     }
+
+    includeVat(widget.product == null ? false : widget.product!.includeVat);
   }
 
   @override
@@ -220,7 +225,7 @@ class _ProductDetailState extends State<ProductDetail> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter name of the dealer!';
+                              return 'Please enter name of the product!';
                             }
                             return null;
                           },
@@ -417,6 +422,14 @@ class _ProductDetailState extends State<ProductDetail> {
                                 '>> selected category: ${inventory.category.value.text}',
                               );
                               inventory.category.refresh();
+
+                              dealer.getDealers(
+                                isPods:
+                                    inventory.category.value.text
+                                        .toLowerCase() ==
+                                    'pods',
+                              );
+                              dealer.filteredDealers.refresh();
                             },
                           ),
                         ),
@@ -440,31 +453,37 @@ class _ProductDetailState extends State<ProductDetail> {
                       ),
                       child: DropdownButtonHideUnderline(
                         child: Obx(
-                          () => DropdownButton(
-                            value: inventory.dealer.value.text.isEmpty
-                                ? null
-                                : inventory.dealer.value.text,
-                            padding: EdgeInsets.symmetric(horizontal: 15),
-                            isExpanded: false,
-                            hint: Text(
-                              'Select vendors',
-                              style: TextStyle(fontStyle: FontStyle.italic),
-                            ),
-                            icon: const Icon(Icons.keyboard_arrow_down),
-                            items: dealer.filteredDealers.map((Dealer dealer) {
-                              return DropdownMenuItem(
-                                value: dealer.name,
-                                child: Text(dealer.name),
-                              );
-                            }).toList(),
-                            onChanged: (String? newValue) {
-                              inventory.dealer.value.text = newValue!;
-                              debugPrint(
-                                '>> selected vendor: ${inventory.dealer.value.text}',
-                              );
-                              inventory.dealer.refresh();
-                            },
-                          ),
+                          () => (dealer.loadingDealers.value)
+                              ? Center(child: CircularProgressIndicator())
+                              : DropdownButton(
+                                  value: inventory.dealer.value.text.isEmpty
+                                      ? null
+                                      : inventory.dealer.value.text,
+                                  padding: EdgeInsets.symmetric(horizontal: 15),
+                                  isExpanded: false,
+                                  hint: Text(
+                                    'Select vendors',
+                                    style: TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.keyboard_arrow_down),
+                                  items: dealer.filteredDealers.map((
+                                    Dealer dealer,
+                                  ) {
+                                    return DropdownMenuItem(
+                                      value: dealer.name,
+                                      child: Text(dealer.name),
+                                    );
+                                  }).toList(),
+                                  onChanged: (String? newValue) {
+                                    inventory.dealer.value.text = newValue!;
+                                    debugPrint(
+                                      '>> selected vendor: ${inventory.dealer.value.text}',
+                                    );
+                                    inventory.dealer.refresh();
+                                  },
+                                ),
                         ),
                       ),
                     ),

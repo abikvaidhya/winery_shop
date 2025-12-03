@@ -289,7 +289,7 @@ class PurchaseOrder extends GetxController {
   }
 
   // calculate summary for purchase order
-  calculateSummary() {
+  calculateSummary({required wo}) {
     grossTotal.value.clear();
     double temp = 0.0;
     totalItems(0);
@@ -308,8 +308,11 @@ class PurchaseOrder extends GetxController {
     double discountedTotal =
         temp - double.parse(totalDiscountAmount.value.text);
 
-    vatAmount.value.text = (discountedTotal * (13 / 100)).toStringAsFixed(2);
-    double vatAddedTotal = discountedTotal + (discountedTotal * (13 / 100));
+    vatAmount.value.text = (wo)
+        ? (0).toStringAsFixed(2)
+        : (discountedTotal * (13 / 100)).toStringAsFixed(2);
+    double vatAddedTotal =
+        discountedTotal + ((wo) ? (0) : (discountedTotal * (13 / 100)));
 
     netTotal.value.text =
         (vatAddedTotal - (double.tryParse(roundOff.value.text) ?? 0))

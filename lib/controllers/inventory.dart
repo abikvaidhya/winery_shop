@@ -49,6 +49,7 @@ class Inventory extends GetxController {
       filteredList.clear();
       debugPrint('>> error getting all products');
     } finally {
+      // searchController.value.clear(); // reset search controller
       loading(false);
     }
   }
@@ -188,7 +189,7 @@ class Inventory extends GetxController {
       // filteredList(tempList);
       // sortList();
       debugPrint('>> ${filteredList.length} product found');
-      debugPrint('>> ${allProducts.length} products in total');
+      // debugPrint('>> ${allProducts.length} products in total');
       loading(false);
     }
   }
@@ -249,6 +250,7 @@ class Inventory extends GetxController {
       debugPrint('>> error adding product: ${e.toString()}');
       rethrow;
     } finally {
+      await fetchAllProducts();
       processing(false);
     }
     return true;
@@ -275,7 +277,7 @@ class Inventory extends GetxController {
       rethrow;
     } finally {
       await fetchAllProducts();
-      fetchProducts();
+      await fetchProducts();
       processing(false);
     }
     return true;

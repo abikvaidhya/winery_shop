@@ -110,152 +110,176 @@ class _CreditState extends State<Credit> {
               ),
             )
           : null,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
-        child: Column(
-          spacing: 10,
-          children: [
-            // header
-            Obx(
-              () => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Credited to: ${_credit.creditOrder.value.customerDetail}',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'Total products: ${_credit.creditOrder.value.products.length} (${_credit.totalItem})',
-                    style: TextStyle(fontSize: 20),
-                  ),
-                ],
-              ),
-            ),
-
-            // credit order items
-            Expanded(
-              flex: 2,
-              child: Obx(
-                () => ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _credit.products.length,
-                  physics: AlwaysScrollableScrollPhysics(),
-                  itemBuilder: (BuildContext context, int index) {
-                    return Obx(
-                      () => ListTile(
-                        leading: IconButton(
-                          onPressed: () => _credit.removeProduct(index: index),
-                          icon: Icon(Icons.delete),
-                        ),
-                        title: Text(_credit.products[index].name),
-                        subtitle: Text('x ${_credit.products[index].qty}'),
-                        trailing: Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            IconButton(
-                              onPressed: () {
-                                _credit.products[index].qty++;
-                                _credit.summarize();
-                              },
-                              icon: Icon(Icons.add_circle_outline_outlined),
-                            ),
-                            Obx(
-                              () => Text(
-                                _credit.products[index].qty.toString(),
-                                style: TextStyle(fontSize: 16),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () {
-                                if (_credit.products[index].qty > 1) {
-                                  _credit.products[index].qty--;
-                                  _credit.summarize();
-                                }
-                              },
-                              icon: Icon(Icons.remove_circle_outline),
-                            ),
-                          ],
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: Column(
+              spacing: 10,
+              children: [
+                // header
+                Obx(
+                  () => Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Credited to: ${_credit.creditOrder.value.customerDetail}',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            Row(
-              children: [
-                Text('Total amount: ', style: TextStyle(fontSize: 20)),
-                Obx(
-                  () => Text(
-                    'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                      Text(
+                        'Total products: ${_credit.creditOrder.value.products.length} (${_credit.totalItem})',
+                        style: TextStyle(fontSize: 20),
+                      ),
+                    ],
                   ),
                 ),
-                Text('/-', style: TextStyle(fontSize: 20)),
-              ],
-            ),
 
-            // remarks/payment section
-            Expanded(
-              child: Expanded(
-                child: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 20,
-                  children: [
-                    Obx(
-                      () => RadioGroup<Remarks>(
-                        groupValue: _salesOrder.payment.value,
-                        onChanged: (Remarks? value) {
-                          _salesOrder.payment(value);
-                        },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Remarks', style: TextStyle(fontSize: 18)),
-                            ListTile(
-                              title: const Text('Cash'),
-                              leading: Radio<Remarks>(value: Remarks.cash),
+                // credit order items
+                Expanded(
+                  flex: 2,
+                  child: Obx(
+                    () => ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: _credit.products.length,
+                      physics: AlwaysScrollableScrollPhysics(),
+                      itemBuilder: (BuildContext context, int index) {
+                        return Obx(
+                          () => ListTile(
+                            leading: IconButton(
+                              onPressed: () =>
+                                  _credit.removeProduct(index: index),
+                              icon: Icon(Icons.delete),
                             ),
-                            ListTile(
-                              title: const Text('FonePay'),
-                              leading: Radio<Remarks>(value: Remarks.fonepay),
-                            ),
-                            ListTile(
-                              title: TextFormField(
-                                maxLength: 15,
-                                readOnly:
-                                    _salesOrder.payment.value != Remarks.others,
-                                controller: _salesOrder.remarksController.value,
-                                onTap: () {
-                                  _salesOrder.remarksController.value.clear();
-                                  _salesOrder.payment(Remarks.others);
-                                },
-                                keyboardType: TextInputType.text,
-                                decoration: InputDecoration(
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 15,
-                                  ),
-                                  hintText: 'cash 200',
-                                  hintStyle: TextStyle(
-                                    fontStyle: FontStyle.italic,
+                            title: Text(_credit.products[index].name),
+                            subtitle: Text('x ${_credit.products[index].qty}'),
+                            trailing: Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                IconButton(
+                                  onPressed: () {
+                                    _credit.products[index].qty++;
+                                    _credit.summarize();
+                                  },
+                                  icon: Icon(Icons.add_circle_outline_outlined),
+                                ),
+                                Obx(
+                                  () => Text(
+                                    _credit.products[index].qty.toString(),
+                                    style: TextStyle(fontSize: 16),
                                   ),
                                 ),
-                              ),
-                              leading: Radio<Remarks>(value: Remarks.others),
+                                IconButton(
+                                  onPressed: () {
+                                    if (_credit.products[index].qty > 1) {
+                                      _credit.products[index].qty--;
+                                      _credit.summarize();
+                                    }
+                                  },
+                                  icon: Icon(Icons.remove_circle_outline),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+
+                Row(
+                  children: [
+                    Text('Total amount: ', style: TextStyle(fontSize: 20)),
+                    Obx(
+                      () => Text(
+                        'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
                         ),
                       ),
                     ),
+                    Text('/-', style: TextStyle(fontSize: 20)),
                   ],
                 ),
-              ),
+
+                // remarks/payment section
+                Expanded(
+                  child: Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      spacing: 20,
+                      children: [
+                        Obx(
+                          () => RadioGroup<Remarks>(
+                            groupValue: _salesOrder.payment.value,
+                            onChanged: (Remarks? value) {
+                              _salesOrder.payment(value);
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Remarks', style: TextStyle(fontSize: 18)),
+                                ListTile(
+                                  title: const Text('Cash'),
+                                  leading: Radio<Remarks>(value: Remarks.cash),
+                                ),
+                                ListTile(
+                                  title: const Text('FonePay'),
+                                  leading: Radio<Remarks>(
+                                    value: Remarks.fonepay,
+                                  ),
+                                ),
+                                ListTile(
+                                  title: TextFormField(
+                                    maxLength: 15,
+                                    readOnly:
+                                        _salesOrder.payment.value !=
+                                        Remarks.others,
+                                    controller:
+                                        _salesOrder.remarksController.value,
+                                    onTap: () {
+                                      _salesOrder.remarksController.value
+                                          .clear();
+                                      _salesOrder.payment(Remarks.others);
+                                    },
+                                    keyboardType: TextInputType.text,
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 15,
+                                      ),
+                                      hintText: 'cash 200',
+                                      hintStyle: TextStyle(
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                    ),
+                                  ),
+                                  leading: Radio<Remarks>(
+                                    value: Remarks.others,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 20),
+              ],
             ),
-            SizedBox(height: 20),
-          ],
-        ),
+          ),
+          if (_credit.creditOrder.value.paid)
+            Container(
+              height: MediaQuery.sizeOf(context).height,
+              width: MediaQuery.sizeOf(context).width,
+              color: Colors.transparent,
+            ),
+        ],
       ),
     );
   }

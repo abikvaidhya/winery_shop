@@ -264,7 +264,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             ),
 
                             // vendor chips
-                            if (!widget.isLamachour)
+                            if (!widget.isLamachour && !widget.isPods)
                               Wrap(
                                 spacing: 10,
                                 runSpacing: 5,
@@ -303,7 +303,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                       isLamachour: widget.isLamachour,
                                     ),
                                   ),
-                                  leading: (widget.isLamachour)
+                                  leading: (widget.isLamachour || widget.isPods)
                                       ? null
                                       : (purchaseOrder
                                             .filteredPurchaseOrders[index]
@@ -321,7 +321,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     style: TextStyle(fontSize: 18),
                                   ),
                                   trailing: Text(
-                                    (widget.isLamachour)
+                                    (widget.isLamachour || widget.isPods)
                                         ? "Supply date\n${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
                                         : "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
                                     style: TextStyle(
