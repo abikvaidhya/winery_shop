@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/account.dart';
 import '../screens/components/home_drawer.dart';
 import '../screens/sales_order.dart';
 import '../controllers/categories.dart';
@@ -20,6 +21,7 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   final searchKey = GlobalKey<FormState>();
   final sb = SB.instance.supabase.client; // supabase instance
+  Account account = Get.find<Account>(); // account controller
   controller_inventory.Inventory inventory = Get.put(
     controller_inventory.Inventory(),
     permanent: true,
@@ -57,7 +59,9 @@ class _HomeState extends State<Home> {
           SizedBox(width: 15),
         ],
       ),
-      drawer: SafeArea(child: Drawer(child: HomeDrawer())),
+      drawer: (account.userRole.value.customer || account.userRole.value.sales)
+          ? null
+          : SafeArea(child: Drawer(child: HomeDrawer())),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: SingleChildScrollView(

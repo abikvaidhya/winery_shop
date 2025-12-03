@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../controllers/account.dart';
 import '../../controllers/cart.dart';
 import '../../controllers/inventory.dart';
 import '../../models/product.dart' as product_model;
@@ -20,8 +21,9 @@ class ProductsTile extends StatefulWidget {
 }
 
 class _ProductsTileState extends State<ProductsTile> {
-  Inventory inventory = Get.find<Inventory>();
-  Cart cartController = Get.find<Cart>();
+  Inventory inventory = Get.find<Inventory>(); // inventory controller
+  Cart cart = Get.find<Cart>(); // cart controller
+  Account account = Get.find<Account>(); // account controller
 
   @override
   Widget build(BuildContext context) {
@@ -31,34 +33,38 @@ class _ProductsTileState extends State<ProductsTile> {
       title: Text(widget.product.name),
       onTap: () => widget.isInventory
           ? Get.to(() => ProductDetail(product: widget.product))
-          : cartController.updateCart(product: widget.product),
+          : account.userRole.value.customer || account.userRole.value.sales
+          ? null
+          : cart.updateCart(product: widget.product),
       subtitle: Text(
         (widget.isInventory)
             ? 'Rs. ${widget.product.mrp} | Stock: ${widget.product.stock}'
             : 'Rs. ${widget.product.mrp} | ${widget.product.category.capitalizeFirst}',
       ),
-      trailing: (widget.isInventory)
+      trailing:
+          (widget.isInventory ||
+              (account.userRole.value.customer || account.userRole.value.sales))
           ? null
           : Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 IconButton(
-                  onPressed: () =>
-                      cartController.updateCart(product: widget.product),
+                  onPressed: () => cart.updateCart(product: widget.product),
                   icon: Icon(Icons.add_circle_outline),
                 ),
                 Obx(
                   () =>
-                      (cartController.cart.value.products.indexWhere(
+                      (cart.cart.value.products.indexWhere(
                             (e) => widget.product.id == e.id,
                           ) !=
                           -1)
                       ? Text(
-                          cartController
+                          cart
                               .cart
                               .value
-                              .products[cartController.cart.value.products
-                                  .indexWhere((e) => widget.product.id == e.id)]
+                              .products[cart.cart.value.products.indexWhere(
+                                (e) => widget.product.id == e.id,
+                              )]
                               .qty
                               .toString(),
                           style: TextStyle(fontSize: 20),
@@ -66,10 +72,8 @@ class _ProductsTileState extends State<ProductsTile> {
                       : SizedBox.shrink(),
                 ),
                 IconButton(
-                  onPressed: () => cartController.updateCart(
-                    product: widget.product,
-                    add: false,
-                  ),
+                  onPressed: () =>
+                      cart.updateCart(product: widget.product, add: false),
                   icon: Icon(Icons.remove_circle_outline),
                 ),
               ],

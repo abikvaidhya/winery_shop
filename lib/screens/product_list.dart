@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/screens/sales_order.dart';
+import '../controllers/account.dart';
 import '../misc/enums.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/cart.dart' as controller_cart;
@@ -17,8 +18,10 @@ class ProductList extends StatefulWidget {
 
 class _ProductListState extends State<ProductList> {
   final searchKey = GlobalKey<FormState>();
-  Inventory inventory = Get.find<Inventory>();
-  controller_cart.Cart cart = Get.find<controller_cart.Cart>();
+  Inventory inventory = Get.find<Inventory>(); // inventory controller
+  controller_cart.Cart cart =
+      Get.find<controller_cart.Cart>(); // cart controller
+  Account account = Get.find<Account>(); // account controller
 
   @override
   void dispose() {
@@ -126,14 +129,16 @@ class _ProductListState extends State<ProductList> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.productQuery),
-        actions: [
-          Obx(() => Text('Cart Total: ${cart.cart.value.netTotal}')),
-          SizedBox(width: 15),
-          IconButton(
-            onPressed: () => Get.off(() => SalesOrder()),
-            icon: Icon(Icons.shopping_cart, size: 35),
-          ),
-        ],
+        actions: (account.userRole.value.sales)
+            ? []
+            : [
+                Obx(() => Text('Cart Total: ${cart.cart.value.netTotal}')),
+                SizedBox(width: 15),
+                IconButton(
+                  onPressed: () => Get.off(() => SalesOrder()),
+                  icon: Icon(Icons.shopping_cart, size: 35),
+                ),
+              ],
       ),
       body: SingleChildScrollView(
         child: Padding(
