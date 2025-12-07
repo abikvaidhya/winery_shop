@@ -272,20 +272,23 @@ class SalesOrder extends GetxController {
   // filter sales order list
   filterSalesOrders({bool remove = false, bool isCredit = false}) {
     List<sales_order_model.SalesOrder> tempList = [];
+    loading(true);
 
     // reset filters
-    if (remove ||
-        (selectedType.value == null && selectedPayment.value == null)) {
+    if (remove) {
+      debugPrint('>> removing filters for sales order list');
       tempList = _salesOrders;
     }
     // filter credit sales order list
     else if (isCredit) {
+      debugPrint('>> filtering credit list');
       tempList = _salesOrders
           .where((e) => selectedCredit.value == Credits.paid ? e.paid : !e.paid)
           .toList();
     }
     // filter normal sales order
     else if (selectedPayment.value != null) {
+      debugPrint('>> filtering with payment type');
       Remarks temp = selectedPayment.value ?? Remarks.others;
 
       // filter for non-other remarked sales orders
@@ -303,6 +306,7 @@ class SalesOrder extends GetxController {
       }
       // filter for other remarked sales orders
       else {
+        debugPrint('>> filtering others remarked sales orders');
         tempList = _salesOrders.where((e) => e.remarks == temp.name).toList();
       }
     }
@@ -315,6 +319,9 @@ class SalesOrder extends GetxController {
     } else {
       filteredSalesOrders.value = tempList;
     }
+
+    filteredSalesOrders.refresh();
+    loading(false);
 
     createSummary();
   }

@@ -472,6 +472,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     ),
                                   ],
                                 )
+                              // credit type chips
                               : Obx(
                                   () => Wrap(
                                     spacing: 10,
@@ -491,6 +492,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                             salesOrder.selectedCredit =
                                                 null.obs;
                                           }
+
                                           salesOrder.filterSalesOrders(
                                             remove: !v,
                                             isCredit: true,
@@ -530,127 +532,137 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
 
                           // sales order list
                           Obx(
-                            () => ListView.separated(
-                              physics: NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: salesOrder.filteredSalesOrders.length,
-                              // itemCount: salesOrder.selectedType.value == null
-                              //     ? salesOrder.filteredSalesOrders.length
-                              //     : salesOrder.filteredSalesOrders
-                              //           .where(
-                              //             (so) =>
-                              //                 so.type ==
-                              //                 salesOrder.selectedType.value!.name
-                              //                     .toString(),
-                              //           )
-                              //           .toList()
-                              //           .length,
-                              itemBuilder: (BuildContext context, int orderIndex) {
-                                SalesOrder salesOrderRecord =
-                                    salesOrder.filteredSalesOrders[orderIndex];
+                            () => (salesOrder.loading.value)
+                                ? Center(child: CircularProgressIndicator())
+                                : ListView.separated(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    itemCount:
+                                        salesOrder.filteredSalesOrders.length,
+                                    // itemCount: salesOrder.selectedType.value == null
+                                    //     ? salesOrder.filteredSalesOrders.length
+                                    //     : salesOrder.filteredSalesOrders
+                                    //           .where(
+                                    //             (so) =>
+                                    //                 so.type ==
+                                    //                 salesOrder.selectedType.value!.name
+                                    //                     .toString(),
+                                    //           )
+                                    //           .toList()
+                                    //           .length,
+                                    itemBuilder: (BuildContext context, int orderIndex) {
+                                      SalesOrder salesOrderRecord = salesOrder
+                                          .filteredSalesOrders[orderIndex];
 
-                                // salesOrder.selectedType.value == null
-                                // ? salesOrder.filteredSalesOrders[orderIndex]
-                                // : salesOrder.filteredSalesOrders
-                                //       .where(
-                                //         (so) =>
-                                //             so.type ==
-                                //             salesOrder.selectedType.value
-                                //                 .toString(),
-                                //       )
-                                //       .toList()[orderIndex];
-                                return ListTile(
-                                  minTileHeight: 50,
-                                  onTap: () {
-                                    if (widget.isCredit) {
-                                      salesOrder.payment(
-                                        getRemark(salesOrderRecord.remarks),
-                                      );
-                                      if (salesOrder.payment.value ==
-                                          Remarks.others) {
-                                        salesOrder
-                                                .remarksController
-                                                .value
-                                                .text =
-                                            salesOrderRecord.remarks;
-                                      }
-                                      Get.to(
-                                        () => Credit(
-                                          creditOrder: salesOrderRecord,
-                                        ),
-                                      )!.whenComplete(() {
-                                        debugPrint('>> here');
-                                        salesOrder.fetchSummary(
-                                          isPods: widget.isPods,
-                                          isSnacks: widget.isSnacks,
-                                          isCredit: widget.isCredit,
-                                        );
-                                      });
-                                    }
-                                  },
-                                  leading: (widget.isCredit)
-                                      ? Icon(
-                                          (salesOrderRecord.paid)
-                                              ? Icons.done
-                                              : Icons.error_outline,
-                                        )
-                                      : null,
-                                  title: Text(
-                                    widget.isCredit
-                                        ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
-                                        : 'Order number : ${salesOrderRecord.id}',
-                                  ),
-                                  subtitle: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
-                                      ),
-
-                                      ListView.builder(
-                                        itemCount: salesOrder
-                                            .filteredSalesOrders[orderIndex]
-                                            .products
-                                            .keys
-                                            .length,
-                                        shrinkWrap: true,
-                                        physics: NeverScrollableScrollPhysics(),
-                                        itemBuilder:
-                                            (
-                                              BuildContext context,
-                                              int productIndex,
-                                            ) {
-                                              return Text(
-                                                '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
+                                      // salesOrder.selectedType.value == null
+                                      // ? salesOrder.filteredSalesOrders[orderIndex]
+                                      // : salesOrder.filteredSalesOrders
+                                      //       .where(
+                                      //         (so) =>
+                                      //             so.type ==
+                                      //             salesOrder.selectedType.value
+                                      //                 .toString(),
+                                      //       )
+                                      //       .toList()[orderIndex];
+                                      return ListTile(
+                                        minTileHeight: 50,
+                                        onTap: () {
+                                          if (widget.isCredit) {
+                                            salesOrder.payment(
+                                              getRemark(
+                                                salesOrderRecord.remarks,
+                                              ),
+                                            );
+                                            if (salesOrder.payment.value ==
+                                                Remarks.others) {
+                                              salesOrder
+                                                      .remarksController
+                                                      .value
+                                                      .text =
+                                                  salesOrderRecord.remarks;
+                                            }
+                                            Get.to(
+                                              () => Credit(
+                                                creditOrder: salesOrderRecord,
+                                              ),
+                                            )!.whenComplete(() {
+                                              salesOrder.fetchSummary(
+                                                isPods: widget.isPods,
+                                                isSnacks: widget.isSnacks,
+                                                isCredit: widget.isCredit,
                                               );
-                                            },
-                                      ),
-                                      Text(
-                                        'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
-                                      ),
-                                    ],
+                                            });
+                                          }
+                                        },
+                                        leading: (widget.isCredit)
+                                            ? Icon(
+                                                (salesOrderRecord.paid)
+                                                    ? Icons.done
+                                                    : Icons.error_outline,
+                                              )
+                                            : null,
+                                        title: Text(
+                                          widget.isCredit
+                                              ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
+                                              : 'Order number : ${salesOrderRecord.id}',
+                                        ),
+                                        subtitle: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 10,
+                                          children: [
+                                            Text(
+                                              'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
+                                            ),
+
+                                            ListView.builder(
+                                              itemCount: salesOrder
+                                                  .filteredSalesOrders[orderIndex]
+                                                  .products
+                                                  .keys
+                                                  .length,
+                                              shrinkWrap: true,
+                                              physics:
+                                                  NeverScrollableScrollPhysics(),
+                                              itemBuilder:
+                                                  (
+                                                    BuildContext context,
+                                                    int productIndex,
+                                                  ) {
+                                                    return Text(
+                                                      '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
+                                                    );
+                                                  },
+                                            ),
+                                            Text(
+                                              'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
+                                            ),
+                                          ],
+                                        ),
+                                        trailing: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          spacing: 5,
+                                          children: [
+                                            Text(
+                                              textAlign: TextAlign.center,
+                                              full24To12(
+                                                salesOrderRecord.createdAt
+                                                    .toString(),
+                                              ).replaceFirst(' ', '\n'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                    separatorBuilder:
+                                        (BuildContext context, int index) {
+                                          return Divider(
+                                            endIndent: 30,
+                                            indent: 30,
+                                          );
+                                        },
                                   ),
-                                  trailing: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    spacing: 5,
-                                    children: [
-                                      Text(
-                                        textAlign: TextAlign.center,
-                                        full24To12(
-                                          salesOrderRecord.createdAt.toString(),
-                                        ).replaceFirst(' ', '\n'),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                    return Divider(endIndent: 30, indent: 30);
-                                  },
-                            ),
                           ),
                         ],
                       ),

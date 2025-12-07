@@ -33,8 +33,9 @@ class Credit extends GetxController {
     if (inventory.allProducts.isEmpty) {
       await inventory.fetchAllProducts();
     }
-    
+
     for (var key in creditOrder.products.keys) {
+      debugPrint('>> item: $key');
       var tempProduct = inventory.allProducts.firstWhere(
         (item) => item.name == key,
       );
