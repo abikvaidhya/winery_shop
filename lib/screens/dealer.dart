@@ -17,6 +17,13 @@ class _DealerState extends State<Dealer> {
   Inventory inventory = Get.find<Inventory>();
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    dealers.getDealers();
+  }
+
+  @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
@@ -137,7 +144,8 @@ class _DealerState extends State<Dealer> {
                     itemCount: dealers.filteredDealers.length,
                     shrinkWrap: true,
                     itemBuilder: (BuildContext context, int index) {
-                      dealers.filteredDealers[index].stock = inventory.allProducts
+                      dealers.filteredDealers[index].stock = inventory
+                          .allProducts
                           .where(
                             (p) =>
                                 p.dealer.toLowerCase() ==

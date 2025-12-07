@@ -199,7 +199,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               ),
                             ),
                             onPressed: () => purchaseOrder.calculateSummary(
-                              wo: widget.isPods,
+                              wo: widget.isPods || widget.isSnacks,
                             ),
                             icon: Icon(
                               Icons.calculate_outlined,
@@ -432,7 +432,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       .refresh();
                                                   purchaseOrder
                                                       .calculateSummary(
-                                                        wo: widget.isPods,
+                                                        wo:
+                                                            widget.isPods ||
+                                                            widget.isSnacks,
                                                       );
                                                 },
                                               ),
@@ -464,7 +466,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           .qty++;
                                                       purchaseOrder
                                                           .calculateSummary(
-                                                            wo: widget.isPods,
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
                                                           );
                                                     },
                                                     icon: Icon(
@@ -501,7 +505,11 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             .qty--;
                                                         purchaseOrder
                                                             .calculateSummary(
-                                                              wo: widget.isPods,
+                                                              wo:
+                                                                  widget
+                                                                      .isPods ||
+                                                                  widget
+                                                                      .isSnacks,
                                                             );
                                                       }
                                                     },
@@ -597,7 +605,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             ))
                                                         .toStringAsFixed(2);
                                                 purchaseOrder.calculateSummary(
-                                                  wo: widget.isPods,
+                                                  wo:
+                                                      widget.isPods ||
+                                                      widget.isSnacks,
                                                 );
                                               }
                                             },
@@ -653,7 +663,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             100)
                                                         .toStringAsFixed(2);
                                                 purchaseOrder.calculateSummary(
-                                                  wo: widget.isPods,
+                                                  wo:
+                                                      widget.isPods ||
+                                                      widget.isSnacks,
                                                 );
                                               }
                                             },
@@ -673,43 +685,47 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                       ),
 
                                       // vat detail (read-only)
-                                      if(!widget.isPods&& !widget.isSnacks)
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
+                                      if (!widget.isPods && !widget.isSnacks)
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.brown,
+                                            ),
                                           ),
-                                          border: Border.all(
-                                            color: Colors.brown,
-                                          ),
-                                        ),
-                                        child: Obx(
-                                          () => TextFormField(
-                                            keyboardType: TextInputType.number,
-                                            controller:
-                                                purchaseOrder.vatAmount.value,
-                                            readOnly:
-                                                widget.purchaseOrder != null,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            onFieldSubmitted: (v) =>
-                                                purchaseOrder.calculateSummary(
-                                                  wo: widget.isPods,
+                                          child: Obx(
+                                            () => TextFormField(
+                                              keyboardType:
+                                                  TextInputType.number,
+                                              controller:
+                                                  purchaseOrder.vatAmount.value,
+                                              readOnly:
+                                                  widget.purchaseOrder != null,
+                                              textInputAction:
+                                                  TextInputAction.next,
+                                              onFieldSubmitted: (v) =>
+                                                  purchaseOrder
+                                                      .calculateSummary(
+                                                        wo:
+                                                            widget.isPods ||
+                                                            widget.isSnacks,
+                                                      ),
+                                              decoration: InputDecoration(
+                                                hintText: '125.5',
+                                                labelText: 'VAT (13%)',
+                                                hintStyle: TextStyle(
+                                                  fontStyle: FontStyle.italic,
                                                 ),
-                                            decoration: InputDecoration(
-                                              hintText: '125.5',
-                                              labelText: 'VAT (13%)',
-                                              hintStyle: TextStyle(
-                                                fontStyle: FontStyle.italic,
+                                                contentPadding: EdgeInsets.all(
+                                                  15,
+                                                ),
+                                                border: InputBorder.none,
                                               ),
-                                              contentPadding: EdgeInsets.all(
-                                                15,
-                                              ),
-                                              border: InputBorder.none,
                                             ),
                                           ),
                                         ),
-                                      ),
 
                                       // round off value
                                       Container(
@@ -731,7 +747,11 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                             textInputAction:
                                                 TextInputAction.next,
                                             onFieldSubmitted: (v) =>
-                                                purchaseOrder.calculateSummary,
+                                                purchaseOrder.calculateSummary(
+                                                  wo:
+                                                      widget.isPods ||
+                                                      widget.isSnacks,
+                                                ),
                                             decoration: InputDecoration(
                                               labelText: 'Round Off',
                                               hintText: '265.7',
@@ -763,7 +783,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               if (widget.purchaseOrder ==
                                                   null) {
                                                 purchaseOrder.calculateSummary(
-                                                  wo: widget.isPods||widget.isSnacks,
+                                                  wo:
+                                                      widget.isPods ||
+                                                      widget.isSnacks,
                                                 );
                                               }
                                             },
@@ -1095,7 +1117,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           .obs,
                                 ),
                               );
-                              purchaseOrder.calculateSummary(wo: widget.isPods);
+                              purchaseOrder.calculateSummary(
+                                wo: widget.isPods || widget.isSnacks,
+                              );
                               purchaseOrder.purchaseOrder.refresh();
                               Get.back();
                             }

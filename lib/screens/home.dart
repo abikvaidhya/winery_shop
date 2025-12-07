@@ -59,9 +59,7 @@ class _HomeState extends State<Home> {
           SizedBox(width: 15),
         ],
       ),
-      drawer: (account.userRole.value.customer || account.userRole.value.sales)
-          ? null
-          : SafeArea(child: Drawer(child: HomeDrawer())),
+      drawer: SafeArea(child: Drawer(child: HomeDrawer())),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: SingleChildScrollView(

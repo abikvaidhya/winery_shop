@@ -268,6 +268,7 @@ class Inventory extends GetxController {
             'type': product.category.toString(),
             'dealer': product.dealer.toString(),
             'stock': product.stock.toString(),
+            'VAT': product.includeVat.toString(),
           })
           .eq('id', product.id)
           .catchError((e) => throw e);
