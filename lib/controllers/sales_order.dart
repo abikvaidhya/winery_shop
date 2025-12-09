@@ -487,7 +487,7 @@ class SalesOrder extends GetxController {
         sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
           products: pods,
-          grossTotal: grossPods + (0.13 * grossPods),
+          grossTotal: grossPods,
           total: netPods,
           discount: cart.discount.value,
           // discount perc
@@ -512,7 +512,7 @@ class SalesOrder extends GetxController {
         sales_order_model.SalesOrder order = sales_order_model.SalesOrder(
           id: -1,
           products: snacks,
-          grossTotal: grossSnacks + (0.13 * grossSnacks),
+          grossTotal: grossSnacks,
           total: netSnacks,
           discount: cart.discount.value,
           // discount perc
