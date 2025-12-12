@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../misc/constants.dart' as constants;
 import '../misc/time_conversion.dart';
 import '../models/product.dart' as product_model;
@@ -260,8 +261,8 @@ class PurchaseOrder extends GetxController {
       purchaseOrder.value.netTotal = (double.parse(netTotal.value.text));
 
       if (!isLamachour) {
-        for (var item in purchaseOrder.value.items) {
-          await updateItem(product: item);
+        for (var product in purchaseOrder.value.items) {
+          await updatePurchaseProduct(product: product);
         }
       } else {
         purchaseOrder.value.dealer = 'Winery Shop';
@@ -324,44 +325,40 @@ class PurchaseOrder extends GetxController {
     }
   }
 
-  // Future<bool> addNewItem({required Product product}) async {
-  //   processing(true);
-  //   try {
-  //     await sb.supabase.client
-  //         .from(constants.products)
-  //         .insert(productToJson(product))
-  //         .then((val) {
-  //           debugPrint('>> product added successfully!');
-  //           return true;
-  //         })
-  //         .catchError((e) => throw e);
-  //   } catch (e) {
-  //     debugPrint('>> error adding product: ${e.toString()}');
-  //   } finally {
-  //     processing(false);
-  //   }
-  //
-  //   return false;
-  // }
-
   // update item in purchase order
-  Future<bool> updateItem({
+  Future<bool> updatePurchaseProduct({
     required model_purchase_order.PurchaseOrderProduct product,
   }) async {
+    Box<product_model.Product> productBox = Hive.box(
+      constants.products,
+    ); // hive box local storage for product list
+
     processing(true);
     try {
       await sb.supabase.client
           .from((constants.products))
           .update({
-            'name': product.name.toString(),
             'retail': product.rate.toString(),
             'stock': (product.qty.value + product.stock.value).toString(),
           })
           .eq('name', product.name)
           .catchError((e) => throw e);
+
+      int boxProductIndex = productBox.values.toList().indexWhere(
+        (e) => e.name == product.name.value,
+      );
+      int boxProductKey = productBox.keyAt(boxProductIndex);
+
+      productBox.putAt(
+        boxProductKey,
+        productBox.values.toList()[boxProductIndex],
+      );
+
       debugPrint('>> updated successfully!');
     } catch (e) {
-      debugPrint('>> error updating product: ${e.toString()}');
+      debugPrint(
+        '>> error updating product for purchase order: ${e.toString()}',
+      );
       rethrow;
     } finally {
       processing(false);

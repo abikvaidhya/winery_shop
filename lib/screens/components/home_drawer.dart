@@ -79,17 +79,13 @@ class _HomeDrawerState extends State<HomeDrawer> {
                       ListTile(
                         title: Text('Inventory'),
                         trailing: Icon(Icons.edit),
-                        onTap: () => Get.to(
-                          () => screen_inventory.Inventory(),
-                        )!.whenComplete(() => inventory.resetInventory()),
+                        onTap: () => Get.to(() => screen_inventory.Inventory()),
                       ),
                     if (!account.userRole.value.customer)
                       ListTile(
                         title: Text('Inventory Report'),
                         // trailing: Icon(Icons.line_axis_sharp),
-                        onTap: () => Get.to(
-                          () => InventoryReport(),
-                        )!.whenComplete(() => inventory.resetInventory()),
+                        onTap: () => Get.to(() => InventoryReport()),
                       ),
                   ],
                 ),

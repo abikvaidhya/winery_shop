@@ -15,7 +15,7 @@ class InventoryReport extends StatefulWidget {
 }
 
 class _InventoryReportState extends State<InventoryReport> {
-  Inventory inventory = Get.put(Inventory());
+  Inventory inventory = Get.find<Inventory>();
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
   Categories categories = Get.find<Categories>();
 
@@ -166,12 +166,12 @@ class _InventoryReportState extends State<InventoryReport> {
           ),
         ],
       ),
-      floatingActionButton: CircleAvatar(
-        child: IconButton(
-          onPressed: inventory.fetchAllProducts,
-          icon: Icon(Icons.refresh),
-        ),
-      ),
+      // floatingActionButton: CircleAvatar(
+      //   child: IconButton(
+      //     onPressed: inventory.fetchAllProducts,
+      //     icon: Icon(Icons.refresh),
+      //   ),
+      // ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0),
         child: Column(

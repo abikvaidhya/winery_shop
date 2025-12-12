@@ -28,8 +28,11 @@ dependencies:
   universal_platform:
   package_info_plus:
   timezone:
+  hive_flutter:
 
 dev_dependencies:
+  hive_generator:
+  build_runner:
   flutter_launcher_icons:
   flutter_test:
     sdk: flutter

@@ -1,12 +1,48 @@
+import 'package:hive_flutter/adapters.dart';
+import 'package:hive/hive.dart';
+
+part 'product.g.dart';
+
 Product getProductFromJson(Map<String, dynamic> str) => Product.fromJson(str);
 
 Map<String, dynamic> productToJson(Product data) => (data.toJson());
 
-class Product {
-  int id = -1, qty = 0, stock = 0;
-  String name = '', dealer = '', category = '';
-  double retailPrice = 0.0, mrp = 0.0;
+@HiveType(typeId: 0)
+class Product extends HiveObject {
+  // int id = -1, qty = 0, stock = 0;
+  // String name = '', dealer = '', category = '';
+  // double retailPrice = 0.0, mrp = 0.0;
+  // DateTime restocked = DateTime.now();
+  // bool includeVat = true;
+
+  @HiveField(0)
+  int id = -1;
+
+  @HiveField(1)
+  int qty = 0;
+
+  @HiveField(2)
+  int stock = 0;
+
+  @HiveField(3)
+  String name = '';
+
+  @HiveField(4)
+  String dealer = '';
+
+  @HiveField(5)
+  String category = '';
+
+  @HiveField(6)
+  double retailPrice = 0.0;
+
+  @HiveField(7)
+  double mrp = 0.0;
+
+  @HiveField(8)
   DateTime restocked = DateTime.now();
+
+  @HiveField(9)
   bool includeVat = true;
 
   Product({

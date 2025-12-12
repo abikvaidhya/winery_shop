@@ -378,7 +378,10 @@ class SalesOrder extends GetxController {
   }
 
   // post sales order
-  Future<bool> confirmOrder({required Cart cart}) async {
+  Future<bool> confirmOrder({
+    required Cart cart,
+    bool isCreditClearance = false,
+  }) async {
     processing(true);
     try {
       double grossWo = 0.0, netWo = 0.0, discountWo = 0.0; // wo summary
@@ -537,7 +540,9 @@ class SalesOrder extends GetxController {
     } finally {
       processing(false);
     }
-    updateStock(cart: cart);
+    if (!isCreditClearance) {
+      updateStock(cart: cart);
+    }
     return true;
   }
 

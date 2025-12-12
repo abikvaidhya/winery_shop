@@ -5,7 +5,7 @@ import 'screens/landing.dart';
 import 'misc/dependencies.dart';
 
 Future<void> main() async {
-  await initializeDependencies();
+  await initializeDependencies(); // initialize singletons and dependencies
 
   runApp(const MyApp());
 }

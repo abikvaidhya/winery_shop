@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:winery_shop/models/dealer.dart';
 import '../models/category.dart';
 import '../misc/constants.dart';
@@ -9,7 +10,11 @@ import '../models/product.dart';
 import '../models/product.dart' as product_model;
 
 class Inventory extends GetxController {
-  SB sb = SB.instance;
+  SB sb = SB.instance; // supabase instance
+  // late Box<product_model.Product> productBox;
+  Box<product_model.Product> productBox = Hive.box(
+    products,
+  ); // hive box local storage for product list
   Rx<TextEditingController> name = TextEditingController().obs,
       landingPrice = TextEditingController().obs,
       retailPrice = TextEditingController().obs,
@@ -17,19 +22,34 @@ class Inventory extends GetxController {
       category = TextEditingController().obs,
       dealer = TextEditingController().obs,
       stock = TextEditingController().obs;
+
+  // int productHiveKey = -1;
   RxBool loading = true.obs, processing = false.obs;
-  RxList<product_model.Product> allProducts = <product_model.Product>[].obs,
-      filteredList = <product_model.Product>[].obs;
+  RxList<product_model.Product>
+      // allProducts = <product_model.Product>[].obs,
+      filteredList =
+      <product_model.Product>[].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
   Rx<Category?> selectedCategory = null.obs;
   Rx<Dealer?> selectedDealer = null.obs;
   Rx<TextEditingController> searchController =
       TextEditingController().obs; // search textbox controller
 
+  @override
+  onInit() {
+    super.onInit();
+    initializeInventoryHiveBox();
+  }
+
+  initializeInventoryHiveBox() async {
+    // productBox = await Hive.openBox<product_model.Product>(products);
+    await fetchAllProducts();
+  }
+
   // get all products
   fetchAllProducts() async {
     loading(true);
-    allProducts.clear();
+    productBox.clear();
     filteredList.clear();
 
     debugPrint('>> getting all products');
@@ -38,18 +58,18 @@ class Inventory extends GetxController {
           .from(products)
           .select()
           .then((val) {
-            allProducts.addAll(
-              val.map((e) => product_model.Product.fromJson(e)).toList(),
-            );
-            debugPrint('>> ${allProducts.length} products in total');
+            val
+                .map((e) => product_model.Product.fromJson(e))
+                .toList()
+                .forEach((e) => productBox.add(e));
           })
           .catchError((e) => throw e);
     } catch (e) {
-      allProducts.clear();
       filteredList.clear();
-      debugPrint('>> error getting all products');
+      debugPrint('>> error getting all products: ${e.toString()}');
     } finally {
-      // searchController.value.clear(); // reset search controller
+      debugPrint('>> ${productBox.values.length} products saved to local db');
+      // productBox.
       loading(false);
     }
   }
@@ -64,45 +84,25 @@ class Inventory extends GetxController {
       if (selectedDealer.value != null) {
         if (searchController.value.text.isNotEmpty) {
           debugPrint(
-            '>> dealer(${selectedDealer.value!.name}) + search(${searchController.value.text})',
+            '>> dealer (${selectedDealer.value!.name}) + search (${searchController.value.text})',
           );
-          await sb.supabase.client
-              .from(products)
-              .select()
-              .ilike('name', '%${searchController.value.text}%')
-              .filter('dealer', 'eq', selectedDealer.value!.name)
-              .then((val) {
-                filteredList(
-                  val.map((e) => product_model.Product.fromJson(e)).toList(),
-                );
-              })
-              .catchError((e) => throw e);
-          // filteredList.addAll(
-          //   allProducts
-          //       .where(
-          //         (p) =>
-          //             p.name.toString().isCaseInsensitiveContainsAny(
-          //               searchController.value.text,
-          //             ) &&
-          //             p.dealer == selectedDealer.value!.name,
-          //       )
-          //       .toList(),
-          // );
-        } else {
-          debugPrint('>> dealer(${selectedDealer.value!.name})');
-          await sb.supabase.client
-              .from(products)
-              .select()
-              // .like('name', '%${searchController.value.text}%')
-              .filter('dealer', 'eq', selectedDealer.value!.name)
-              .then((val) {
-                filteredList(
-                  val.map((e) => product_model.Product.fromJson(e)).toList(),
-                );
-              })
-              .catchError((e) => throw e);
+
           filteredList.addAll(
-            allProducts
+            productBox.values
+                .where(
+                  (p) =>
+                      p.name.toString().isCaseInsensitiveContainsAny(
+                        searchController.value.text,
+                      ) &&
+                      p.dealer == selectedDealer.value!.name,
+                )
+                .toList(),
+          );
+        } else {
+          debugPrint('>> dealer (${selectedDealer.value!.name})');
+
+          filteredList.addAll(
+            productBox.values
                 .where((p) => p.dealer == selectedDealer.value!.name)
                 .toList(),
           );
@@ -112,99 +112,64 @@ class Inventory extends GetxController {
       else if (selectedCategory.value != null) {
         if (searchController.value.text.isNotEmpty) {
           debugPrint(
-            '>> category(${selectedCategory.value!.name}) + search(${searchController.value.text})',
+            '>> category (${selectedCategory.value!.name}) + search (${searchController.value.text})',
           );
-          await sb.supabase.client
-              .from(products)
-              .select()
-              .ilike('name', '%${searchController.value.text}%')
-              .filter('type', 'eq', selectedCategory.value!.name)
-              .then((val) {
-                filteredList(
-                  val.map((e) => product_model.Product.fromJson(e)).toList(),
-                );
-              })
-              .catchError((e) => throw e);
-          // filteredList.addAll(
-          //   allProducts
-          //       .where(
-          //         (p) =>
-          //             p.name.toString().isCaseInsensitiveContainsAny(
-          //               searchController.value.text,
-          //             ) &&
-          //             p.category == selectedCategory.value!.name,
-          //       )
-          //       .toList(),
-          // );
-        } else {
-          debugPrint('>> category(${selectedCategory.value!.name})');
-          await sb.supabase.client
-              .from(products)
-              .select()
-              .filter('type', 'eq', selectedCategory.value!.name)
-              .then((val) {
-                filteredList(
-                  val.map((e) => product_model.Product.fromJson(e)).toList(),
-                );
-              })
-              .catchError((e) => throw e);
+
           filteredList.addAll(
-            allProducts
-                .where((p) => p.dealer == selectedDealer.value!.name)
+            productBox.values
+                .where(
+                  (p) =>
+                      p.category == selectedCategory.value!.name &&
+                      p.name.isCaseInsensitiveContainsAny(
+                        searchController.value.text,
+                      ),
+                )
                 .toList(),
           );
-          // filteredList.addAll(
-          //   allProducts
-          //       .where((p) => p.category == selectedCategory.value!.name)
-          //       .toList(),
-          // );
+        } else {
+          debugPrint('>> category (${selectedCategory.value!.name})');
+
+          filteredList.addAll(
+            productBox.values
+                .where((p) => p.category == selectedCategory.value!.name)
+                .toList(),
+          );
         }
       }
       // normal search section
       else {
-        debugPrint('>> search(${searchController.value.text})');
-        await sb.supabase.client
-            .from(products)
-            .select()
-            .ilike('name', '%${searchController.value.text}%')
-            .then((val) {
-              filteredList(
-                val.map((e) => product_model.Product.fromJson(e)).toList(),
-              );
-            })
-            .catchError((e) => throw e);
-        // filteredList.addAll(
-        //   allProducts
-        //       .where(
-        //         (p) => p.name.toString().isCaseInsensitiveContainsAny(
-        //           searchController.value.text,
-        //         ),
-        //       )
-        //       .toList(),
-        // );
+        debugPrint('>> search (${searchController.value.text})');
+        filteredList.addAll(
+          productBox.values
+              .where(
+                (p) => p.name.isCaseInsensitiveContainsAny(
+                  searchController.value.text,
+                ),
+              )
+              .toList(),
+        );
       }
     } catch (e) {
       debugPrint('>> error getting products: ${e.toString()}');
     } finally {
-      // filteredList(tempList);
-      // sortList();
       debugPrint('>> ${filteredList.length} product found');
-      // debugPrint('>> ${allProducts.length} products in total');
       loading(false);
     }
   }
 
+  // apply filter for selected category for inventory report screen
   filterList() {
     if (selectedCategory.value == null) {
-      filteredList.value = allProducts;
+      filteredList.value = productBox.values.toList();
     } else {
-      filteredList.value = allProducts
+      filteredList.value = productBox.values
           .where((e) => e.category == selectedCategory.value!.name)
           .toList();
     }
     sortList();
   }
 
+  // sort product list
   sortList() {
     switch (filterBy.value) {
       case Filter.stockDesc:
@@ -225,38 +190,40 @@ class Inventory extends GetxController {
     filteredList.refresh();
   }
 
+  // reset local filtered list
   resetInventory({bool fetch = false}) async {
     searchController.value.clear(); // reset search controller
+
     if (fetch) {
       await fetchAllProducts(); // get all products
-      filteredList(allProducts);
+      filteredList(productBox.values.toList());
     } else {
       filteredList.clear();
     }
   }
 
-  Future<bool> addNewItem({required Product product}) async {
+  // add new product to inventory
+  Future<bool> addNewProduct({required Product product}) async {
     processing(true);
     try {
       await sb.supabase.client
           .from(products)
           .insert(productToJson(product))
-          .then((val) {
-            debugPrint('>> product added successfully!');
-            // return true;
-          })
           .catchError((e) => throw e);
+      debugPrint('>> product added successfully!');
+      productBox.add(product); // add new product to local as wel
     } catch (e) {
       debugPrint('>> error adding product: ${e.toString()}');
       rethrow;
     } finally {
-      await fetchAllProducts();
+      // await fetchAllProducts();
       processing(false);
     }
     return true;
   }
 
-  Future<bool> updateItem({required Product product}) async {
+  // update product
+  Future<bool> updateSalesProduct({required Product product}) async {
     processing(true);
     try {
       await sb.supabase.client
@@ -273,11 +240,15 @@ class Inventory extends GetxController {
           .eq('id', product.id)
           .catchError((e) => throw e);
       debugPrint('>> updated successfully!');
+      // filteredList.firstWhere((e) => e.id == product.id) = product;
+
+      // update product locally as well
+      productBox.putAt(product.key, product);
     } catch (e) {
       debugPrint('>> error updating product: ${e.toString()}');
       rethrow;
     } finally {
-      await fetchAllProducts();
+      // await fetchAllProducts();
       await fetchProducts();
       processing(false);
     }

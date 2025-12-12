@@ -318,7 +318,7 @@ class _CreditState extends State<Credit> {
                       if (textEditingValue.text == '') {
                         return const Iterable<model_product.Product>.empty();
                       }
-                      return inventory.allProducts.where((
+                      return inventory.productBox.values.where((
                         model_product.Product product,
                       ) {
                         return (product.name.toLowerCase().contains(
@@ -532,7 +532,7 @@ class _CreditState extends State<Credit> {
         _salesOrder.typeController.value.text = 'store';
 
         await _salesOrder
-            .confirmOrder(cart: creditCart)
+            .confirmOrder(cart: creditCart, isCreditClearance: true)
             .then((response) async {
               await _credit
                   .updateCredit(clearCredit: true)

@@ -145,7 +145,8 @@ class _DealerState extends State<Dealer> {
                     shrinkWrap: true,
                     itemBuilder: (BuildContext context, int index) {
                       dealers.filteredDealers[index].stock = inventory
-                          .allProducts
+                          .productBox
+                          .values
                           .where(
                             (p) =>
                                 p.dealer.toLowerCase() ==

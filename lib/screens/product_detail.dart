@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../controllers/dealer.dart' as controller_dealer;
+import '../misc/constants.dart';
 import '../models/dealer.dart';
 import '../models/product.dart';
 import '../controllers/categories.dart';
@@ -18,6 +20,9 @@ class ProductDetail extends StatefulWidget {
 
 class _ProductDetailState extends State<ProductDetail> {
   final _formKey = GlobalKey<FormState>();
+  Box<Product> productBox = Hive.box(
+    products,
+  ); // hive box local storage for product list
   Inventory inventory = Get.find<Inventory>();
   Categories categories = Get.find<Categories>();
   controller_dealer.Dealer dealer = Get.find<controller_dealer.Dealer>();
@@ -42,6 +47,14 @@ class _ProductDetailState extends State<ProductDetail> {
       inventory.category.value.text = widget.product!.category;
       inventory.stock.value.text = widget.product!.stock.toString();
 
+      // debugPrint(
+      //   '>> product index in hive list: ${productBox.values.toList().indexOf(widget.product!)}',
+      // );
+      // inventory.productHiveKey = productBox.keyAt(
+      //   productBox.values.toList().indexOf(widget.product!),
+      // );
+      // debugPrint('>> product key in hive box: ${inventory.productHiveKey} ');
+
       await dealer.getDealers(
         isPods: widget.product!.category.toLowerCase() == 'pods',
       );
@@ -56,6 +69,13 @@ class _ProductDetailState extends State<ProductDetail> {
 
     includeVat(widget.product == null ? false : widget.product!.includeVat);
   }
+
+  // @override
+  // void dispose() {
+  //   // TODO: implement dispose
+  //   super.dispose();
+  //   inventory.productHiveKey = -1;
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +129,7 @@ class _ProductDetailState extends State<ProductDetail> {
                       onPressed: () async {
                         if (widget.product == null) {
                           await inventory
-                              .addNewItem(
+                              .addNewProduct(
                                 product: Product(
                                   id: -1,
                                   qty: int.parse(inventory.stock.value.text),
@@ -143,22 +163,27 @@ class _ProductDetailState extends State<ProductDetail> {
                                 }
                               });
                         } else {
+                          Product tempProduct = widget.product!;
+                          tempProduct.id = widget.product!.id;
+                          tempProduct.qty = int.parse(
+                            inventory.stock.value.text,
+                          );
+                          tempProduct.stock = int.parse(
+                            inventory.stock.value.text,
+                          );
+                          tempProduct.name = inventory.name.value.text;
+                          tempProduct.dealer = inventory.dealer.value.text;
+                          tempProduct.category = inventory.category.value.text;
+                          tempProduct.retailPrice = double.parse(
+                            inventory.landingPrice.value.text,
+                          );
+                          tempProduct.mrp = double.parse(
+                            inventory.mrp.value.text,
+                          );
+                          tempProduct.includeVat = includeVat.value;
+
                           await inventory
-                              .updateItem(
-                                product: Product(
-                                  id: widget.product!.id,
-                                  qty: int.parse(inventory.stock.value.text),
-                                  stock: int.parse(inventory.stock.value.text),
-                                  name: inventory.name.value.text,
-                                  dealer: inventory.dealer.value.text,
-                                  category: inventory.category.value.text,
-                                  retailPrice: double.parse(
-                                    inventory.landingPrice.value.text,
-                                  ),
-                                  mrp: double.parse(inventory.mrp.value.text),
-                                  includeVat: includeVat.value,
-                                ),
-                              )
+                              .updateSalesProduct(product: tempProduct)
                               .then((e) {
                                 inventory.name.value.clear();
                                 inventory.landingPrice.value.clear();

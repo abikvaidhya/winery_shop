@@ -30,13 +30,6 @@ class _HomeState extends State<Home> {
   Cart cart = Get.put(Cart(), permanent: true);
 
   @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    inventory.fetchAllProducts();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: Obx(
@@ -87,18 +80,19 @@ class _HomeState extends State<Home> {
                             suffix: IconButton(
                               onPressed: () {
                                 FocusManager.instance.primaryFocus?.unfocus();
-                                inventory.resetInventory(fetch: true);
+                                inventory.resetInventory();
                               },
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          onFieldSubmitted: (v) {
+                          onChanged: (v) {
                             if (v.trim().isNotEmpty) {
                               inventory.fetchProducts();
                             } else {
                               inventory.resetInventory();
                             }
                           },
+                          onTap: inventory.resetInventory,
                           onTapOutside: (v) {
                             if (inventory.searchController.value.text
                                 .trim()
