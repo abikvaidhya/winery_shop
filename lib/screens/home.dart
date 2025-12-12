@@ -85,7 +85,7 @@ class _HomeState extends State<Home> {
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          onChanged: (v) {
+                          onFieldSubmitted: (v) {
                             if (v.trim().isNotEmpty) {
                               inventory.fetchProducts();
                             } else {
