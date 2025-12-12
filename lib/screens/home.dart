@@ -10,6 +10,7 @@ import '../screens/components/category_tile.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
+import 'login.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -52,7 +53,20 @@ class _HomeState extends State<Home> {
           SizedBox(width: 15),
         ],
       ),
-      drawer: SafeArea(child: Drawer(child: HomeDrawer())),
+      drawer: SafeArea(
+        child: Drawer(
+          child:
+              (account.userRole.value.customer || account.userRole.value.sales)
+              ? IconButton(
+                  icon: Icon(Icons.logout),
+                  onPressed: () {
+                    SB.instance.supabase.client.auth.signOut();
+                    Get.offAll(() => Login());
+                  },
+                )
+              : HomeDrawer(),
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         child: SingleChildScrollView(
