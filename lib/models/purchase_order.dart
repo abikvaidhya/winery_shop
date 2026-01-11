@@ -5,6 +5,7 @@ PurchaseOrder getPurchaseOrderFromJson(Map<String, dynamic> str) =>
     PurchaseOrder.fromJson(str);
 
 Map<String, dynamic> purchaseOrderToJson(PurchaseOrder data) => data.toJson();
+Map<String, dynamic> purchaseOrderReturnToJson(PurchaseOrder data) => data.toJsonReturn();
 
 class PurchaseOrder {
   double netTotal = 0.0,
@@ -74,6 +75,25 @@ class PurchaseOrder {
     purchaseOrder['payment_date'] = DateTime.now()
         .add(Duration(days: 21))
         .toString();
+    return purchaseOrder;
+  }
+
+  Map<String, dynamic> toJsonReturn() {
+    final purchaseOrder = <String, dynamic>{};
+    purchaseOrder['items'] = {
+      for (var v in items)
+        {
+          'name': v.name.toString(),
+          'qty': v.qty.toString(),
+          'rate': v.rate.toString(),
+          'discount': v.discount.toString(),
+          'total': v.total.toString(),
+        },
+    }.toString().replaceAll('[', '{').replaceAll(']', '}');
+    purchaseOrder['net_total'] = netTotal.toString();
+    purchaseOrder['gross_total'] = grossTotal.toString();
+    purchaseOrder['bill_number'] = billNumber.toString();
+    purchaseOrder['dealer'] = dealer.toString();
     return purchaseOrder;
   }
 

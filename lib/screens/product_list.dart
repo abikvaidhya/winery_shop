@@ -24,10 +24,25 @@ class _ProductListState extends State<ProductList> {
   Account account = Get.find<Account>(); // account controller
 
   @override
-  void dispose() {
-    inventory.searchController.value.clear();
-    inventory.filteredList.clear();
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsFlutterBinding.ensureInitialized();
+    initialize();
+  }
+
+  initialize() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      inventory.searchController.value.clear();
+      inventory.fetchProducts();
+    });
+  }
+
+  @override
+  dispose() {
     super.dispose();
+    inventory.selectedDealer = null.obs;
+    inventory.selectedCategory = null.obs;
   }
 
   _showSortSheet() {

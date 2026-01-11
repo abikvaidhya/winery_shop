@@ -16,6 +16,7 @@ const purchaseOrders = 'purchase_orders';
 const purchaseOrdersPods = 'purchase_orders_pods';
 const purchaseOrdersSnacks = 'purchase_orders_snacks';
 const purchaseOrdersLamachour = 'purchase_orders_lamachour';
+const purchaseReturn = 'purchase_return';
 const expenses = 'operating_expenses';
 const products = 'products';
 const categories = 'category';

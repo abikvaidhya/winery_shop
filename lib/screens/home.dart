@@ -69,69 +69,69 @@ class _HomeState extends State<Home> {
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
-        child: SingleChildScrollView(
-          child: Column(
-            spacing: 20,
-            children: [
-              // search bar
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Form(
-                        key: searchKey,
-                        child: TextFormField(
-                          controller: inventory.searchController.value,
-                          decoration: InputDecoration(
-                            hintText: 'Item name',
-                            labelText: 'Search',
-                            contentPadding: EdgeInsets.all(15),
-                            border: InputBorder.none,
-                            suffix: IconButton(
-                              onPressed: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                inventory.resetInventory();
-                              },
-                              icon: Icon(Icons.clear),
-                            ),
+        child: Column(
+          spacing: 20,
+          children: [
+            // search bar
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.brown),
+                    ),
+                    child: Form(
+                      key: searchKey,
+                      child: TextFormField(
+                        controller: inventory.searchController.value,
+                        decoration: InputDecoration(
+                          hintText: 'Item name',
+                          labelText: 'Search',
+                          contentPadding: EdgeInsets.all(15),
+                          border: InputBorder.none,
+                          suffix: IconButton(
+                            onPressed: () {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              inventory.resetInventory();
+                            },
+                            icon: Icon(Icons.clear),
                           ),
-                          onFieldSubmitted: (v) {
-                            if (v.trim().isNotEmpty) {
-                              inventory.fetchProducts();
-                            } else {
-                              inventory.resetInventory();
-                            }
-                          },
-                          onTap: inventory.resetInventory,
-                          onTapOutside: (v) {
-                            if (inventory.searchController.value.text
-                                .trim()
-                                .isNotEmpty) {
-                              inventory.fetchProducts();
-                            } else {
-                              inventory.resetInventory();
-                            }
-                          },
                         ),
+                        onFieldSubmitted: (v) {
+                          if (v.trim().isNotEmpty) {
+                            inventory.fetchProducts();
+                          } else {
+                            inventory.resetInventory();
+                          }
+                        },
+                        onTap: inventory.resetInventory,
+                        onTapOutside: (v) {
+                          if (inventory.searchController.value.text
+                              .trim()
+                              .isNotEmpty) {
+                            inventory.fetchProducts();
+                          } else {
+                            inventory.resetInventory();
+                          }
+                        },
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
 
-              // products
-              Obx(
+            // products
+            Expanded(
+              child: Obx(
                 () =>
                     inventory.loading.value ||
                         categories.loadingCategories.value
                     ? Center(child: CircularProgressIndicator())
                     : inventory.searchController.value.text.isNotEmpty
                     ? ListView.separated(
-                        physics: NeverScrollableScrollPhysics(),
+                        physics: AlwaysScrollableScrollPhysics(),
                         itemCount: inventory.filteredList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
@@ -145,18 +145,20 @@ class _HomeState extends State<Home> {
                       )
                     : Wrap(
                         alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 10,
                         children: [
                           for (Category i in categories.categories.where(
                             (cat) => cat.show,
                           ))
-                            CategoryTile(category: i),
+                            Expanded(child: CategoryTile(category: i)),
                         ],
                       ),
               ),
+            ),
 
-              SizedBox(height: 40),
-            ],
-          ),
+            SizedBox(height: 40),
+          ],
         ),
       ),
     );

@@ -16,6 +16,7 @@ dependencies:
   intl:
   cupertino_icons: ^1.0.8
   get:
+  animations:
   supabase_flutter:
   flutter_secure_storage:
   local_auth:
@@ -29,6 +30,7 @@ dependencies:
   package_info_plus:
   timezone:
   hive_flutter:
+  flutter_to_pdf:
 
 dev_dependencies:
   hive_generator:

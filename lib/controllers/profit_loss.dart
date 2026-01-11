@@ -21,7 +21,7 @@ class ProfitLoss extends GetxController {
       grossSales = 0.0.obs,
       netProfit = 0.0.obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
   RxList<PurchaseOrder> purchaseOrders = <PurchaseOrder>[].obs;

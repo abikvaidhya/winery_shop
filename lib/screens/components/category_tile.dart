@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
@@ -18,33 +19,34 @@ class _CategoryTileState extends State<CategoryTile> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        inventory.searchController.value.clear();
-        inventory.selectedCategory = widget.category.obs;
-        inventory.fetchProducts();
-
-        Get.to(
-          () => ProductList(productQuery: widget.category.name),
-        )!.whenComplete(() => inventory.selectedCategory = null.obs);
-      },
-      child: Container(
-        height: 150,
+    return OpenContainer(
+      transitionDuration: Duration(milliseconds: 800),
+      closedElevation: 4,
+      closedBuilder: (BuildContext context, void Function() action) => SizedBox(
+        height: 75,
         width: 150,
-        margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        padding: EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: Colors.brown.shade100,
-          borderRadius: BorderRadius.all(Radius.circular(15)),
-        ),
         child: Center(
           child: Text(
             widget.category.name.capitalizeFirst!,
-            style: TextStyle(fontSize: 24),
+            // style: TextStyle(fontSize: 24),
+            textScaler: TextScaler.linear(1.2),
             textAlign: TextAlign.center,
           ),
         ),
       ),
+      onClosed: (val) {
+        inventory.searchController.value.clear();
+        inventory.filteredList.clear();
+      },
+      openBuilder:
+          (BuildContext context, void Function({Object? returnValue}) action) {
+            inventory.selectedCategory = widget.category.obs;
+
+            // inventory.searchController.value.clear();
+            // inventory.fetchProducts();
+
+            return ProductList(productQuery: widget.category.name);
+          },
     );
   }
 }

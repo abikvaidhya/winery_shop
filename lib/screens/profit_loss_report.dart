@@ -125,7 +125,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               ),
                             )
                           : Text(
-                              'Summary for today',
+                              'Summary for ${DateTime.now().month}/${DateTime.now().year}',
                               style: TextStyle(fontSize: 18),
                             ),
                     ],

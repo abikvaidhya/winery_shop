@@ -16,9 +16,10 @@ class PurchaseOrder extends StatefulWidget {
     this.isPods = false,
     this.isSnacks = false,
     this.isLamachour = false,
+    this.isReturn = false,
   });
 
-  final bool isPods, isSnacks, isLamachour;
+  final bool isPods, isSnacks, isLamachour, isReturn;
   final model_purchase_order.PurchaseOrder? purchaseOrder;
 
   @override
@@ -36,8 +37,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
   @override
   void initState() {
     super.initState();
-    if (widget.purchaseOrder == null) {
-      setOrder();
+    if (widget.purchaseOrder == null || widget.isReturn) {
+      initialize();
     } else {
       debugPrint(
         '>> bill number: ${purchaseOrder.purchaseOrder.value.billNumber}',
@@ -93,7 +94,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     }
   }
 
-  setOrder() async {
+  initialize() async {
     await dealer.getDealers(isPods: widget.isPods);
     await inventory.fetchProducts();
   }
@@ -110,14 +111,15 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Purchase Order${widget.isPods
-              ? " (PODs)"
-              : widget.isSnacks
-              ? " (Snacks)"
-              : ""}',
+          widget.isReturn
+              ? 'Debit Note'
+              : 'Purchase Order${widget.isPods
+                    ? " (PODs)"
+                    : widget.isSnacks
+                    ? " (Snacks)"
+                    : ""}',
         ),
         centerTitle: true,
-        // actions: [Icon(Icons.history)],
       ),
       bottomNavigationBar: (widget.purchaseOrder == null)
           ? Padding(
@@ -148,6 +150,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                       isPod: widget.isPods,
                                       isSnacks: widget.isSnacks,
                                       isLamachour: widget.isLamachour,
+                                      isReturn: widget.isReturn,
                                     )
                                     .then((e) {
                                       ScaffoldMessenger.of(
@@ -157,6 +160,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           content: Text(
                                             (widget.isLamachour)
                                                 ? 'Products added for Lamachour.'
+                                                : (widget.isReturn)
+                                                ? "Return bill created."
                                                 : 'Order summary posted!',
                                           ),
                                         ),
@@ -298,65 +303,81 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 ),
                               ),
 
-                              Expanded(
-                                child: Column(
-                                  spacing: 10,
-                                  children: [
-                                    // bill number
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: Colors.brown),
-                                      ),
-                                      child: Obx(
-                                        () => TextFormField(
-                                          keyboardType: TextInputType.text,
-                                          controller: purchaseOrder.bill.value,
-                                          textInputAction: TextInputAction.next,
-                                          readOnly:
-                                              widget.purchaseOrder != null,
-                                          decoration: InputDecoration(
-                                            labelText: 'Bill No',
-                                            hintText: 'SH-0356',
-                                            hintStyle: TextStyle(
-                                              fontStyle: FontStyle.italic,
+                              if (!widget.isReturn && !widget.isLamachour)
+                                Expanded(
+                                  child: Column(
+                                    spacing: 10,
+                                    children: [
+                                      // bill number
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.brown,
+                                          ),
+                                        ),
+                                        child: Obx(
+                                          () => TextFormField(
+                                            keyboardType: TextInputType.text,
+                                            controller:
+                                                purchaseOrder.bill.value,
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            readOnly:
+                                                widget.purchaseOrder != null,
+                                            decoration: InputDecoration(
+                                              labelText: 'Bill No',
+                                              hintText: 'SH-0356',
+                                              hintStyle: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
                                             ),
-                                            contentPadding: EdgeInsets.all(15),
-                                            border: InputBorder.none,
                                           ),
                                         ),
                                       ),
-                                    ),
 
-                                    // cheque detail
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: Colors.brown),
-                                      ),
-                                      child: Obx(
-                                        () => TextFormField(
-                                          keyboardType: TextInputType.number,
-                                          controller:
-                                              purchaseOrder.cheque.value,
-                                          textInputAction: TextInputAction.next,
-                                          readOnly:
-                                              widget.purchaseOrder != null,
-                                          decoration: InputDecoration(
-                                            labelText: 'Cheque Number',
-                                            hintText: '0189',
-                                            hintStyle: TextStyle(
-                                              fontStyle: FontStyle.italic,
+                                      // cheque detail
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.brown,
+                                          ),
+                                        ),
+                                        child: Obx(
+                                          () => TextFormField(
+                                            keyboardType: TextInputType.number,
+                                            controller:
+                                                purchaseOrder.cheque.value,
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            readOnly:
+                                                widget.purchaseOrder != null,
+                                            decoration: InputDecoration(
+                                              labelText: 'Cheque Number',
+                                              hintText: '0189',
+                                              hintStyle: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
                                             ),
-                                            contentPadding: EdgeInsets.all(15),
-                                            border: InputBorder.none,
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
 
@@ -569,203 +590,224 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         ),
                                       ),
 
-                                      // discount percentage
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: Colors.brown,
-                                          ),
-                                        ),
-                                        child: Obx(
-                                          () => TextFormField(
-                                            keyboardType: TextInputType.number,
-                                            controller: purchaseOrder
-                                                .totalDiscount
-                                                .value,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            readOnly:
-                                                widget.purchaseOrder != null,
-                                            onFieldSubmitted: (v) {
-                                              if (widget.purchaseOrder ==
-                                                  null) {
-                                                purchaseOrder
-                                                        .totalDiscountAmount
-                                                        .value
-                                                        .text =
-                                                    ((double.parse(v) / 100) *
-                                                            double.parse(
-                                                              purchaseOrder
-                                                                  .grossTotal
-                                                                  .value
-                                                                  .text,
-                                                            ))
-                                                        .toStringAsFixed(2);
-                                                purchaseOrder.calculateSummary(
-                                                  wo:
-                                                      widget.isPods ||
-                                                      widget.isSnacks,
-                                                );
-                                              }
-                                            },
-                                            decoration: InputDecoration(
-                                              labelText: 'Discount (%)',
-                                              hintText: '2.5',
-                                              hintStyle: TextStyle(
-                                                fontStyle: FontStyle.italic,
+                                      if (!widget.isReturn)
+                                        Column(
+                                          children: [
+                                            // discount percentage
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
                                               ),
-                                              contentPadding: EdgeInsets.all(
-                                                15,
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .totalDiscount
+                                                      .value,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  readOnly:
+                                                      widget.purchaseOrder !=
+                                                      null,
+                                                  onFieldSubmitted: (v) {
+                                                    if (widget.purchaseOrder ==
+                                                        null) {
+                                                      purchaseOrder
+                                                              .totalDiscountAmount
+                                                              .value
+                                                              .text =
+                                                          ((double.parse(v) /
+                                                                      100) *
+                                                                  double.parse(
+                                                                    purchaseOrder
+                                                                        .grossTotal
+                                                                        .value
+                                                                        .text,
+                                                                  ))
+                                                              .toStringAsFixed(
+                                                                2,
+                                                              );
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          );
+                                                    }
+                                                  },
+                                                  decoration: InputDecoration(
+                                                    labelText: 'Discount (%)',
+                                                    hintText: '2.5',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
+                                                  ),
+                                                  // onFieldSubmitted: (v) =>
+                                                  //     purchaseOrder.calculateSummary,
+                                                ),
                                               ),
-                                              border: InputBorder.none,
                                             ),
-                                            // onFieldSubmitted: (v) =>
-                                            //     purchaseOrder.calculateSummary,
-                                          ),
-                                        ),
-                                      ),
 
-                                      // total discount amount
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: Colors.brown,
-                                          ),
-                                        ),
-                                        child: Obx(
-                                          () => TextFormField(
-                                            keyboardType: TextInputType.number,
-                                            controller: purchaseOrder
-                                                .totalDiscountAmount
-                                                .value,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            onFieldSubmitted: (v) {
-                                              if (widget.purchaseOrder ==
-                                                  null) {
-                                                purchaseOrder
-                                                        .totalDiscount
-                                                        .value
-                                                        .text =
-                                                    ((double.parse(v) /
-                                                                double.parse(
-                                                                  purchaseOrder
-                                                                      .grossTotal
-                                                                      .value
-                                                                      .text,
-                                                                )) *
-                                                            100)
-                                                        .toStringAsFixed(2);
-                                                purchaseOrder.calculateSummary(
-                                                  wo:
-                                                      widget.isPods ||
-                                                      widget.isSnacks,
-                                                );
-                                              }
-                                            },
-                                            decoration: InputDecoration(
-                                              labelText: 'Discount Amount',
-                                              hintText: '345',
-                                              hintStyle: TextStyle(
-                                                fontStyle: FontStyle.italic,
+                                            // total discount amount
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
                                               ),
-                                              contentPadding: EdgeInsets.all(
-                                                15,
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .totalDiscountAmount
+                                                      .value,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  onFieldSubmitted: (v) {
+                                                    if (widget.purchaseOrder ==
+                                                        null) {
+                                                      purchaseOrder
+                                                              .totalDiscount
+                                                              .value
+                                                              .text =
+                                                          ((double.parse(v) /
+                                                                      double.parse(
+                                                                        purchaseOrder
+                                                                            .grossTotal
+                                                                            .value
+                                                                            .text,
+                                                                      )) *
+                                                                  100)
+                                                              .toStringAsFixed(
+                                                                2,
+                                                              );
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          );
+                                                    }
+                                                  },
+                                                  decoration: InputDecoration(
+                                                    labelText:
+                                                        'Discount Amount',
+                                                    hintText: '345',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
+                                                  ),
+                                                ),
                                               ),
-                                              border: InputBorder.none,
                                             ),
-                                          ),
-                                        ),
-                                      ),
 
-                                      // vat detail (read-only)
-                                      if (!widget.isPods && !widget.isSnacks)
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.brown,
-                                            ),
-                                          ),
-                                          child: Obx(
-                                            () => TextFormField(
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              controller:
-                                                  purchaseOrder.vatAmount.value,
-                                              readOnly:
-                                                  widget.purchaseOrder != null,
-                                              textInputAction:
-                                                  TextInputAction.next,
-                                              onFieldSubmitted: (v) =>
-                                                  purchaseOrder
-                                                      .calculateSummary(
-                                                        wo:
-                                                            widget.isPods ||
-                                                            widget.isSnacks,
+                                            // vat detail (read-only)
+                                            if (!widget.isPods &&
+                                                !widget.isSnacks)
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: Colors.brown,
+                                                  ),
+                                                ),
+                                                child: Obx(
+                                                  () => TextFormField(
+                                                    keyboardType:
+                                                        TextInputType.number,
+                                                    controller: purchaseOrder
+                                                        .vatAmount
+                                                        .value,
+                                                    readOnly:
+                                                        widget.purchaseOrder !=
+                                                        null,
+                                                    textInputAction:
+                                                        TextInputAction.next,
+                                                    onFieldSubmitted: (v) =>
+                                                        purchaseOrder
+                                                            .calculateSummary(
+                                                              wo:
+                                                                  widget
+                                                                      .isPods ||
+                                                                  widget
+                                                                      .isSnacks,
+                                                            ),
+                                                    decoration: InputDecoration(
+                                                      hintText: '125.5',
+                                                      labelText: 'VAT (13%)',
+                                                      hintStyle: TextStyle(
+                                                        fontStyle:
+                                                            FontStyle.italic,
                                                       ),
-                                              decoration: InputDecoration(
-                                                hintText: '125.5',
-                                                labelText: 'VAT (13%)',
-                                                hintStyle: TextStyle(
-                                                  fontStyle: FontStyle.italic,
+                                                      contentPadding:
+                                                          EdgeInsets.all(15),
+                                                      border: InputBorder.none,
+                                                    ),
+                                                  ),
                                                 ),
-                                                contentPadding: EdgeInsets.all(
-                                                  15,
-                                                ),
-                                                border: InputBorder.none,
                                               ),
-                                            ),
-                                          ),
-                                        ),
 
-                                      // round off value
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            color: Colors.brown,
-                                          ),
-                                        ),
-                                        child: Obx(
-                                          () => TextFormField(
-                                            keyboardType: TextInputType.number,
-                                            controller:
-                                                purchaseOrder.roundOff.value,
-                                            readOnly:
-                                                widget.purchaseOrder != null,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            onFieldSubmitted: (v) =>
-                                                purchaseOrder.calculateSummary(
-                                                  wo:
-                                                      widget.isPods ||
-                                                      widget.isSnacks,
+                                            // round off value
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
                                                 ),
-                                            decoration: InputDecoration(
-                                              labelText: 'Round Off',
-                                              hintText: '265.7',
-                                              hintStyle: TextStyle(
-                                                fontStyle: FontStyle.italic,
                                               ),
-                                              contentPadding: EdgeInsets.all(
-                                                15,
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .roundOff
+                                                      .value,
+                                                  readOnly:
+                                                      widget.purchaseOrder !=
+                                                      null,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  onFieldSubmitted: (v) =>
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          ),
+                                                  decoration: InputDecoration(
+                                                    labelText: 'Round Off',
+                                                    hintText: '265.7',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
+                                                  ),
+                                                ),
                                               ),
-                                              border: InputBorder.none,
                                             ),
-                                          ),
+                                          ],
                                         ),
-                                      ),
 
                                       // net total
                                       Container(

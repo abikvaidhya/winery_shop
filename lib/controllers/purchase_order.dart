@@ -245,19 +245,31 @@ class PurchaseOrder extends GetxController {
     bool isPod = false,
     bool isSnacks = false,
     bool isLamachour = false,
+    bool isReturn = false,
   }) async {
     processing(true);
     try {
-      purchaseOrder.value.billNumber = isLamachour
+      purchaseOrder.value.billNumber = isReturn
+          ? '${nepaliToUtcString(DateTime.now().toString())}-WineryStore'
+          : isLamachour
           ? '${nepaliToUtcString(DateTime.now().toString())}--LC'
           : bill.value.text;
-      purchaseOrder.value.cheque = isLamachour ? 'credit' : cheque.value.text;
+      purchaseOrder.value.cheque = isLamachour || isReturn
+          ? 'credit'
+          : cheque.value.text;
       purchaseOrder.value.grossTotal = (double.parse(grossTotal.value.text));
-      purchaseOrder.value.discount = (double.parse(totalDiscount.value.text));
-      purchaseOrder.value.discountAmount = double.parse(
-        totalDiscountAmount.value.text,
-      );
-      purchaseOrder.value.roundOff = (double.parse(roundOff.value.text));
+      purchaseOrder.value.discount = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(totalDiscount.value.text));
+      purchaseOrder.value.discountAmount = isLamachour || isReturn
+          ? 0.0
+          : double.parse(totalDiscountAmount.value.text);
+      purchaseOrder.value.vat = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(vatAmount.value.text));
+      purchaseOrder.value.roundOff = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(roundOff.value.text));
       purchaseOrder.value.netTotal = (double.parse(netTotal.value.text));
 
       if (!isLamachour) {
@@ -270,7 +282,9 @@ class PurchaseOrder extends GetxController {
 
       await sb.supabase.client
           .from(
-            (isPod)
+            isReturn
+                ? constants.purchaseReturn
+                : (isPod)
                 ? constants.purchaseOrdersPods
                 : (isSnacks)
                 ? constants.purchaseOrdersSnacks
@@ -278,7 +292,13 @@ class PurchaseOrder extends GetxController {
                 ? constants.purchaseOrdersLamachour
                 : constants.purchaseOrders,
           )
-          .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))
+          .insert(
+            isReturn
+                ? model_purchase_order.purchaseOrderReturnToJson(
+                    purchaseOrder.value,
+                  )
+                : model_purchase_order.purchaseOrderToJson(purchaseOrder.value),
+          )
           .catchError((e) => throw e);
     } catch (e) {
       debugPrint('>> error placing order summary: ${e.toString()}');
@@ -302,10 +322,6 @@ class PurchaseOrder extends GetxController {
 
     grossTotal.value.text = temp.toStringAsFixed(2);
 
-    // totalDiscountAmount.value.text =
-    //     (temp * ((double.parse(totalDiscount.value.text) / 100)))
-    //         .toStringAsFixed(2);
-
     double discountedTotal =
         temp - double.parse(totalDiscountAmount.value.text);
 
@@ -328,6 +344,7 @@ class PurchaseOrder extends GetxController {
   // update item in purchase order
   Future<bool> updatePurchaseProduct({
     required model_purchase_order.PurchaseOrderProduct product,
+    bool isReturn = false,
   }) async {
     Box<product_model.Product> productBox = Hive.box(
       constants.products,
@@ -339,7 +356,11 @@ class PurchaseOrder extends GetxController {
           .from((constants.products))
           .update({
             'retail': product.rate.toString(),
-            'stock': (product.qty.value + product.stock.value).toString(),
+            'stock':
+                (isReturn
+                        ? product.qty.value - product.stock.value
+                        : product.qty.value + product.stock.value)
+                    .toString(),
           })
           .eq('name', product.name)
           .catchError((e) => throw e);

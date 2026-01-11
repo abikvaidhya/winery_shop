@@ -277,20 +277,24 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   ),
 
                 // debit note
-                // if (account.userRole.value.admin)
-                // Divider(indent: 20, endIndent: 20),
-                // if (UniversalPlatform.isDesktopOrWeb)
-                //   ListTile(
-                //     title: Text('Debit Note'),
-                //     trailing: Icon(Icons.add),
-                //     onTap: () => Get.to(() => Expense()),
-                //   ),
-                // if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                //   ListTile(
-                //     title: Text('Debit Note History'),
-                //     trailing: Icon(Icons.assignment_return),
-                //     onTap: () => Get.to(() => Expense()),
-                //   ),
+                if (account.userRole.value.admin)
+                  ExpansionTile(
+                    title: Text('Debit Note'),
+                    // subtitle: Text('View/Update PL reports'),
+                    children: <Widget>[
+                      ListTile(
+                        title: Text('Debit Note'),
+                        trailing: Icon(Icons.add),
+                        onTap: () =>
+                            Get.to(() => PurchaseOrder(isReturn: true)),
+                      ),
+                      // ListTile(
+                      //   title: Text('Debit Note History'),
+                      //   onTap: () =>
+                      //       Get.to(() => PurchaseOrder(isReturn: true)),
+                      // ),
+                    ],
+                  ),
 
                 // profit loss
                 if (!account.userRole.value.customer &&
