@@ -55,9 +55,9 @@ class _CategoryTileState extends State<CategoryTile> {
                   alignment: Alignment.center,
                   children: [
                     SvgPicture.network(
-                      placeholderBuilder: (BuildContext context) {
-                        return CircularProgressIndicator();
-                      },
+                      // placeholderBuilder: (BuildContext context) {
+                      //   return CircularProgressIndicator();
+                      // },
                       widget.category.svg,
                       fit: BoxFit.contain,
                     ),
