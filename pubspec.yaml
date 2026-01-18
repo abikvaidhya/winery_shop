@@ -17,6 +17,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   get:
   animations:
+  flutter_svg:
   supabase_flutter:
   flutter_secure_storage:
   local_auth:

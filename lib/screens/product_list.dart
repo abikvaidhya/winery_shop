@@ -45,6 +45,7 @@ class _ProductListState extends State<ProductList> {
     inventory.selectedCategory = null.obs;
   }
 
+  // product sort option bottom sheet
   _showSortSheet() {
     Get.bottomSheet(
       backgroundColor: Colors.white,
@@ -187,22 +188,8 @@ class _ProductListState extends State<ProductList> {
                               icon: Icon(Icons.clear),
                             ),
                           ),
-                          onFieldSubmitted: (value) {
-                            if (value.trim().isNotEmpty) {
-                              inventory.fetchProducts();
-                            } else {
-                              inventory.resetInventory();
-                            }
-                          },
-                          onTapOutside: (value) {
-                            if (inventory.searchController.value.text
-                                .trim()
-                                .isNotEmpty) {
-                              inventory.fetchProducts();
-                            } else {
-                              inventory.resetInventory();
-                            }
-                          },
+                          onFieldSubmitted: (val) => inventory.fetchProducts(),
+                          onTapOutside: (val) => inventory.fetchProducts(),
                         ),
                       ),
                     ),

@@ -31,8 +31,27 @@ const roles = 'roles';
 const loyalty = 'loyalty';
 
 // images
-const qr = 'assets/images/qr.jpg';
-const podQr = 'assets/images/pod_qr.jpg';
-const logo = 'assets/images/logo.jpg';
-const logoNoBg = 'assets/images/logo no bg.jpg';
-const podLogo = 'assets/images/pod_logo.jpg';
+const assetsFolder = 'assets';
+const imageFolder = 'images';
+const categoriesImageFolder = 'categories';
+const qr = '$assetsFolder/$imageFolder/qr.jpg';
+const podQr = '$assetsFolder/$imageFolder/pod_qr.jpg';
+const logo = '$assetsFolder/$imageFolder/logo.jpg';
+const logoNoBg = '$assetsFolder/$imageFolder/logo no bg.jpg';
+const podLogo = '$assetsFolder/$imageFolder/pod_logo.jpg';
+
+const cigarette =
+    '$assetsFolder/$imageFolder/$categoriesImageFolder/cigarette.svg';
+const whiskey = '$assetsFolder/$imageFolder/$categoriesImageFolder/whiskey.svg';
+const scotch = '$assetsFolder/$imageFolder/$categoriesImageFolder/scotch.svg';
+const liquors = '$assetsFolder/$imageFolder/$categoriesImageFolder/liquors.svg';
+const brandy = '$assetsFolder/$imageFolder/$categoriesImageFolder/brandy.svg';
+const beer = '$assetsFolder/$imageFolder/$categoriesImageFolder/beer.svg';
+const wine = '$assetsFolder/$imageFolder/$categoriesImageFolder/wine.svg';
+const vodka = '$assetsFolder/$imageFolder/$categoriesImageFolder/vodka.svg';
+const tequila = '$assetsFolder/$imageFolder/$categoriesImageFolder/tequila.svg';
+const snacks = '$assetsFolder/$imageFolder/$categoriesImageFolder/snacks.svg';
+const papers = '$assetsFolder/$imageFolder/$categoriesImageFolder/papers.svg';
+const misc = '$assetsFolder/$imageFolder/$categoriesImageFolder/misc.svg';
+const soda = '$assetsFolder/$imageFolder/$categoriesImageFolder/soda.svg';
+const spirits = '$assetsFolder/$imageFolder/$categoriesImageFolder/spirits.svg';

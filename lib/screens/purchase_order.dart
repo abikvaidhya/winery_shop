@@ -286,7 +286,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                             child: Text(dealer.name),
                                           );
                                         }).toList(),
-                                        onChanged: (String? newValue) {
+                                        onChanged: (String? newValue) async {
                                           purchaseOrder
                                                   .purchaseOrder
                                                   .value
@@ -296,6 +296,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                             '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
                                           );
                                           purchaseOrder.purchaseOrder.refresh();
+                                          // inventory.selectedDealer(purchaseOrder.purchaseOrder.value.dealer);
+                                          await inventory.fetchProducts();
                                         },
                                       ),
                                     ),
@@ -393,22 +395,27 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                   spacing: 10,
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Obx(
-                                          () => Text(
+                                    Obx(
+                                      () => Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
                                             'Item list  (${purchaseOrder.totalQuantity.value})',
                                             style: TextStyle(fontSize: 20),
                                           ),
-                                        ),
 
-                                        IconButton(
-                                          onPressed: _displayBottomSheet,
-                                          icon: Icon(Icons.add),
-                                        ),
-                                      ],
+                                          if (purchaseOrder
+                                              .purchaseOrder
+                                              .value
+                                              .dealer
+                                              .isNotEmpty)
+                                            IconButton(
+                                              onPressed: _displayBottomSheet,
+                                              icon: Icon(Icons.add),
+                                            ),
+                                        ],
+                                      ),
                                     ),
 
                                     // purchase order items
@@ -877,6 +884,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     );
   }
 
+  // product selection bottom sheet
   _displayBottomSheet() {
     final formKey = GlobalKey<FormState>();
     FocusNode focusNode = FocusNode();
@@ -889,7 +897,6 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
       controller_purchase_order.PurchaseOrder(),
     );
     Rx<model_product.Product>? tempProduct;
-    // RxDouble discount = 0.0.obs;
 
     Get.bottomSheet(
       StatefulBuilder(
@@ -904,7 +911,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                 child: Column(
                   spacing: 20,
                   children: [
-                    Text('Item detail', style: TextStyle(fontSize: 20)),
+                    Text('Product detail', style: TextStyle(fontSize: 20)),
                     // item name
                     Container(
                       decoration: BoxDecoration(
@@ -1014,52 +1021,54 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                     ),
 
                     // retail price without VAT
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: TextFormField(
-                        keyboardType: TextInputType.number,
-                        controller: rate.value,
-                        enabled: !widget.isLamachour,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          hintText: '349.93',
-                          labelText: 'Rate',
-                          hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                          contentPadding: EdgeInsets.all(15),
-                          border: InputBorder.none,
+                    if (!widget.isReturn && !widget.isLamachour)
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
                         ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter rate for the item!';
-                          }
-                          return null;
-                        },
+                        child: TextFormField(
+                          keyboardType: TextInputType.number,
+                          controller: rate.value,
+                          enabled: !widget.isLamachour,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: '349.93',
+                            labelText: 'Rate',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter rate for the item!';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
-                    ),
 
                     // max discount
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: TextFormField(
-                        keyboardType: TextInputType.number,
-                        enabled: !widget.isLamachour,
-                        controller: disc.value,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          hintText: '2.3',
-                          labelText: 'Discount',
-                          hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                          contentPadding: EdgeInsets.all(15),
-                          border: InputBorder.none,
+                    if (!widget.isReturn && !widget.isLamachour)
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: TextFormField(
+                          keyboardType: TextInputType.number,
+                          enabled: !widget.isLamachour,
+                          controller: disc.value,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: '2.3',
+                            labelText: 'Discount',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
                         ),
                       ),
-                    ),
 
                     // total amount without VAT (auto calculated)
                     Container(

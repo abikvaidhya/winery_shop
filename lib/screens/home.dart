@@ -151,7 +151,7 @@ class _HomeState extends State<Home> {
                           for (Category i in categories.categories.where(
                             (cat) => cat.show,
                           ))
-                            Expanded(child: CategoryTile(category: i)),
+                             CategoryTile(category: i),
                         ],
                       ),
               ),
