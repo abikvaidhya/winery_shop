@@ -25,10 +25,7 @@ class Inventory extends GetxController {
 
   // int productHiveKey = -1;
   RxBool loading = true.obs, processing = false.obs;
-  RxList<product_model.Product>
-      // allProducts = <product_model.Product>[].obs,
-      filteredList =
-      <product_model.Product>[].obs;
+  RxList<product_model.Product> filteredList = <product_model.Product>[].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
   Rx<Category?> selectedCategory = null.obs;
   Rx<Dealer?> selectedDealer = null.obs;

@@ -5,25 +5,25 @@ import 'package:winery_shop/misc/constants.dart';
 class Qr {
   showQR() {
     Get.defaultDialog(
-      title: "QRs",
+      title: "",
       textCancel: "Back",
       barrierDismissible: true,
       radius: 15,
 
       content: SizedBox(
-        height: 350,
-        width: 400,
+        height: 450,
+        width: 450,
         child: PageView(
           children: [
             Column(
               children: [
-                Image.asset(qr, height: 325, fit: BoxFit.cover),
+                Image.asset(qr, height: 400, fit: BoxFit.cover),
                 Text('QR'),
               ],
             ),
             Column(
               children: [
-                Image.asset(podQr, height: 325, fit: BoxFit.cover),
+                Image.asset(podQr, height: 400, fit: BoxFit.cover),
                 Text('PODs QR'),
               ],
             ),

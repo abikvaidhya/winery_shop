@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/screens/sales_order.dart';
@@ -163,7 +164,18 @@ class _ProductListState extends State<ProductList> {
             spacing: 20,
             children: [
               Row(
+                spacing: 10,
                 children: [
+                  if (inventory.selectedCategory.value != null)
+                    SvgPicture.network(
+                      placeholderBuilder: (BuildContext context) {
+                        return CircularProgressIndicator();
+                      },
+                      inventory.selectedCategory.value!.svg,
+                      fit: BoxFit.contain,
+                      height: 60,
+                    ),
+
                   // search box
                   Expanded(
                     child: Container(
