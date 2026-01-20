@@ -8,7 +8,7 @@ import '../../controllers/inventory.dart';
 import '../../misc/dependencies.dart';
 import '../assets.dart';
 import '../assets_report.dart';
-import '../dealer.dart';
+import '../dealer_list.dart';
 import '../expense.dart';
 import '../expense_report.dart';
 import '../inventory_report.dart';
@@ -200,7 +200,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                       ListTile(
                         title: Text('Dealers'),
                         // trailing: Icon(Icons.factory_outlined),
-                        onTap: () => Get.to(() => Dealer()),
+                        onTap: () => Get.to(() => DealerList()),
                       ),
                     ],
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/screens/components/loading_animations.dart';
 import '../controllers/account.dart';
 import '../screens/components/home_drawer.dart';
 import '../screens/sales_order.dart';
@@ -67,71 +68,76 @@ class _HomeState extends State<Home> {
               : HomeDrawer(),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-        child: Column(
-          spacing: 20,
-          children: [
-            // search bar
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.brown),
-                    ),
-                    child: Form(
-                      key: searchKey,
-                      child: TextFormField(
-                        controller: inventory.searchController.value,
-                        decoration: InputDecoration(
-                          hintText: 'Item name',
-                          labelText: 'Search',
-                          contentPadding: EdgeInsets.all(15),
-                          border: InputBorder.none,
-                          suffix: IconButton(
-                            onPressed: () {
-                              FocusManager.instance.primaryFocus?.unfocus();
-                              inventory.resetInventory();
-                            },
-                            icon: Icon(Icons.clear),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+          child: Column(
+            spacing: 20,
+            children: [
+              // search bar
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.brown),
+                      ),
+                      child: Form(
+                        key: searchKey,
+                        child: TextFormField(
+                          controller: inventory.searchController.value,
+                          decoration: InputDecoration(
+                            hintText: 'Item name',
+                            labelText: 'Search',
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                            suffix: IconButton(
+                              onPressed: () {
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                inventory.resetInventory();
+                              },
+                              icon: Icon(Icons.clear),
+                            ),
                           ),
+                          onFieldSubmitted: (v) {
+                            if (v.trim().isNotEmpty) {
+                              inventory.fetchProducts();
+                            } else {
+                              inventory.resetInventory();
+                            }
+                          },
+                          onTap: inventory.resetInventory,
+                          onTapOutside: (v) {
+                            if (inventory.searchController.value.text
+                                .trim()
+                                .isNotEmpty) {
+                              inventory.fetchProducts();
+                            } else {
+                              inventory.resetInventory();
+                            }
+                          },
                         ),
-                        onFieldSubmitted: (v) {
-                          if (v.trim().isNotEmpty) {
-                            inventory.fetchProducts();
-                          } else {
-                            inventory.resetInventory();
-                          }
-                        },
-                        onTap: inventory.resetInventory,
-                        onTapOutside: (v) {
-                          if (inventory.searchController.value.text
-                              .trim()
-                              .isNotEmpty) {
-                            inventory.fetchProducts();
-                          } else {
-                            inventory.resetInventory();
-                          }
-                        },
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            // products
-            Expanded(
-              child: Obx(
+              // products
+              Obx(
                 () =>
-                    inventory.loading.value ||
-                        categories.loadingCategories.value
-                    ? Center(child: CircularProgressIndicator())
+                    categories.loadingCategories.value ||
+                        inventory.loading.value
+                    ? Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [for (int i = 0; i <= 7; i++) TileShimmer()],
+                      )
                     : inventory.searchController.value.text.isNotEmpty
                     ? ListView.separated(
-                        physics: AlwaysScrollableScrollPhysics(),
+                        physics: NeverScrollableScrollPhysics(),
                         itemCount: inventory.filteredList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
@@ -151,14 +157,14 @@ class _HomeState extends State<Home> {
                           for (Category i in categories.categories.where(
                             (cat) => cat.show,
                           ))
-                             CategoryTile(category: i),
+                            CategoryTile(category: i),
                         ],
                       ),
               ),
-            ),
 
-            SizedBox(height: 40),
-          ],
+              SizedBox(height: 40),
+            ],
+          ),
         ),
       ),
     );

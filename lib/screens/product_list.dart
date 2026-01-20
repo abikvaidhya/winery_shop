@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
+import 'package:winery_shop/screens/components/loading_animations.dart';
 import 'package:winery_shop/screens/sales_order.dart';
 import '../controllers/account.dart';
+import '../misc/constants.dart';
 import '../misc/enums.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/cart.dart' as controller_cart;
@@ -167,11 +169,8 @@ class _ProductListState extends State<ProductList> {
                 spacing: 10,
                 children: [
                   if (inventory.selectedCategory.value != null)
-                    SvgPicture.network(
-                      placeholderBuilder: (BuildContext context) {
-                        return CircularProgressIndicator();
-                      },
-                      inventory.selectedCategory.value!.svg,
+                    SvgPicture.asset(
+                      '$assetsFolder/$imageFolder/${inventory.selectedCategory.value!.name}.svg',
                       fit: BoxFit.contain,
                       height: 60,
                     ),
@@ -215,7 +214,17 @@ class _ProductListState extends State<ProductList> {
               ),
               Obx(
                 () => inventory.loading.value
-                    ? Center(child: CircularProgressIndicator())
+                    ? ListView.separated(
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: 7,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ListTileShimmer();
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return SizedBox(height: 20);
+                        },
+                      )
                     : ListView.separated(
                         physics: NeverScrollableScrollPhysics(),
                         itemCount: inventory.filteredList.length,

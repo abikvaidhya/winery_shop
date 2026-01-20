@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/screens/components/loading_animations.dart';
 import '../controllers/purchase_order.dart';
 import '../screens/purchase_order.dart' as screen_purchase_order;
 
@@ -11,9 +12,11 @@ class PurchaseOrderReport extends StatefulWidget {
     this.isPods = false,
     this.isSnacks = false,
     this.isLamachour = false,
+    this.dealer,
   });
 
   final bool isPods, isSnacks, isLamachour;
+  final String? dealer;
 
   @override
   State<PurchaseOrderReport> createState() => _PurchaseOrderReportState();
@@ -26,10 +29,12 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   void initState() {
     // TODO: implement initState
     super.initState();
+
     purchaseOrder.fetchSummary(
       isPods: widget.isPods,
       isSnacks: widget.isSnacks,
       isLamachour: widget.isLamachour,
+      dealer: widget.dealer,
     );
   }
 
@@ -76,91 +81,88 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
               : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
         ),
         centerTitle: true,
-        actions: [
-          MenuAnchor(
-            builder:
-                (
-                  BuildContext context,
-                  MenuController controller,
-                  Widget? child,
-                ) {
-                  return IconButton(
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    icon: const Icon(Icons.more_horiz),
-                    tooltip: 'Show menu',
-                  );
-                },
-            menuChildren: [
-              ListTile(
-                title: Text(' Show All '),
-                onTap: () => purchaseOrder.fetchSummary(
-                  isPods: widget.isPods,
-                  isSnacks: widget.isSnacks,
-                  isLamachour: widget.isLamachour,
-                  showAll: true,
+        actions: (widget.dealer == null)
+            ? [
+                MenuAnchor(
+                  builder:
+                      (
+                        BuildContext context,
+                        MenuController controller,
+                        Widget? child,
+                      ) {
+                        return IconButton(
+                          onPressed: () {
+                            if (controller.isOpen) {
+                              controller.close();
+                            } else {
+                              controller.open();
+                            }
+                          },
+                          icon: const Icon(Icons.more_horiz),
+                          tooltip: 'Show menu',
+                        );
+                      },
+                  menuChildren: [
+                    ListTile(
+                      title: Text(' Show All '),
+                      onTap: () => purchaseOrder.fetchSummary(
+                        isPods: widget.isPods,
+                        isSnacks: widget.isSnacks,
+                        isLamachour: widget.isLamachour,
+                        showAll: true,
+                      ),
+                    ),
+                    ListTile(onTap: show, title: Text(' Pick date ')),
+                  ],
                 ),
-              ),
-              ListTile(onTap: show, title: Text(' Pick date ')),
-            ],
-          ),
-        ],
+              ]
+            : [],
       ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0),
         child: Obx(
-          () => purchaseOrder.loading.value
-              ? Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                  child: Column(
-                    spacing: 20,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+          () => SingleChildScrollView(
+            child: Column(
+              spacing: 20,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // header
+                    Obx(
+                      () => Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Obx(
-                            () => Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                purchaseOrder.dateSelected.value
-                                    ? Expanded(
-                                        child: Text(
-                                          (purchaseOrder
+                          purchaseOrder.dateSelected.value
+                              ? Expanded(
+                                  child: Text(
+                                    (purchaseOrder.selectedDateRange.value.start
+                                            .isAtSameMomentAs(
+                                              purchaseOrder
                                                   .selectedDateRange
                                                   .value
-                                                  .start
-                                                  .isAtSameMomentAs(
-                                                    purchaseOrder
-                                                        .selectedDateRange
-                                                        .value
-                                                        .end,
-                                                  ))
-                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
-                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
-                                          style: TextStyle(fontSize: 18),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      )
-                                    : Text(
-                                        'Summary',
-                                        style: TextStyle(fontSize: 18),
-                                      ),
-                              ],
-                            ),
-                          ),
+                                                  .end,
+                                            ))
+                                        ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
+                                        : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+                                    style: TextStyle(fontSize: 18),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                )
+                              : Text('Summary', style: TextStyle(fontSize: 18)),
+                        ],
+                      ),
+                    ),
 
-                          // purchase report summary
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            children: [
-                              Container(
+                    // purchase report summary
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        purchaseOrder.loading.value
+                            ? ReportHeaderTileShimmer()
+                            : Container(
                                 padding: EdgeInsets.symmetric(vertical: 10),
                                 margin: EdgeInsets.all(10),
                                 height: 130,
@@ -182,7 +184,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   ],
                                 ),
                               ),
-                              Container(
+                        purchaseOrder.loading.value
+                            ? ReportHeaderTileShimmer()
+                            : Container(
                                 padding: EdgeInsets.symmetric(vertical: 10),
                                 margin: EdgeInsets.all(10),
                                 height: 130,
@@ -202,7 +206,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   ],
                                 ),
                               ),
-                              Container(
+                        purchaseOrder.loading.value
+                            ? ReportHeaderTileShimmer()
+                            : Container(
                                 padding: EdgeInsets.symmetric(vertical: 10),
                                 margin: EdgeInsets.all(10),
                                 height: 130,
@@ -222,7 +228,9 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   ],
                                 ),
                               ),
-                              Container(
+                        purchaseOrder.loading.value
+                            ? ReportHeaderTileShimmer()
+                            : Container(
                                 padding: EdgeInsets.symmetric(vertical: 10),
                                 margin: EdgeInsets.all(10),
                                 height: 130,
@@ -245,33 +253,33 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                          Divider(endIndent: 10, indent: 10),
-                        ],
-                      ),
+                      ],
+                    ),
+                    Divider(endIndent: 10, indent: 10),
+                  ],
+                ),
 
-                      // purchase order list
-                      if (UniversalPlatform.isWeb ||
-                          UniversalPlatform.isDesktopOrWeb)
-                        Column(
+                // purchase order list
+                if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
+                  Column(
+                    spacing: 10,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(' Purchase Orders', style: TextStyle(fontSize: 18)),
+
+                      // vendor chips
+                      if (!widget.isLamachour &&
+                          !widget.isPods &&
+                          widget.dealer == null)
+                        Wrap(
                           spacing: 10,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          runSpacing: 5,
                           children: [
-                            Text(
-                              ' Purchase Orders',
-                              style: TextStyle(fontSize: 18),
-                            ),
-
-                            // vendor chips
-                            if (!widget.isLamachour && !widget.isPods)
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 5,
-                                children: [
-                                  for (var vendor in purchaseOrder.vendorList)
-                                    Obx(
-                                      () => ChoiceChip(
+                            for (var vendor in purchaseOrder.vendorList)
+                              Obx(
+                                () => purchaseOrder.loading.value
+                                    ? ReportChipsShimmer()
+                                    : ChoiceChip(
                                         label: Text(vendor),
                                         selected:
                                             vendor ==
@@ -283,12 +291,25 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           );
                                         },
                                       ),
-                                    ),
-                                ],
                               ),
+                          ],
+                        ),
 
-                            // purchase list
-                            ListView.separated(
+                      // purchase list
+                      purchaseOrder.loading.value
+                          ? ListView.separated(
+                              physics: NeverScrollableScrollPhysics(),
+                              padding: EdgeInsets.only(bottom: 20),
+                              shrinkWrap: true,
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return Divider(indent: 20, endIndent: 30);
+                                  },
+                              itemCount: 7,
+                              itemBuilder: (BuildContext context, int index) =>
+                                  ListTileShimmer(),
+                            )
+                          : ListView.separated(
                               physics: NeverScrollableScrollPhysics(),
                               padding: EdgeInsets.only(bottom: 20),
                               itemCount:
@@ -355,13 +376,13 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                     return Divider(indent: 20, endIndent: 30);
                                   },
                             ),
-                          ],
-                        ),
-
-                      SizedBox(height: 40),
                     ],
                   ),
-                ),
+
+                SizedBox(height: 40),
+              ],
+            ),
+          ),
         ),
       ),
     );

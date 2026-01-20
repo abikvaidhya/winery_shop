@@ -52,6 +52,7 @@ class ProfitLoss extends GetxController {
 
     debugPrint('>> fetching purchase order: $isPods');
     try {
+      // show all
       if (showAll) {
         await sb.supabase.client
             .from(
@@ -66,7 +67,9 @@ class ProfitLoss extends GetxController {
               );
             })
             .catchError((e) => throw e);
-      } else if (dateSelected.value) {
+      }
+      // selected date data
+      else if (dateSelected.value) {
         await sb.supabase.client
             .from(
               (isPods)
@@ -90,7 +93,9 @@ class ProfitLoss extends GetxController {
               );
             })
             .catchError((e) => throw e);
-      } else {
+      }
+      // initial data
+      else {
         await sb.supabase.client
             .from(
               (isPods)
@@ -104,6 +109,7 @@ class ProfitLoss extends GetxController {
                 selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
+            .order('created_at', ascending: true)
             .then((val) {
               purchaseOrders(
                 val.map((e) => PurchaseOrder.fromJson(e)).toList(),

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/screens/components/dealer_tile.dart';
+import 'package:winery_shop/screens/components/loading_animations.dart';
 import '../controllers/dealer.dart' as controller_dealer;
 import '../controllers/inventory.dart';
 import '../misc/enums.dart';
 
-class Dealer extends StatefulWidget {
-  const Dealer({super.key});
+class DealerList extends StatefulWidget {
+  const DealerList({super.key});
 
   @override
-  State<Dealer> createState() => _DealerState();
+  State<DealerList> createState() => _DealerListState();
 }
 
-class _DealerState extends State<Dealer> {
+class _DealerListState extends State<DealerList> {
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
   Inventory inventory = Get.find<Inventory>();
 
@@ -138,7 +139,13 @@ class _DealerState extends State<Dealer> {
         child: SingleChildScrollView(
           child: Obx(
             () => (dealers.loadingDealers.value)
-                ? Center(child: CircularProgressIndicator())
+                ? ListView.builder(
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: 7,
+                    shrinkWrap: true,
+                    itemBuilder: (BuildContext context, int index) =>
+                        ListTileShimmer(),
+                  )
                 : ListView.builder(
                     physics: NeverScrollableScrollPhysics(),
                     itemCount: dealers.filteredDealers.length,

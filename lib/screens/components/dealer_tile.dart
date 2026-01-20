@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/dealer.dart';
-import '../../controllers/inventory.dart';
+import 'package:winery_shop/screens/dealer_detail.dart';
 import '../../models/dealer.dart' as model_dealer;
-import '../product_list.dart';
 
 class DealerTile extends StatefulWidget {
   const DealerTile({super.key, required this.dealer});
@@ -15,19 +13,10 @@ class DealerTile extends StatefulWidget {
 }
 
 class _DealerTileState extends State<DealerTile> {
-  Dealer dealer = Get.find<Dealer>();
-  Inventory inventory = Get.find<Inventory>();
-
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      onTap: () {
-        inventory.selectedDealer = widget.dealer.obs;
-        // inventory.searchController.value.clear();
-        // inventory.fetchProducts();
-
-        Get.to(() => ProductList(productQuery: widget.dealer.name));
-      },
+      onTap: () => Get.to(() => DealerDetail(dealer: widget.dealer)),
       title: SizedBox(
         height: 100,
         child: Center(

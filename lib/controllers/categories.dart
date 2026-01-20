@@ -23,6 +23,7 @@ class Categories extends GetxController {
       await sb.supabase.client
           .from(constants.categories)
           .select()
+          .order('name', ascending: true)
           .then((val) {
             categories(val.map((e) => getCategoryFromJson(e)).toList());
           })

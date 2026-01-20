@@ -150,7 +150,7 @@ class SalesOrder extends GetxController {
                 selectedDateRange.value!.start.toString(),
               ).split('T')[0],
             )
-            .order('created_at', ascending: false)
+            .order('created_at', ascending: true)
             .then((val) {
               _salesOrders(
                 val

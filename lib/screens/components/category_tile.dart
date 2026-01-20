@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
+import 'package:winery_shop/misc/constants.dart';
 import 'package:winery_shop/models/category.dart';
 import '../product_list.dart';
 
@@ -22,23 +23,27 @@ class _CategoryTileState extends State<CategoryTile> {
       containerHeight = 80.0.obs,
       containerWidth = 140.0.obs;
   Rx<Color> containerBg = Colors.black54.obs;
+  RxBool isHovered = false.obs;
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
       onEnter: (event) {
         tileElevation(8.0);
-        containerBg(Colors.black87);
+        containerBg(Colors.black54);
         textScale(1.5);
         containerHeight(200);
         containerWidth(200);
+        isHovered(true);
+        // debugPrint('>> image URL: ${widget.category.svg}');
       },
       onExit: (event) {
         tileElevation(2.0);
-        containerBg(Colors.black54);
+        containerBg(Colors.black45);
         textScale(1.2);
         containerHeight(80.0);
         containerWidth(140.0);
+        isHovered(false);
       },
       child: Obx(
         () => OpenContainer(
@@ -54,12 +59,9 @@ class _CategoryTileState extends State<CategoryTile> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    SvgPicture.network(
-                      // placeholderBuilder: (BuildContext context) {
-                      //   return CircularProgressIndicator();
-                      // },
-                      widget.category.svg,
-                      fit: BoxFit.contain,
+                    SvgPicture.asset(
+                      '$assetsFolder/$imageFolder/${widget.category.name}.svg',
+                      fit: isHovered.value ? BoxFit.contain : BoxFit.cover,
                     ),
                     AnimatedContainer(
                       height: containerHeight.value,

@@ -59,6 +59,7 @@ class PurchaseOrder extends GetxController {
     bool isSnacks = false,
     bool isLamachour = false,
     bool showAll = false,
+    String? dealer,
   }) async {
     loading(true);
     grossTotalSummary(0.0);
@@ -71,74 +72,116 @@ class PurchaseOrder extends GetxController {
     filteredPurchaseOrders.clear();
 
     try {
-      if (showAll) {
+      if (dealer == null) {
+        // showing all
+        if (showAll) {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    : (isLamachour)
+                    ? constants.purchaseOrdersLamachour
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .then((val) {
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+        // date is selected
+        else if (dateSelected.value) {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    : (isLamachour)
+                    ? constants.purchaseOrdersLamachour
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .gte(
+                'created_at',
+                nepaliToUtcString(selectedDateRange.value.start.toString()),
+              )
+              .lte(
+                'created_at',
+                nepaliToUtcString(
+                  selectedDateRange.value.end.add(Duration(days: 1)).toString(),
+                ),
+              )
+              .then((val) {
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+        // initial purchase orders
+        else {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    : (isLamachour)
+                    ? constants.purchaseOrdersLamachour
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .gte(
+                'created_at',
+                nepaliToUtcString(
+                  DateTime(
+                    DateTime.now().year,
+                    DateTime.now().month,
+                  ).toString(),
+                ).split('T')[0],
+              )
+              .order('created_at', ascending: true)
+              .then((val) {
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+      }
+      // dealer wise report
+      else {
         await sb.supabase.client
             .from(
-              (isPods)
-                  ? constants.purchaseOrdersPods
-                  : (isSnacks)
-                  ? constants.purchaseOrdersSnacks
-                  : (isLamachour)
-                  ? constants.purchaseOrdersLamachour
-                  : constants.purchaseOrders,
+              // (isPods)
+              //     ? constants.purchaseOrdersPods
+              //     : (isSnacks)
+              //     ? constants.purchaseOrdersSnacks
+              //     : (isLamachour)
+              //     ? constants.purchaseOrdersLamachour
+              //     :
+              constants.purchaseOrders,
             )
             .select()
-            .then((val) {
-              allPurchaseOrders(
-                val
-                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
-                    .toList(),
-              );
-            })
-            .catchError((e) => throw e);
-      } else if (dateSelected.value) {
-        await sb.supabase.client
-            .from(
-              (isPods)
-                  ? constants.purchaseOrdersPods
-                  : (isSnacks)
-                  ? constants.purchaseOrdersSnacks
-                  : (isLamachour)
-                  ? constants.purchaseOrdersLamachour
-                  : constants.purchaseOrders,
-            )
-            .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(selectedDateRange.value.start.toString()),
-            )
-            .lte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.end.add(Duration(days: 1)).toString(),
-              ),
-            )
-            .then((val) {
-              allPurchaseOrders(
-                val
-                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
-                    .toList(),
-              );
-            })
-            .catchError((e) => throw e);
-      } else {
-        await sb.supabase.client
-            .from(
-              (isPods)
-                  ? constants.purchaseOrdersPods
-                  : (isSnacks)
-                  ? constants.purchaseOrdersSnacks
-                  : (isLamachour)
-                  ? constants.purchaseOrdersLamachour
-                  : constants.purchaseOrders,
-            )
-            .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.start.toString(),
-              ).split('T')[0],
-            )
+            .ilike('dealer', dealer)
+            .order('created_at', ascending: true)
             .then((val) {
               allPurchaseOrders(
                 val
