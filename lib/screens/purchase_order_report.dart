@@ -74,6 +74,16 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: ElevatedButton(
+        onPressed: () {
+          purchaseOrder.fetchSummary(
+            isPods: widget.isPods,
+            isSnacks: widget.isSnacks,
+            isLamachour: widget.isLamachour,
+          );
+        },
+        child: Icon(Icons.refresh),
+      ),
       appBar: AppBar(
         title: Text(
           (widget.isLamachour)

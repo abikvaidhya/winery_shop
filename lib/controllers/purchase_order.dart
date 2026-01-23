@@ -39,6 +39,7 @@ class PurchaseOrder extends GetxController {
         createdAt: DateTime.now(),
         paid: false,
         paymentDate: DateTime.now(),
+        chequed: false,
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime.now(),
@@ -350,6 +351,24 @@ class PurchaseOrder extends GetxController {
       processing(false);
     }
     return true;
+  }
+
+  updatePurchaseOrderStatus({required bool status}) async {
+    processing(true);
+    try {
+      await sb.supabase.client
+          .from(constants.purchaseOrders)
+          .update({'chequed': status})
+          .eq('bill_number', purchaseOrder.value.billNumber)
+          .catchError((e) => throw e);
+      purchaseOrder.value.chequed = status;
+    } catch (e) {
+      debugPrint('>> error updating purchase order status: $e');
+      rethrow;
+    } finally {
+      processing(false);
+      purchaseOrder.refresh();
+    }
   }
 
   // calculate summary for purchase order

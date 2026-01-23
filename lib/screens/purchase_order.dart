@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/models/purchase_order.dart';
+import 'package:winery_shop/screens/components/loading_animations.dart';
 import '../models/dealer.dart';
 import '../models/purchase_order.dart' as model_purchase_order;
 import '../controllers/purchase_order.dart' as controller_purchase_order;
@@ -39,9 +40,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     if (widget.purchaseOrder == null || widget.isReturn) {
       initialize();
     } else {
-      debugPrint(
-        '>> bill number: ${purchaseOrder.purchaseOrder.value.billNumber}',
-      );
+      debugPrint('>> bill number: ${widget.purchaseOrder!.billNumber}');
       purchaseOrder.purchaseOrder.value.billNumber =
           (widget.purchaseOrder!.billNumber);
       purchaseOrder.bill.value.text =
@@ -52,6 +51,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
       purchaseOrder.purchaseOrder.value.cheque = (widget.purchaseOrder!.cheque);
       purchaseOrder.cheque.value.text =
           purchaseOrder.purchaseOrder.value.cheque;
+      purchaseOrder.purchaseOrder.value.chequed = widget.purchaseOrder!.chequed;
+      purchaseOrder.purchaseOrder.value.paid = widget.purchaseOrder!.paid;
 
       purchaseOrder.purchaseOrder.value.items = (widget.purchaseOrder!.items);
 
@@ -95,6 +96,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
 
   initialize() async {
     await dealer.getDealers(isPods: widget.isPods);
+    inventory.selectedDealer = null.obs;
     await inventory.fetchProducts();
 
     inventory.searchController.value.clear();
@@ -103,6 +105,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
   @override
   void dispose() {
     super.dispose();
+    inventory.selectedDealer = null.obs;
     Get.delete<controller_purchase_order.PurchaseOrder>();
     Get.delete<controller_dealer.Dealer>();
   }
@@ -226,297 +229,458 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
             )
           : SizedBox.shrink(),
 
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Form(
-                    key: _formKey,
-                    child: Obx(
-                      () => Column(
-                        spacing: 20,
-                        children: [
-                          // header
-                          if (!widget.isLamachour)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: 10,
-                              children: [
-                                // vendor
-                                Expanded(
-                                  flex: 2,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: DropdownButtonHideUnderline(
-                                      child: Obx(
-                                        () => DropdownButton(
-                                          value:
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+        child: Column(
+          children: [
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: Obx(
+                  () => Column(
+                    spacing: 20,
+                    children: [
+                      // header
+                      if (!widget.isLamachour)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 10,
+                          children: [
+                            // vendor
+                            Expanded(
+                              flex: 2,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: Colors.brown),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10.0,
+                                  vertical: 10,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    (widget.purchaseOrder == null)
+                                        ? DropdownButtonHideUnderline(
+                                            child: Obx(
+                                              () => DropdownButton(
+                                                value:
+                                                    purchaseOrder
+                                                        .purchaseOrder
+                                                        .value
+                                                        .dealer
+                                                        .isEmpty
+                                                    ? null
+                                                    : purchaseOrder
+                                                          .purchaseOrder
+                                                          .value
+                                                          .dealer,
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 15,
+                                                ),
+                                                isExpanded: false,
+                                                hint: Text(
+                                                  'Select vendor',
+                                                  style: TextStyle(
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.keyboard_arrow_down,
+                                                ),
+                                                items: dealer.filteredDealers
+                                                    .map((Dealer dealer) {
+                                                      return DropdownMenuItem(
+                                                        value: dealer.name,
+                                                        child: Text(
+                                                          dealer.name,
+                                                        ),
+                                                      );
+                                                    })
+                                                    .toList(),
+                                                onChanged: (String? newValue) async {
+                                                  purchaseOrder
+                                                          .purchaseOrder
+                                                          .value =
+                                                      model_purchase_order.PurchaseOrder(
+                                                        netTotal: 0.0,
+                                                        grossTotal: 0.0,
+                                                        discount: 0.0,
+                                                        discountAmount: 0.0,
+                                                        vat: 0.0,
+                                                        roundOff: 0.0,
+                                                        billNumber: '',
+                                                        dealer: '',
+                                                        items:
+                                                            <
+                                                              model_purchase_order.PurchaseOrderProduct
+                                                            >[],
+                                                        cheque: '',
+                                                        createdAt:
+                                                            DateTime.now(),
+                                                        paid: false,
+                                                        paymentDate:
+                                                            DateTime.now(),
+                                                        chequed: false,
+                                                      );
+
+                                                  purchaseOrder
+                                                          .purchaseOrder
+                                                          .value
+                                                          .dealer =
+                                                      newValue!;
+                                                  debugPrint(
+                                                    '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
+                                                  );
+
+                                                  purchaseOrder.purchaseOrder
+                                                      .refresh();
+
+                                                  inventory
+                                                      .selectedDealer = dealer
+                                                      .filteredDealers
+                                                      .firstWhere(
+                                                        (d) =>
+                                                            d.name
+                                                                .toLowerCase() ==
+                                                            purchaseOrder
+                                                                .purchaseOrder
+                                                                .value
+                                                                .dealer
+                                                                .toLowerCase(),
+                                                      )
+                                                      .obs;
+
+                                                  await inventory
+                                                      .fetchProducts();
+                                                },
+                                              ),
+                                            ),
+                                          )
+                                        : Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment
+                                                  .spaceBetween,
+                                          children: [
+                                            Text(
                                               purchaseOrder
                                                   .purchaseOrder
                                                   .value
-                                                  .dealer
-                                                  .isEmpty
-                                              ? null
-                                              : purchaseOrder
-                                                    .purchaseOrder
-                                                    .value
-                                                    .dealer,
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 15,
-                                          ),
-                                          isExpanded: false,
-                                          hint: Text(
-                                            'Select vendor',
-                                            style: TextStyle(
+                                                  .dealer,
+                                              style: TextStyle(
+                                                fontSize: 22,
+                                              ),
+                                            ),
+                                            if (!purchaseOrder
+                                                .purchaseOrder
+                                                .value
+                                                .paid)
+
+                                                    (purchaseOrder
+                                                        .processing
+                                                        .value)
+                                                    ? ReportChipsShimmer()
+                                                    : Row(
+                                                        children: [
+                                                          Checkbox(
+                                                            value: purchaseOrder
+                                                                .purchaseOrder
+                                                                .value
+                                                                .chequed,
+                                                            onChanged: (bool? value) async {
+                                                              debugPrint(
+                                                                '>> changing purchase order chequed status to $value ',
+                                                              );
+                                                              await purchaseOrder
+                                                                  .updatePurchaseOrderStatus(
+                                                                    status:
+                                                                        value ??
+                                                                        false,
+                                                                  )
+                                                                  .then((
+                                                                    e,
+                                                                  ) {
+                                                                    ScaffoldMessenger.of(
+                                                                      context,
+                                                                    ).showSnackBar(
+                                                                      SnackBar(
+                                                                        content: Text(
+                                                                          'Order summary updated!',
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  })
+                                                                  .catchError((
+                                                                    e,
+                                                                  ) {
+                                                                    ScaffoldMessenger.of(
+                                                                      context,
+                                                                    ).showSnackBar(
+                                                                      SnackBar(
+                                                                        content: const Text(
+                                                                          'Error updating summary!',
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  });
+                                                            },
+                                                          ),
+                                                          Text(
+                                                            'Cheque submitted',
+                                                          ),
+                                                        ],
+                                                      ),
+                                            if (widget.purchaseOrder!.paid)
+                                              Row(
+                                                spacing: 10,
+                                                children: [
+                                                  Icon(
+                                                    Icons.done_all,
+                                                    color: Colors.green,
+                                                  ),
+                                                  Text(
+                                                    'Paid',
+                                                    style: TextStyle(
+                                                      fontSize: 22,
+                                                      color: Colors.green,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                          ],
+                                        ),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            if (!widget.isReturn && !widget.isLamachour)
+                              Expanded(
+                                child: Column(
+                                  spacing: 10,
+                                  children: [
+                                    // bill number
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: Colors.brown),
+                                      ),
+                                      child: Obx(
+                                        () => TextFormField(
+                                          keyboardType: TextInputType.text,
+                                          controller: purchaseOrder.bill.value,
+                                          textInputAction: TextInputAction.next,
+                                          readOnly:
+                                              widget.purchaseOrder != null,
+                                          decoration: InputDecoration(
+                                            labelText: 'Bill No',
+                                            hintText: 'SH-0356',
+                                            hintStyle: TextStyle(
                                               fontStyle: FontStyle.italic,
                                             ),
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
                                           ),
-                                          icon: const Icon(
-                                            Icons.keyboard_arrow_down,
-                                          ),
-                                          items: dealer.filteredDealers.map((
-                                            Dealer dealer,
-                                          ) {
-                                            return DropdownMenuItem(
-                                              value: dealer.name,
-                                              child: Text(dealer.name),
-                                            );
-                                          }).toList(),
-                                          onChanged: (String? newValue) async {
-                                            purchaseOrder.purchaseOrder.value =
-                                                model_purchase_order.PurchaseOrder(
-                                                  netTotal: 0.0,
-                                                  grossTotal: 0.0,
-                                                  discount: 0.0,
-                                                  discountAmount: 0.0,
-                                                  vat: 0.0,
-                                                  roundOff: 0.0,
-                                                  billNumber: '',
-                                                  dealer: '',
-                                                  items:
-                                                      <
-                                                        model_purchase_order.PurchaseOrderProduct
-                                                      >[],
-                                                  cheque: '',
-                                                  createdAt: DateTime.now(),
-                                                  paid: false,
-                                                  paymentDate: DateTime.now(),
-                                                );
-
-                                            purchaseOrder
-                                                    .purchaseOrder
-                                                    .value
-                                                    .dealer =
-                                                newValue!;
-                                            debugPrint(
-                                              '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
-                                            );
-
-                                            purchaseOrder.purchaseOrder
-                                                .refresh();
-
-                                            inventory.selectedDealer = dealer
-                                                .filteredDealers
-                                                .firstWhere(
-                                                  (d) =>
-                                                      d.name.toLowerCase() ==
-                                                      purchaseOrder
-                                                          .purchaseOrder
-                                                          .value
-                                                          .dealer
-                                                          .toLowerCase(),
-                                                )
-                                                .obs;
-
-                                            await inventory.fetchProducts();
-                                          },
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ),
 
-                                if (!widget.isReturn && !widget.isLamachour)
-                                  Expanded(
-                                    child: Column(
-                                      spacing: 10,
-                                      children: [
-                                        // bill number
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
+                                    // cheque detail
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: Colors.brown),
+                                      ),
+                                      child: Obx(
+                                        () => TextFormField(
+                                          keyboardType: TextInputType.number,
+                                          controller:
+                                              purchaseOrder.cheque.value,
+                                          textInputAction: TextInputAction.next,
+                                          readOnly:
+                                              widget.purchaseOrder != null,
+                                          decoration: InputDecoration(
+                                            labelText: 'Cheque Number',
+                                            hintText: '0189',
+                                            hintStyle: TextStyle(
+                                              fontStyle: FontStyle.italic,
                                             ),
-                                            border: Border.all(
-                                              color: Colors.brown,
-                                            ),
-                                          ),
-                                          child: Obx(
-                                            () => TextFormField(
-                                              keyboardType: TextInputType.text,
-                                              controller:
-                                                  purchaseOrder.bill.value,
-                                              textInputAction:
-                                                  TextInputAction.next,
-                                              readOnly:
-                                                  widget.purchaseOrder != null,
-                                              decoration: InputDecoration(
-                                                labelText: 'Bill No',
-                                                hintText: 'SH-0356',
-                                                hintStyle: TextStyle(
-                                                  fontStyle: FontStyle.italic,
-                                                ),
-                                                contentPadding: EdgeInsets.all(
-                                                  15,
-                                                ),
-                                                border: InputBorder.none,
-                                              ),
-                                            ),
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
                                           ),
                                         ),
-
-                                        // cheque detail
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              color: Colors.brown,
-                                            ),
-                                          ),
-                                          child: Obx(
-                                            () => TextFormField(
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              controller:
-                                                  purchaseOrder.cheque.value,
-                                              textInputAction:
-                                                  TextInputAction.next,
-                                              readOnly:
-                                                  widget.purchaseOrder != null,
-                                              decoration: InputDecoration(
-                                                labelText: 'Cheque Number',
-                                                hintText: '0189',
-                                                hintStyle: TextStyle(
-                                                  fontStyle: FontStyle.italic,
-                                                ),
-                                                contentPadding: EdgeInsets.all(
-                                                  15,
-                                                ),
-                                                border: InputBorder.none,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                              ],
-                            ),
 
-                          // purchase order content
-                          if (purchaseOrder
-                              .purchaseOrder
-                              .value
-                              .dealer
-                              .isNotEmpty)
-                            Expanded(
-                              child: Row(
-                                spacing: 10,
-                                children: [
-                                  // purchased items
-                                  Expanded(
-                                    flex: 2,
-                                    child: Column(
-                                      spacing: 10,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      children: [
-                                        Obx(
-                                          () => Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                'Product list (${purchaseOrder.totalItems.value}/${purchaseOrder.totalQuantity.value})',
-                                                style: TextStyle(fontSize: 20),
-                                              ),
-                                            ],
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+
+                      // purchase order content
+                      if (purchaseOrder.purchaseOrder.value.dealer.isNotEmpty)
+                        Expanded(
+                          child: Row(
+                            spacing: 10,
+                            children: [
+                              // purchased items
+                              Expanded(
+                                flex: 2,
+                                child: Column(
+                                  spacing: 10,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Obx(
+                                      () => Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Product list (${purchaseOrder.purchaseOrder.value.items.length}/${purchaseOrder.totalQuantity.value})',
+                                            style: TextStyle(fontSize: 20),
                                           ),
-                                        ),
+                                        ],
+                                      ),
+                                    ),
 
-                                        // purchase order items
-                                        Expanded(
-                                          child: Obx(
-                                            () => ListView.builder(
-                                              itemCount:
-                                                  inventory.filteredList.length,
-                                              shrinkWrap: true,
-                                              physics:
-                                                  AlwaysScrollableScrollPhysics(),
-                                              itemBuilder: (BuildContext context, int index) {
-                                                int idx = purchaseOrder
+                                    // purchase order items
+                                    Expanded(
+                                      child: Obx(
+                                        () => ListView.builder(
+                                          itemCount:
+                                              widget.purchaseOrder == null
+                                              ? inventory.filteredList.length
+                                              : purchaseOrder
                                                     .purchaseOrder
                                                     .value
                                                     .items
-                                                    .indexWhere(
-                                                      (e) =>
-                                                          e.name.value ==
-                                                          inventory
-                                                              .filteredList[index]
-                                                              .name,
-                                                    );
+                                                    .length,
+                                          shrinkWrap: true,
+                                          physics:
+                                              AlwaysScrollableScrollPhysics(),
+                                          itemBuilder: (BuildContext context, int index) {
+                                            if (widget.purchaseOrder == null) {
+                                              int idx = purchaseOrder
+                                                  .purchaseOrder
+                                                  .value
+                                                  .items
+                                                  .indexWhere(
+                                                    (e) =>
+                                                        e.name.value ==
+                                                        inventory
+                                                            .filteredList[index]
+                                                            .name,
+                                                  );
 
-                                                return Obx(
-                                                  () => ListTile(
-                                                    // add
-                                                    leading: IconButton(
-                                                      onPressed: () {
-                                                        if (idx == -1) {
-                                                          PurchaseOrderProduct
-                                                          product = PurchaseOrderProduct(
-                                                            name: inventory
-                                                                .filteredList[index]
-                                                                .name
-                                                                .obs,
-                                                            qty: 1.obs,
-                                                            stock: inventory
-                                                                .filteredList[index]
-                                                                .stock
-                                                                .obs,
-                                                            rate: inventory
-                                                                .filteredList[index]
-                                                                .retailPrice
-                                                                .obs,
-                                                            discount: 0.0.obs,
-                                                            total:
-                                                                (inventory
-                                                                            .filteredList[index]
-                                                                            .retailPrice *
-                                                                        inventory
-                                                                            .filteredList[index]
-                                                                            .qty)
-                                                                    .obs,
+                                              return Obx(
+                                                () => ListTile(
+                                                  // add
+                                                  leading: IconButton(
+                                                    onPressed: () {
+                                                      if (idx == -1) {
+                                                        PurchaseOrderProduct
+                                                        product = PurchaseOrderProduct(
+                                                          name: inventory
+                                                              .filteredList[index]
+                                                              .name
+                                                              .obs,
+                                                          qty: 1.obs,
+                                                          stock: inventory
+                                                              .filteredList[index]
+                                                              .stock
+                                                              .obs,
+                                                          rate: inventory
+                                                              .filteredList[index]
+                                                              .retailPrice
+                                                              .obs,
+                                                          discount: 0.0.obs,
+                                                          total:
+                                                              (inventory
+                                                                          .filteredList[index]
+                                                                          .retailPrice *
+                                                                      inventory
+                                                                          .filteredList[index]
+                                                                          .qty)
+                                                                  .obs,
+                                                        );
+
+                                                        purchaseOrder
+                                                            .purchaseOrder
+                                                            .value
+                                                            .items
+                                                            .add(product);
+                                                      } else {
+                                                        purchaseOrder
+                                                            .purchaseOrder
+                                                            .value
+                                                            .items[idx]
+                                                            .qty++;
+                                                      }
+
+                                                      purchaseOrder
+                                                          .purchaseOrder
+                                                          .refresh();
+
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
                                                           );
+                                                    },
+                                                    icon: Icon(
+                                                      Icons
+                                                          .add_circle_outline_outlined,
+                                                    ),
+                                                  ),
+
+                                                  title: Text(
+                                                    inventory
+                                                        .filteredList[index]
+                                                        .name,
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                    ),
+                                                  ),
+                                                  subtitle: (idx == -1)
+                                                      ? null
+                                                      : Text(
+                                                          '${purchaseOrder.purchaseOrder.value.items[idx].rate.value.toStringAsFixed(2)} x ${purchaseOrder.purchaseOrder.value.items[idx].qty.value.toString()} = ${(purchaseOrder.purchaseOrder.value.items[idx].rate.value * purchaseOrder.purchaseOrder.value.items[idx].qty.value).toStringAsFixed(2)}',
+                                                        ),
+
+                                                  // remove/delete
+                                                  trailing: IconButton(
+                                                    onPressed: () {
+                                                      if (idx > -1) {
+                                                        if (purchaseOrder
+                                                                .purchaseOrder
+                                                                .value
+                                                                .items[idx]
+                                                                .qty
+                                                                .value >
+                                                            1) {
+                                                          purchaseOrder
+                                                              .purchaseOrder
+                                                              .value
+                                                              .items[idx]
+                                                              .qty--;
+                                                        } else {
+                                                          purchaseOrder
+                                                              .totalQuantity
+                                                              .value--;
 
                                                           purchaseOrder
                                                               .purchaseOrder
                                                               .value
                                                               .items
-                                                              .add(product);
-                                                        } else {
-                                                          purchaseOrder
-                                                              .purchaseOrder
-                                                              .value
-                                                              .items[idx]
-                                                              .qty++;
+                                                              .remove(
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .value
+                                                                    .items[idx],
+                                                              );
                                                         }
 
                                                         purchaseOrder
@@ -531,456 +695,363 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                   widget
                                                                       .isSnacks,
                                                             );
-                                                      },
-                                                      icon: Icon(
-                                                        Icons
-                                                            .add_circle_outline_outlined,
-                                                      ),
-                                                    ),
-
-                                                    title: Text(
-                                                      inventory
-                                                          .filteredList[index]
-                                                          .name,
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                      ),
-                                                    ),
-                                                    subtitle: (idx == -1)
-                                                        ? null
-                                                        : Text(
-                                                            '${purchaseOrder.purchaseOrder.value.items[idx].rate.value.toStringAsFixed(2)} x ${purchaseOrder.purchaseOrder.value.items[idx].qty.value.toString()} = ${(purchaseOrder.purchaseOrder.value.items[idx].rate.value * purchaseOrder.purchaseOrder.value.items[idx].qty.value).toStringAsFixed(2)}',
-                                                          ),
-
-                                                    // remove/delete
-                                                    trailing: IconButton(
-                                                      onPressed: () {
-                                                        if (idx > -1) {
-                                                          if (purchaseOrder
-                                                                  .purchaseOrder
-                                                                  .value
-                                                                  .items[idx]
-                                                                  .qty
-                                                                  .value >
-                                                              1) {
-                                                            purchaseOrder
-                                                                .purchaseOrder
-                                                                .value
-                                                                .items[idx]
-                                                                .qty--;
-                                                          } else {
-                                                            purchaseOrder
-                                                                .totalQuantity
-                                                                .value--;
-
-                                                            purchaseOrder
-                                                                .purchaseOrder
-                                                                .value
-                                                                .items
-                                                                .remove(
-                                                                  purchaseOrder
-                                                                      .purchaseOrder
-                                                                      .value
-                                                                      .items[idx],
-                                                                );
-                                                          }
-
-                                                          purchaseOrder
-                                                              .purchaseOrder
-                                                              .refresh();
-
-                                                          purchaseOrder
-                                                              .calculateSummary(
-                                                                wo:
-                                                                    widget
-                                                                        .isPods ||
-                                                                    widget
-                                                                        .isSnacks,
-                                                              );
-                                                        }
-                                                      },
-                                                      icon: Icon(
-                                                        Icons
-                                                            .remove_circle_outline,
-                                                      ),
+                                                      }
+                                                    },
+                                                    icon: Icon(
+                                                      Icons
+                                                          .remove_circle_outline,
                                                     ),
                                                   ),
-                                                );
-                                              },
+                                                ),
+                                              );
+                                            } else {
+                                              PurchaseOrderProduct product =
+                                                  purchaseOrder
+                                                      .purchaseOrder
+                                                      .value
+                                                      .items[index];
+                                              return Obx(
+                                                () => ListTile(
+                                                  title: Text(
+                                                    product.name.value,
+                                                  ),
+                                                  subtitle: Text(
+                                                    'Rs. ${product.rate.toStringAsFixed(2)}/-',
+                                                  ),
+                                                  trailing: Text(
+                                                    'x${product.qty}',
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // purchase order summary
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    spacing: 10,
+                                    children: [
+                                      // gross total
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.brown,
+                                          ),
+                                        ),
+                                        child: Obx(
+                                          () => TextFormField(
+                                            keyboardType: TextInputType.number,
+                                            controller:
+                                                purchaseOrder.grossTotal.value,
+                                            textInputAction:
+                                                TextInputAction.next,
+                                            readOnly: true,
+                                            decoration: InputDecoration(
+                                              hintText: '34567.45',
+                                              labelText: 'Gross Total',
+                                              hintStyle: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
 
-                                  // purchase order summary
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        spacing: 10,
-                                        children: [
-                                          // gross total
-                                          Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border: Border.all(
-                                                color: Colors.brown,
+                                      if (!widget.isReturn)
+                                        Column(
+                                          spacing: 10,
+                                          children: [
+                                            // discount percentage
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
                                               ),
-                                            ),
-                                            child: Obx(
-                                              () => TextFormField(
-                                                keyboardType:
-                                                    TextInputType.number,
-                                                controller: purchaseOrder
-                                                    .grossTotal
-                                                    .value,
-                                                textInputAction:
-                                                    TextInputAction.next,
-                                                readOnly: true,
-                                                decoration: InputDecoration(
-                                                  hintText: '34567.45',
-                                                  labelText: 'Gross Total',
-                                                  hintStyle: TextStyle(
-                                                    fontStyle: FontStyle.italic,
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .totalDiscount
+                                                      .value,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  readOnly:
+                                                      widget.purchaseOrder !=
+                                                      null,
+                                                  onFieldSubmitted: (v) {
+                                                    if (widget.purchaseOrder ==
+                                                        null) {
+                                                      purchaseOrder
+                                                              .totalDiscountAmount
+                                                              .value
+                                                              .text =
+                                                          ((double.parse(v) /
+                                                                      100) *
+                                                                  double.parse(
+                                                                    purchaseOrder
+                                                                        .grossTotal
+                                                                        .value
+                                                                        .text,
+                                                                  ))
+                                                              .toStringAsFixed(
+                                                                2,
+                                                              );
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          );
+                                                    }
+                                                  },
+                                                  decoration: InputDecoration(
+                                                    labelText: 'Discount (%)',
+                                                    hintText: '2.5',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
                                                   ),
-                                                  contentPadding:
-                                                      EdgeInsets.all(15),
-                                                  border: InputBorder.none,
+                                                  // onFieldSubmitted: (v) =>
+                                                  //     purchaseOrder.calculateSummary,
                                                 ),
                                               ),
                                             ),
-                                          ),
 
-                                          if (!widget.isReturn)
-                                            Column(
-                                              spacing: 10,
-                                              children: [
-                                                // discount percentage
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          20,
-                                                        ),
-                                                    border: Border.all(
-                                                      color: Colors.brown,
-                                                    ),
-                                                  ),
-                                                  child: Obx(
-                                                    () => TextFormField(
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      controller: purchaseOrder
-                                                          .totalDiscount
-                                                          .value,
-                                                      textInputAction:
-                                                          TextInputAction.next,
-                                                      readOnly:
-                                                          widget
-                                                              .purchaseOrder !=
-                                                          null,
-                                                      onFieldSubmitted: (v) {
-                                                        if (widget
-                                                                .purchaseOrder ==
-                                                            null) {
-                                                          purchaseOrder
-                                                                  .totalDiscountAmount
-                                                                  .value
-                                                                  .text =
-                                                              ((double.parse(
-                                                                            v,
-                                                                          ) /
-                                                                          100) *
+                                            // total discount amount
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
+                                              ),
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .totalDiscountAmount
+                                                      .value,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  readOnly:
+                                                      widget.purchaseOrder !=
+                                                      null,
+                                                  onFieldSubmitted: (v) {
+                                                    if (widget.purchaseOrder ==
+                                                        null) {
+                                                      purchaseOrder
+                                                              .totalDiscount
+                                                              .value
+                                                              .text =
+                                                          ((double.parse(v) /
                                                                       double.parse(
                                                                         purchaseOrder
                                                                             .grossTotal
                                                                             .value
                                                                             .text,
-                                                                      ))
-                                                                  .toStringAsFixed(
-                                                                    2,
-                                                                  );
-                                                          purchaseOrder
-                                                              .calculateSummary(
-                                                                wo:
-                                                                    widget
-                                                                        .isPods ||
-                                                                    widget
-                                                                        .isSnacks,
+                                                                      )) *
+                                                                  100)
+                                                              .toStringAsFixed(
+                                                                2,
                                                               );
-                                                        }
-                                                      },
-                                                      decoration:
-                                                          InputDecoration(
-                                                            labelText:
-                                                                'Discount (%)',
-                                                            hintText: '2.5',
-                                                            hintStyle: TextStyle(
-                                                              fontStyle:
-                                                                  FontStyle
-                                                                      .italic,
-                                                            ),
-                                                            contentPadding:
-                                                                EdgeInsets.all(
-                                                                  15,
-                                                                ),
-                                                            border: InputBorder
-                                                                .none,
-                                                          ),
-                                                      // onFieldSubmitted: (v) =>
-                                                      //     purchaseOrder.calculateSummary,
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          );
+                                                    }
+                                                  },
+                                                  decoration: InputDecoration(
+                                                    labelText:
+                                                        'Discount Amount',
+                                                    hintText: '345',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
                                                     ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
                                                   ),
                                                 ),
-
-                                                // total discount amount
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          20,
-                                                        ),
-                                                    border: Border.all(
-                                                      color: Colors.brown,
-                                                    ),
-                                                  ),
-                                                  child: Obx(
-                                                    () => TextFormField(
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      controller: purchaseOrder
-                                                          .totalDiscountAmount
-                                                          .value,
-                                                      textInputAction:
-                                                          TextInputAction.next,
-                                                      onFieldSubmitted: (v) {
-                                                        if (widget
-                                                                .purchaseOrder ==
-                                                            null) {
-                                                          purchaseOrder
-                                                                  .totalDiscount
-                                                                  .value
-                                                                  .text =
-                                                              ((double.parse(
-                                                                            v,
-                                                                          ) /
-                                                                          double.parse(
-                                                                            purchaseOrder.grossTotal.value.text,
-                                                                          )) *
-                                                                      100)
-                                                                  .toStringAsFixed(
-                                                                    2,
-                                                                  );
-                                                          purchaseOrder
-                                                              .calculateSummary(
-                                                                wo:
-                                                                    widget
-                                                                        .isPods ||
-                                                                    widget
-                                                                        .isSnacks,
-                                                              );
-                                                        }
-                                                      },
-                                                      decoration: InputDecoration(
-                                                        labelText:
-                                                            'Discount Amount',
-                                                        hintText: '345',
-                                                        hintStyle: TextStyle(
-                                                          fontStyle:
-                                                              FontStyle.italic,
-                                                        ),
-                                                        contentPadding:
-                                                            EdgeInsets.all(15),
-                                                        border:
-                                                            InputBorder.none,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                // vat detail (read-only)
-                                                if (!widget.isPods &&
-                                                    !widget.isSnacks)
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            20,
-                                                          ),
-                                                      border: Border.all(
-                                                        color: Colors.brown,
-                                                      ),
-                                                    ),
-                                                    child: Obx(
-                                                      () => TextFormField(
-                                                        keyboardType:
-                                                            TextInputType
-                                                                .number,
-                                                        controller:
-                                                            purchaseOrder
-                                                                .vatAmount
-                                                                .value,
-                                                        readOnly:
-                                                            widget
-                                                                .purchaseOrder !=
-                                                            null,
-                                                        textInputAction:
-                                                            TextInputAction
-                                                                .next,
-                                                        onFieldSubmitted: (v) =>
-                                                            purchaseOrder
-                                                                .calculateSummary(
-                                                                  wo:
-                                                                      widget
-                                                                          .isPods ||
-                                                                      widget
-                                                                          .isSnacks,
-                                                                ),
-                                                        decoration: InputDecoration(
-                                                          hintText: '125.5',
-                                                          labelText:
-                                                              'VAT (13%)',
-                                                          hintStyle: TextStyle(
-                                                            fontStyle: FontStyle
-                                                                .italic,
-                                                          ),
-                                                          contentPadding:
-                                                              EdgeInsets.all(
-                                                                15,
-                                                              ),
-                                                          border:
-                                                              InputBorder.none,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-
-                                                // round off value
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          20,
-                                                        ),
-                                                    border: Border.all(
-                                                      color: Colors.brown,
-                                                    ),
-                                                  ),
-                                                  child: Obx(
-                                                    () => TextFormField(
-                                                      keyboardType:
-                                                          TextInputType.number,
-                                                      controller: purchaseOrder
-                                                          .roundOff
-                                                          .value,
-                                                      readOnly:
-                                                          widget
-                                                              .purchaseOrder !=
-                                                          null,
-                                                      textInputAction:
-                                                          TextInputAction.next,
-                                                      onFieldSubmitted: (v) =>
-                                                          purchaseOrder
-                                                              .calculateSummary(
-                                                                wo:
-                                                                    widget
-                                                                        .isPods ||
-                                                                    widget
-                                                                        .isSnacks,
-                                                              ),
-                                                      decoration:
-                                                          InputDecoration(
-                                                            labelText:
-                                                                'Round Off',
-                                                            hintText: '265.7',
-                                                            hintStyle: TextStyle(
-                                                              fontStyle:
-                                                                  FontStyle
-                                                                      .italic,
-                                                            ),
-                                                            contentPadding:
-                                                                EdgeInsets.all(
-                                                                  15,
-                                                                ),
-                                                            border: InputBorder
-                                                                .none,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-
-                                          // net total
-                                          Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border: Border.all(
-                                                color: Colors.brown,
                                               ),
                                             ),
-                                            child: Obx(
-                                              () => TextFormField(
-                                                onTap: () {
-                                                  if (widget.purchaseOrder ==
-                                                      null) {
-                                                    purchaseOrder
-                                                        .calculateSummary(
-                                                          wo:
-                                                              widget.isPods ||
-                                                              widget.isSnacks,
-                                                        );
-                                                  }
-                                                },
-                                                keyboardType:
-                                                    TextInputType.number,
-                                                controller: purchaseOrder
-                                                    .netTotal
-                                                    .value,
-                                                textInputAction:
-                                                    TextInputAction.done,
-                                                readOnly: true,
-                                                decoration: InputDecoration(
-                                                  hintText: '46500.00',
-                                                  labelText: 'Net Total',
-                                                  hintStyle: TextStyle(
-                                                    fontStyle: FontStyle.italic,
+
+                                            // vat detail (read-only)
+                                            if (!widget.isPods &&
+                                                !widget.isSnacks)
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: Colors.brown,
                                                   ),
-                                                  contentPadding:
-                                                      EdgeInsets.all(15),
-                                                  border: InputBorder.none,
+                                                ),
+                                                child: Obx(
+                                                  () => TextFormField(
+                                                    keyboardType:
+                                                        TextInputType.number,
+                                                    controller: purchaseOrder
+                                                        .vatAmount
+                                                        .value,
+                                                    readOnly:
+                                                        widget.purchaseOrder !=
+                                                        null,
+                                                    textInputAction:
+                                                        TextInputAction.next,
+                                                    onFieldSubmitted: (v) =>
+                                                        purchaseOrder
+                                                            .calculateSummary(
+                                                              wo:
+                                                                  widget
+                                                                      .isPods ||
+                                                                  widget
+                                                                      .isSnacks,
+                                                            ),
+                                                    decoration: InputDecoration(
+                                                      hintText: '125.5',
+                                                      labelText: 'VAT (13%)',
+                                                      hintStyle: TextStyle(
+                                                        fontStyle:
+                                                            FontStyle.italic,
+                                                      ),
+                                                      contentPadding:
+                                                          EdgeInsets.all(15),
+                                                      border: InputBorder.none,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
+
+                                            // round off value
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
+                                              ),
+                                              child: Obx(
+                                                () => TextFormField(
+                                                  keyboardType:
+                                                      TextInputType.number,
+                                                  controller: purchaseOrder
+                                                      .roundOff
+                                                      .value,
+                                                  readOnly:
+                                                      widget.purchaseOrder !=
+                                                      null,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  onFieldSubmitted: (v) =>
+                                                      purchaseOrder
+                                                          .calculateSummary(
+                                                            wo:
+                                                                widget.isPods ||
+                                                                widget.isSnacks,
+                                                          ),
+                                                  decoration: InputDecoration(
+                                                    labelText: 'Round Off',
+                                                    hintText: '265.7',
+                                                    hintStyle: TextStyle(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                    ),
+                                                    contentPadding:
+                                                        EdgeInsets.all(15),
+                                                    border: InputBorder.none,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                      // net total
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.brown,
+                                          ),
+                                        ),
+                                        child: Obx(
+                                          () => TextFormField(
+                                            onTap: () {
+                                              if (widget.purchaseOrder ==
+                                                  null) {
+                                                purchaseOrder.calculateSummary(
+                                                  wo:
+                                                      widget.isPods ||
+                                                      widget.isSnacks,
+                                                );
+                                              }
+                                            },
+                                            keyboardType: TextInputType.number,
+                                            controller:
+                                                purchaseOrder.netTotal.value,
+                                            textInputAction:
+                                                TextInputAction.done,
+                                            readOnly: true,
+                                            decoration: InputDecoration(
+                                              hintText: '46500.00',
+                                              labelText: 'Net Total',
+                                              hintStyle: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
                                             ),
                                           ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                    ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                // SizedBox(height: 40),
-              ],
+              ),
             ),
-          ),
-          if (widget.purchaseOrder != null)
-            Container(
-              height: MediaQuery.sizeOf(context).height,
-              width: MediaQuery.sizeOf(context).width,
-              color: Colors.transparent,
-            ),
-        ],
+            // SizedBox(height: 40),
+          ],
+        ),
       ),
     );
   }
