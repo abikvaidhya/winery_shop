@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/account.dart';
-import 'package:winery_shop/misc/constants.dart';
-import '../screens/home.dart';
+import '../controllers/account.dart';
+import '../misc/constants.dart';
+import 'home.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});

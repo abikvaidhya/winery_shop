@@ -81,50 +81,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          (widget.isPods)
-              ? 'Sales Order (PODs)'
-              : (widget.isCredit)
-              ? 'Credit history'
-              : 'Sales Order',
+          widget.isCredit
+              ? 'Credit Sales Order'
+              : 'Sales Order${widget.isPods
+                    ? " (PODs)"
+                    : widget.isSnacks
+                    ? " (Snacks)"
+                    : ""}',
         ),
         centerTitle: true,
-        actions: (widget.isCredit)
-            ? []
-            : [
-                MenuAnchor(
-                  builder:
-                      (
-                        BuildContext context,
-                        MenuController controller,
-                        Widget? child,
-                      ) {
-                        return IconButton(
-                          onPressed: () {
-                            if (controller.isOpen) {
-                              controller.close();
-                            } else {
-                              controller.open();
-                            }
-                          },
-                          icon: const Icon(Icons.more_horiz),
-                          tooltip: 'Show menu',
-                        );
-                      },
-                  menuChildren: [
-                    ListTile(
-                      title: Text(' Show All '),
-                      onTap: () => salesOrder.fetchSummary(
-                        isPods: widget.isPods,
-                        isSnacks: widget.isSnacks,
-                        isCredit: widget.isCredit,
-                        showAll: true,
-                      ),
-                    ),
-
-                    ListTile(onTap: show, title: Text(' Pick date ')),
-                  ],
-                ),
-              ],
       ),
       body: PageView(children: [summaryView(), graphView()]),
     );

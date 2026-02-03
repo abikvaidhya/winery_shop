@@ -5,8 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_role.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
-import '../screens/home.dart';
 import '../screens/login.dart';
+import '../screens/home.dart';
 
 class Account extends GetxController {
   SB sb = SB.instance; // supabase instance
@@ -52,7 +52,9 @@ class Account extends GetxController {
     }
     // return to login for new session
     else {
-      if (await getUserRoles(id: session.user.id)) Get.offAll(() => Home());
+      if (await getUserRoles(id: session.user.id)) {
+        Get.offAll(() => Home());
+      }
     }
   }
 

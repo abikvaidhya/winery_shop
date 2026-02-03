@@ -35,7 +35,6 @@ class _CategoryTileState extends State<CategoryTile> {
         containerHeight(200);
         containerWidth(200);
         isHovered(true);
-        // debugPrint('>> image URL: ${widget.category.svg}');
       },
       onExit: (event) {
         tileElevation(2.0);

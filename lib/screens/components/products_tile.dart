@@ -27,57 +27,56 @@ class _ProductsTileState extends State<ProductsTile> {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      tileColor: Colors.brown.shade50,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      title: Text(widget.product.name),
-      onTap: () => widget.isInventory
-          ? Get.to(() => ProductDetail(product: widget.product))
-          : account.userRole.value.customer || account.userRole.value.sales
-          ? null
-          : cart.updateCart(product: widget.product),
-      subtitle: Text(
-        (widget.isInventory)
-            ? 'Rs. ${widget.product.mrp} | Stock: ${widget.product.stock}'
-            : 'Rs. ${widget.product.mrp} | ${widget.product.category.capitalizeFirst}',
+    return Card(
+      child: ListTile(
+        tileColor: Colors.brown.shade50,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        title: Text(
+          widget.product.name,
+          style: TextStyle(fontWeight: FontWeight.w500),
+        ),
+        onTap: () => widget.isInventory
+            ? Get.to(() => ProductDetail(product: widget.product))
+            : account.userRole.value.customer || account.userRole.value.sales
+            ? null
+            : cart.updateCart(product: widget.product),
+        subtitle: Text('Rs. ${widget.product.mrp}'),
+        trailing: widget.isInventory
+            ? Text('${widget.product.stock}', style: TextStyle(fontSize: 18))
+            : Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () => cart.updateCart(product: widget.product),
+                    icon: Icon(Icons.add_circle_outline),
+                  ),
+                  Obx(
+                    () =>
+                        (cart.cart.value.products.indexWhere(
+                              (e) => widget.product.id == e.id,
+                            ) !=
+                            -1)
+                        ? Text(
+                            cart
+                                .cart
+                                .value
+                                .products[cart.cart.value.products.indexWhere(
+                                  (e) => widget.product.id == e.id,
+                                )]
+                                .qty
+                                .toString(),
+                            style: TextStyle(fontSize: 20),
+                          )
+                        : SizedBox.shrink(),
+                  ),
+                  IconButton(
+                    onPressed: () =>
+                        cart.updateCart(product: widget.product, add: false),
+                    icon: Icon(Icons.remove_circle_outline),
+                  ),
+                ],
+              ),
       ),
-      trailing:
-          (widget.isInventory ||
-              (account.userRole.value.customer || account.userRole.value.sales))
-          ? null
-          : Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                IconButton(
-                  onPressed: () => cart.updateCart(product: widget.product),
-                  icon: Icon(Icons.add_circle_outline),
-                ),
-                Obx(
-                  () =>
-                      (cart.cart.value.products.indexWhere(
-                            (e) => widget.product.id == e.id,
-                          ) !=
-                          -1)
-                      ? Text(
-                          cart
-                              .cart
-                              .value
-                              .products[cart.cart.value.products.indexWhere(
-                                (e) => widget.product.id == e.id,
-                              )]
-                              .qty
-                              .toString(),
-                          style: TextStyle(fontSize: 20),
-                        )
-                      : SizedBox.shrink(),
-                ),
-                IconButton(
-                  onPressed: () =>
-                      cart.updateCart(product: widget.product, add: false),
-                  icon: Icon(Icons.remove_circle_outline),
-                ),
-              ],
-            ),
     );
   }
 }

@@ -37,7 +37,7 @@ const categoriesImageFolder = 'categories';
 const qr = '$assetsFolder/$imageFolder/qr.jpg';
 const podQr = '$assetsFolder/$imageFolder/pod_qr.jpg';
 const logo = '$assetsFolder/$imageFolder/logo.jpg';
-const logoNoBg = '$assetsFolder/$imageFolder/logo no bg.jpg';
+const logoNoBg = '$assetsFolder/$imageFolder/logo no bg.png';
 const podLogo = '$assetsFolder/$imageFolder/pod_logo.jpg';
 
 // const cigarette =

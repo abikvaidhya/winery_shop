@@ -1,9 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:universal_platform/universal_platform.dart';
+import 'package:winery_shop/screens/purchase_order_report.dart';
+import 'package:winery_shop/screens/sales_order_report.dart';
 import '../controllers/profit_loss.dart' as controller_pl;
 import '../screens/purchase_order.dart';
+import 'components/loading_animations.dart';
 
 class ProfitLossReport extends StatefulWidget {
   const ProfitLossReport({super.key, this.isPods = false});
@@ -58,46 +62,12 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Profit/Loss Statement${(widget.isPods) ? " (PODs)" : ""}'),
-        centerTitle: true,
-        actions: [
-          MenuAnchor(
-            builder:
-                (
-                  BuildContext context,
-                  MenuController controller,
-                  Widget? child,
-                ) {
-                  return IconButton(
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    icon: const Icon(Icons.more_horiz),
-                    tooltip: 'Show menu',
-                  );
-                },
-            menuChildren: [
-              ListTile(
-                title: Text(' Show All '),
-                onTap: () => profitLossReport.createSummary(
-                  isPods: widget.isPods,
-                  showAll: true,
-                ),
-              ),
-
-              ListTile(onTap: show, title: Text(' Pick date ')),
-            ],
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+    return Card(
+      elevation: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      margin: EdgeInsets.all(10),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
         child: Column(
           spacing: 20,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +77,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
               children: [
                 Obx(
                   () => Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       profitLossReport.dateSelected.value
                           ? Expanded(
@@ -128,6 +98,39 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               'Summary for ${DateTime.now().month}/${DateTime.now().year}',
                               style: TextStyle(fontSize: 18),
                             ),
+
+                      // option menu pop-up
+                      MenuAnchor(
+                        builder:
+                            (
+                              BuildContext context,
+                              MenuController controller,
+                              Widget? child,
+                            ) {
+                              return IconButton(
+                                onPressed: () {
+                                  if (controller.isOpen) {
+                                    controller.close();
+                                  } else {
+                                    controller.open();
+                                  }
+                                },
+                                icon: const Icon(Icons.more_horiz),
+                                tooltip: 'Show menu',
+                              );
+                            },
+                        menuChildren: [
+                          ListTile(
+                            title: Text(' Show All '),
+                            onTap: () => profitLossReport.createSummary(
+                              isPods: widget.isPods,
+                              showAll: true,
+                            ),
+                          ),
+
+                          ListTile(onTap: show, title: Text(' Pick date ')),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -136,150 +139,143 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                   children: [
                     if (UniversalPlatform.isWeb ||
                         UniversalPlatform.isDesktopOrWeb)
-                      Container(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        margin: EdgeInsets.all(10),
-                        height: 130,
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.brown),
+                      Card(
+                        margin: EdgeInsets.symmetric(horizontal: 5),
+                        color: Colors.brown.shade100,
+                        child: SizedBox(
+                          height: 100,
+                          width: 200,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            spacing: 5,
+                            children: [
+                              Text('DAYS', style: TextStyle(fontSize: 12)),
+                              Obx(
+                                () => Text(
+                                  (profitLossReport.dateSelected.value)
+                                      ? '${profitLossReport.selectedDateRange.value.duration.inDays + 1}'
+                                      : '1',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            Text('Day(s)'),
-                            Obx(
-                              () => Text(
-                                (profitLossReport.dateSelected.value)
-                                    ? '${profitLossReport.selectedDateRange.value.duration.inDays + 1}'
-                                    : '1',
+                      ),
+                    Obx(
+                      () => (profitLossReport.loadingPurchase.value)
+                          ? TileShimmer()
+                          : Card(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              color: Colors.brown.shade100,
+                              child: SizedBox(
+                                height: 100,
+                                width: 200,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 5,
+                                  children: [
+                                    Text('NET PURCHASE', style: TextStyle(fontSize: 12)),
+                                    Text(
+                                      'Rs. ${profitLossReport.netPurchase.toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      margin: EdgeInsets.all(10),
-                      height: 130,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text('Net Purchase'),
-                          Obx(
-                            () => (profitLossReport.loadingPurchase.value)
-                                ? Center(child: CircularProgressIndicator())
-                                : Text(
-                                    'Rs. ${profitLossReport.netPurchase.toStringAsFixed(2)}',
-                                  ),
-                          ),
-                        ],
-                      ),
                     ),
                     if (!widget.isPods)
-                      Container(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        margin: EdgeInsets.all(10),
-                        height: 130,
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.brown),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            Text('Net Expenses'),
-                            Obx(
-                              () => (profitLossReport.loadingExpenses.value)
-                                  ? Center(child: CircularProgressIndicator())
-                                  : Text(
-                                      'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
+                      Obx(
+                        () => (profitLossReport.loadingExpenses.value)
+                            ? TileShimmer()
+                            : Card(
+                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 5,
+                                    children: [
+                                      Text('NET EXPENSES', style: TextStyle(fontSize: 12)),
+                                      Text(
+                                        'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                      ),
+                    Obx(
+                      () => (profitLossReport.loadingSales.value)
+                          ? TileShimmer()
+                          : Card(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              color: Colors.brown.shade100,
+                              child: SizedBox(
+                                height: 100,
+                                width: 200,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 5,
+                                  children: [
+                                    Text('NET SALES', style: TextStyle(fontSize: 12)),
+                                    Text(
+                                      'Rs. ${profitLossReport.netSales.value.toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ],
-                        ),
-                      ),
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      margin: EdgeInsets.all(10),
-                      height: 130,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text('Net Sales'),
-                          Obx(
-                            () => (profitLossReport.loadingSales.value)
-                                ? Center(child: CircularProgressIndicator())
-                                : Text(
-                                    'Rs. ${profitLossReport.netSales.value.toStringAsFixed(2)}',
-                                  ),
-                          ),
-                        ],
-                      ),
                     ),
-                    Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      margin: EdgeInsets.all(10),
-                      height: 130,
-                      width: 200,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Text('Net Profit'),
-                          Obx(
-                            () => Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              spacing: 5,
-                              children: [
-                                Text(
-                                  profitLossReport.netProfit.value
-                                      .toStringAsFixed(2),
-                                  style: TextStyle(
-                                    color:
-                                        (profitLossReport.netProfit.value
-                                            .isLowerThan(500))
-                                        ? Colors.red
-                                        : Colors.green,
-                                  ),
+                    Obx(
+                      () => (profitLossReport.loadingSales.value)
+                          ? TileShimmer()
+                          : Card(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              color: Colors.brown.shade100,
+                              child: SizedBox(
+                                height: 100,
+                                width: 200,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 5,
+                                  children: [
+                                    Text('NET PROFIT', style: TextStyle(fontSize: 12)),
+                                    Obx(
+                                      () => Text(
+                                        'Rs. ${profitLossReport.netProfit.value.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                          color:
+                                              (profitLossReport.netProfit.value
+                                                  .isLowerThan(500))
+                                              ? Colors.red
+                                              : Colors.green,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Icon(
-                                  (profitLossReport.netProfit.value.isLowerThan(
-                                        500,
-                                      ))
-                                      ? Icons.arrow_drop_down_outlined
-                                      : Icons.arrow_drop_up_outlined,
-                                  color:
-                                      (profitLossReport.netProfit.value
-                                          .isLowerThan(500))
-                                      ? Colors.red
-                                      : Colors.green,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),
@@ -300,27 +296,68 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              'Purchase Orders',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 18),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Purchase Orders',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(CupertinoIcons.ellipsis),
+                                  onPressed: () =>
+                                      Get.to(() => PurchaseOrderReport()),
+                                ),
+                              ],
                             ),
                           ),
                           if (!widget.isPods) VerticalDivider(),
                           if (!widget.isPods)
                             Expanded(
-                              child: Text(
-                                'Expenses',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 18),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Expenses',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(CupertinoIcons.ellipsis),
+                                    onPressed: () {},
+                                  ),
+                                ],
                               ),
                             ),
                           VerticalDivider(),
                           Expanded(
-                            child: Text(
-                              'Sales Order',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 18),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Sales Order',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(CupertinoIcons.ellipsis),
+                                  onPressed: () =>
+                                      Get.to(() => SalesOrderReport()),
+                                ),
+                              ],
                             ),
                           ),
                         ],

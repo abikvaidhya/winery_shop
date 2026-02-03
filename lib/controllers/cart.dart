@@ -91,7 +91,7 @@ class Cart extends GetxController {
     cart.value.products.remove(product);
   }
 
-  clearCart() {
+  clearCart({bool home = false}) {
     cart = cart_model.Cart(
       products: <Product>[].obs,
       total: 0.0.obs,
@@ -100,6 +100,11 @@ class Cart extends GetxController {
       discount: 0.0.obs,
       discountAmount: 0.0.obs,
     ).obs;
-    Get.offAll(() => Home());
+
+    if (home) {
+      cart.refresh();
+    } else {
+      Get.offAll(() => Home());
+    }
   }
 }

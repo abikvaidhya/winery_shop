@@ -155,9 +155,13 @@ class Inventory extends GetxController {
   }
 
   // apply filter for selected category for inventory report screen
-  filterList() {
+  filterList({bool inventory = false}) {
     if (selectedCategory.value == null) {
-      filteredList.value = productBox.values.toList();
+      if (inventory) {
+        filteredList.value = productBox.values.toList();
+      } else {
+        filteredList.clear();
+      }
     } else {
       filteredList.value = productBox.values
           .where((e) => e.category == selectedCategory.value!.name)

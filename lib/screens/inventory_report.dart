@@ -1,7 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/categories.dart';
-import 'package:winery_shop/controllers/inventory.dart';
+import '../controllers/categories.dart';
+import '../controllers/inventory.dart';
 import '../controllers/dealer.dart' as controller_dealer;
 import '../misc/enums.dart';
 import '../models/category.dart';
@@ -23,7 +24,7 @@ class _InventoryReportState extends State<InventoryReport> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      inventory.filterList();
+      inventory.filterList(inventory: true);
     });
   }
 
@@ -35,7 +36,7 @@ class _InventoryReportState extends State<InventoryReport> {
 
   _showSortSheet() {
     Get.bottomSheet(
-      backgroundColor: Colors.white,
+      backgroundColor: CupertinoColors.white,
       SizedBox(
         height: 300,
         child: Column(
@@ -55,11 +56,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.stockAsc)
-                            ? Icons.check_box_outline_blank
-                            : Icons.check_box,
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('QTY ascendant'),
-                      trailing: Icon(Icons.arrow_downward),
+                      trailing: Icon(CupertinoIcons.down_arrow),
                     ),
                   ),
                   Obx(
@@ -70,11 +71,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.stockDesc)
-                            ? Icons.check_box_outline_blank
-                            : (Icons.check_box),
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('QTY descendant'),
-                      trailing: Icon(Icons.arrow_upward),
+                      trailing: Icon(CupertinoIcons.up_arrow),
                     ),
                   ),
                   Obx(
@@ -85,11 +86,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.mrpAsc)
-                            ? Icons.check_box_outline_blank
-                            : (Icons.check_box),
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('MRP ascendant'),
-                      trailing: Icon(Icons.arrow_downward),
+                      trailing: Icon(CupertinoIcons.down_arrow),
                     ),
                   ),
                   Obx(
@@ -100,11 +101,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.mrpDesc)
-                            ? Icons.check_box_outline_blank
-                            : (Icons.check_box),
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('MRP descendant'),
-                      trailing: Icon(Icons.arrow_upward),
+                      trailing: Icon(CupertinoIcons.up_arrow),
                     ),
                   ),
                   Obx(
@@ -115,11 +116,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.retailAsc)
-                            ? Icons.check_box_outline_blank
-                            : (Icons.check_box),
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('Retail ascendant'),
-                      trailing: Icon(Icons.arrow_downward),
+                      trailing: Icon(CupertinoIcons.down_arrow),
                     ),
                   ),
                   Obx(
@@ -130,11 +131,11 @@ class _InventoryReportState extends State<InventoryReport> {
                       },
                       leading: Icon(
                         (inventory.filterBy.value != Filter.retailDesc)
-                            ? Icons.check_box_outline_blank
-                            : (Icons.check_box),
+                            ? CupertinoIcons.square
+                            : CupertinoIcons.checkmark_square,
                       ),
                       title: Text('Retail descendant'),
-                      trailing: Icon(Icons.arrow_upward),
+                      trailing: Icon(CupertinoIcons.up_arrow),
                     ),
                   ),
                 ],
@@ -155,34 +156,36 @@ class _InventoryReportState extends State<InventoryReport> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Inventory Report'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            onPressed: _showSortSheet,
-            icon: Icon(Icons.filter_alt_outlined),
-          ),
-        ],
-      ),
-      // floatingActionButton: CircleAvatar(
-      //   child: IconButton(
-      //     onPressed: inventory.fetchAllProducts,
-      //     icon: Icon(Icons.refresh),
-      //   ),
-      // ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
+    return Card(
+      elevation: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      margin: EdgeInsets.all(10),
+      // padding: EdgeInsets.all(20),
+      child: Padding(
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 20,
           children: [
-            Obx(
-              () => Text(
-                'Total items: ${inventory.filteredList.length}',
-                style: TextStyle(fontSize: 18),
-              ),
+            Text(
+              'Inventory Report',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Obx(
+                  () => Text(
+                    'Total items: ${inventory.filteredList.length}',
+                    style: TextStyle(fontSize: 18),
+                  ),
+                ),
+
+                IconButton(
+                  onPressed: _showSortSheet,
+                  icon: Icon(Icons.filter_alt_outlined),
+                ),
+              ],
             ),
 
             // category chips
@@ -206,7 +209,7 @@ class _InventoryReportState extends State<InventoryReport> {
                           inventory.selectedCategory = null.obs;
                         }
 
-                        inventory.filterList();
+                        inventory.filterList(inventory: true);
 
                         debugPrint(
                           '>> filtered list count: ${inventory.filteredList.length}',
@@ -217,36 +220,112 @@ class _InventoryReportState extends State<InventoryReport> {
                   ),
               ],
             ),
-
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'PRODUCT NAME',
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'CATEGORY',
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'MRP',
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'COST',
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'STOCK QTY',
+                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+            Divider(thickness: 1),
             Expanded(
               child: Obx(
                 () => (inventory.loading.value)
                     ? Center(child: CircularProgressIndicator())
-                    : ListView.builder(
+                    : ListView.separated(
                         physics: AlwaysScrollableScrollPhysics(),
                         shrinkWrap: true,
                         itemCount: inventory.filteredList.length,
                         itemBuilder: (BuildContext context, int index) {
-                          return ListTile(
+                          return GestureDetector(
                             onTap: () => Get.to(
                               () => ProductDetail(
                                 product: inventory.filteredList[index],
                               ),
                             ),
-                            title: Text(inventory.filteredList[index].name),
-                            subtitle: Text(
-                              'MRP: ${inventory.filteredList[index].mrp.toStringAsFixed(2)} | Retail: ${inventory.filteredList[index].retailPrice}',
-                            ),
-                            trailing: Text(
-                              textAlign: TextAlign.center,
-                              'Stock count: ${inventory.filteredList[index].stock.toString()}',
+                            child: SizedBox(
+                              height: 30,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      inventory.filteredList[index].name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      inventory.filteredList[index].category,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      inventory.filteredList[index].mrp
+                                          .toStringAsFixed(2),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      '${inventory.filteredList[index].retailPrice}',
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      inventory.filteredList[index].stock
+                                          .toString(),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },
+                        separatorBuilder: (BuildContext context, int index) =>
+                            Padding(
+                              padding: EdgeInsets.symmetric(vertical: 5),
+                              child: Divider(thickness: 0.3),
+                            ),
                       ),
               ),
             ),
-            SizedBox(height: 20),
+            // SizedBox(height: 20),
           ],
         ),
       ),
