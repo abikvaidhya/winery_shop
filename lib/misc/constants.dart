@@ -44,7 +44,7 @@ const podLogo = '$assetsFolder/$imageFolder/pod_logo.jpg';
 //     '$assetsFolder/$imageFolder/$categoriesImageFolder/cigarette.svg';
 // const whiskey = '$assetsFolder/$imageFolder/$categoriesImageFolder/whiskey.svg';
 // const scotch = '$assetsFolder/$imageFolder/$categoriesImageFolder/scotch.svg';
-// const liquors = '$assetsFolder/$imageFolder/$categoriesImageFolder/liquors.svg';
+// const liquors = '$assetsFolder/$imageFolder/$categoriesImageFolder/liqueurs.svg';
 // const brandy = '$assetsFolder/$imageFolder/$categoriesImageFolder/brandy.svg';
 // const beer = '$assetsFolder/$imageFolder/$categoriesImageFolder/beer.svg';
 // const wine = '$assetsFolder/$imageFolder/$categoriesImageFolder/wine.svg';

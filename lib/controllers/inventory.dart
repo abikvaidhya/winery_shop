@@ -167,6 +167,9 @@ class Inventory extends GetxController {
           .where((e) => e.category == selectedCategory.value!.name)
           .toList();
     }
+
+    debugPrint('>> filtered list count: ${filteredList.length}');
+
     sortList();
   }
 

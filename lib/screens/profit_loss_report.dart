@@ -300,7 +300,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'Purchase Orders',
+                                    'PURCHASE ORDERS',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 18,
@@ -323,7 +323,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'Expenses',
+                                      'EXPENSES',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 18,
@@ -344,7 +344,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    'Sales Order',
+                                    'SALES ORDERS',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 18,

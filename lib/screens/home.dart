@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:graphic/graphic.dart';
 import 'package:winery_shop/misc/enums.dart';
 import 'package:winery_shop/screens/profit_loss_report.dart';
+import 'package:winery_shop/screens/purchase_order.dart';
 import 'package:winery_shop/screens/sales_order_report.dart';
 import '../controllers/account.dart';
 import '../controllers/home.dart' as controller_home;
@@ -16,6 +16,7 @@ import '../models/category.dart';
 import '../screens/components/products_tile.dart';
 import '../controllers/cart.dart';
 import '../misc/dependencies.dart';
+import 'components/category_chips.dart';
 import 'inventory_report.dart';
 import 'login.dart';
 
@@ -85,7 +86,10 @@ class _HomeState extends State<Home> {
                   Column(
                     children: [
                       GestureDetector(
-                        onTap: () => home.homeState(HomeState.home),
+                        onTap: () {
+                          home.homeState(HomeState.home);
+                          inventory.filterList();
+                        },
                         child: CircleAvatar(
                           child: Icon(
                             CupertinoIcons.cart,
@@ -105,6 +109,8 @@ class _HomeState extends State<Home> {
                       ),
                     ],
                   ),
+
+                  // inventory
                   Column(
                     children: [
                       GestureDetector(
@@ -121,7 +127,7 @@ class _HomeState extends State<Home> {
                         ),
                       ),
                       Text(
-                        'Inventory',
+                        'Stock',
                         style: TextStyle(
                           fontWeight:
                               home.homeState.value == HomeState.inventoryReport
@@ -131,6 +137,36 @@ class _HomeState extends State<Home> {
                       ),
                     ],
                   ),
+
+                  // purchase orders
+                  Column(
+                    children: [
+                      GestureDetector(
+                        onTap: () => home.homeState(HomeState.purchaseOrders),
+                        child: CircleAvatar(
+                          child: Icon(
+                            CupertinoIcons.purchased,
+                            fontWeight:
+                                home.homeState.value == HomeState.purchaseOrders
+                                ? FontWeight.w600
+                                : null,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'Purchase\nOrders',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontWeight:
+                              home.homeState.value == HomeState.purchaseOrders
+                              ? FontWeight.w600
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // profit/loss report
                   Column(
                     children: [
                       GestureDetector(
@@ -156,6 +192,7 @@ class _HomeState extends State<Home> {
                       ),
                     ],
                   ),
+
                   Spacer(),
                   IconButton(
                     icon: Icon(Icons.logout),
@@ -180,7 +217,7 @@ class _HomeState extends State<Home> {
                   else if (home.homeState.value == HomeState.analytics)
                     Expanded(child: ProfitLossReport())
                   else if (home.homeState.value == HomeState.purchaseOrders)
-                    Spacer()
+                    Expanded(child: PurchaseOrder())
                   else if (home.homeState.value == HomeState.podHistory)
                     Spacer()
                   else if (home.homeState.value == HomeState.podPurchaseOrders)
@@ -192,339 +229,245 @@ class _HomeState extends State<Home> {
                     Spacer()
                   // home
                   else
-                    Expanded(
-                      child: Row(
-                        children: [
-                          // item section
-                          Expanded(
-                            child: Card(
-                              elevation: 10,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              margin: EdgeInsets.all(10),
-                              child: Padding(
-                                padding: const EdgeInsets.all(20.0),
-                                child: Column(
-                                  spacing: 20,
-                                  children: [
-                                    // search bar
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey.shade200,
-                                              borderRadius:
-                                                  BorderRadius.circular(40),
-                                            ),
-                                            child: Form(
-                                              key: searchKey,
-                                              child: TextFormField(
-                                                controller: inventory
-                                                    .searchController
-                                                    .value,
-                                                decoration: InputDecoration(
-                                                  maintainHintSize: false,
-                                                  labelText: 'Search',
-                                                  labelStyle: TextStyle(
-                                                    fontStyle: FontStyle.italic,
-                                                  ),
-                                                  contentPadding:
-                                                      EdgeInsets.symmetric(
-                                                        horizontal: 40,
-                                                        vertical: 15,
-                                                      ),
-                                                  border: InputBorder.none,
-                                                  prefixIcon: Icon(
-                                                    Icons.search,
-                                                  ),
-                                                  suffix: IconButton(
-                                                    onPressed: () {
-                                                      FocusManager
-                                                          .instance
-                                                          .primaryFocus
-                                                          ?.unfocus();
-                                                      inventory
-                                                          .resetInventory();
-                                                    },
-                                                    icon: Icon(Icons.clear),
-                                                  ),
-                                                ),
-                                                onFieldSubmitted: (v) {
-                                                  if (v.trim().isNotEmpty) {
-                                                    inventory.fetchProducts();
-                                                  } else {
-                                                    inventory.resetInventory();
-                                                  }
-                                                },
-                                                onTap: inventory.resetInventory,
-                                                onTapOutside: (v) {
-                                                  if (inventory
-                                                      .searchController
-                                                      .value
-                                                      .text
-                                                      .trim()
-                                                      .isNotEmpty) {
-                                                    inventory.fetchProducts();
-                                                  } else {
-                                                    inventory.resetInventory();
-                                                  }
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    // category chips
-                                    Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: [
-                                        for (Category i
-                                            in categories.categories.where(
-                                              (cat) => cat.show,
-                                            ))
-                                          Obx(
-                                            () => ChoiceChip(
-                                              selectedColor:
-                                                  Colors.brown.shade300,
-                                              label: Text(i.name),
-                                              selected:
-                                                  (inventory
-                                                          .selectedCategory
-                                                          .value !=
-                                                      null &&
-                                                  inventory
-                                                          .selectedCategory
-                                                          .value! ==
-                                                      i),
-                                              onSelected: (v) {
-                                                if (inventory
-                                                        .selectedCategory
-                                                        .value ==
-                                                    null) {
-                                                  inventory.selectedCategory =
-                                                      i.obs;
-                                                } else if (inventory
-                                                        .selectedCategory
-                                                        .value !=
-                                                    i) {
-                                                  inventory.selectedCategory(i);
-                                                } else {
-                                                  inventory.selectedCategory =
-                                                      null.obs;
-                                                }
-
-                                                inventory.filterList();
-
-                                                debugPrint(
-                                                  '>> filtered list count: ${inventory.filteredList.length}',
-                                                );
-                                                setState(() {});
-                                              },
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-
-                                    // products
-                                    Expanded(
-                                      child: Obx(
-                                        () =>
-                                            inventory.selectedCategory.value ==
-                                                    null &&
-                                                inventory
-                                                    .searchController
-                                                    .value
-                                                    .text
-                                                    .isEmpty
-                                            ? SizedBox()
-                                            : ListView.builder(
-                                                itemCount: inventory
-                                                    .filteredList
-                                                    .length,
-                                                shrinkWrap: true,
-                                                itemBuilder:
-                                                    (
-                                                      BuildContext context,
-                                                      int index,
-                                                    ) {
-                                                      return ProductsTile(
-                                                        product: inventory
-                                                            .filteredList[index],
-                                                      );
-                                                    },
-                                              ),
-                                        // : SizedBox(),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // current cart section
-                          Card(
-                            elevation: 10,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            margin: EdgeInsets.fromLTRB(0, 10, 10, 10),
-                            child: Container(
-                              width: 400,
-                              padding: EdgeInsets.all(20),
-                              child: Column(
-                                spacing: 10,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        spacing: 10,
-                                        children: [
-                                          Icon(CupertinoIcons.shopping_cart),
-                                          Text(
-                                            'Current Cart',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-
-                                  // current cart details
-                                  Expanded(
-                                    child: Obx(
-                                      () => cart.cart.value.products.isEmpty
-                                          ? Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Icon(
-                                                  CupertinoIcons.shopping_cart,
-                                                  color: Colors.grey.shade300,
-                                                  size: 50,
-                                                ),
-                                                Text(
-                                                  'No items yet',
-                                                  style: TextStyle(
-                                                    color: Colors.grey,
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          : ListView.separated(
-                                              itemCount: cart
-                                                  .cart
-                                                  .value
-                                                  .products
-                                                  .length,
-                                              physics:
-                                                  AlwaysScrollableScrollPhysics(),
-                                              shrinkWrap: true,
-                                              itemBuilder: (BuildContext context, int index) {
-                                                return ListTile(
-                                                  tileColor:
-                                                      Colors.brown.shade100,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          10,
-                                                        ),
-                                                  ),
-                                                  contentPadding:
-                                                      EdgeInsets.symmetric(
-                                                        vertical: 5,
-                                                        horizontal: 10,
-                                                      ),
-                                                  title: Text(
-                                                    cart
-                                                        .cart
-                                                        .value
-                                                        .products[index]
-                                                        .name
-                                                        .capitalizeFirst!,
-                                                    style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                  subtitle: Text(
-                                                    '${cart.cart.value.products[index].mrp.toStringAsFixed(1)} x ${cart.cart.value.products[index].qty}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(1)}',
-                                                  ),
-                                                  leading: IconButton(
-                                                    onPressed: () =>
-                                                        cart.removeItem(
-                                                          product: cart
-                                                              .cart
-                                                              .value
-                                                              .products[index],
-                                                        ),
-                                                    icon: Icon(Icons.delete),
-                                                  ),
-                                                  trailing: IconButton(
-                                                    onPressed: () =>
-                                                        cart.updateCart(
-                                                          product: cart
-                                                              .cart
-                                                              .value
-                                                              .products[index],
-                                                          add: false,
-                                                        ),
-                                                    icon: Icon(
-                                                      Icons
-                                                          .remove_circle_outline,
-                                                    ),
-                                                  ),
-                                                  onTap: () => cart.updateCart(
-                                                    product: cart
-                                                        .cart
-                                                        .value
-                                                        .products[index],
-                                                  ),
-                                                );
-                                              },
-                                              separatorBuilder:
-                                                  (
-                                                    BuildContext context,
-                                                    int index,
-                                                  ) {
-                                                    return SizedBox(height: 20);
-                                                  },
-                                            ),
-                                    ),
-                                  ),
-                                  Obx(
-                                    () => (cart.cart.value.products.isNotEmpty)
-                                        ? ElevatedButton(
-                                            onPressed: () =>
-                                                Get.to(() => SalesOrder()),
-                                            child: Text('Cart'),
-                                          )
-                                        : SizedBox.shrink(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Expanded(child: homeScaffold()),
                 ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget homeScaffold() {
+    return Row(
+      children: [
+        // item section
+        Expanded(
+          child: Card(
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            margin: EdgeInsets.all(10),
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                spacing: 20,
+                children: [
+                  // search bar
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade200,
+                            borderRadius: BorderRadius.circular(40),
+                          ),
+                          child: Form(
+                            key: searchKey,
+                            child: TextFormField(
+                              controller: inventory.searchController.value,
+                              decoration: InputDecoration(
+                                maintainHintSize: false,
+                                labelText: 'Search',
+                                labelStyle: TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 40,
+                                  vertical: 15,
+                                ),
+                                border: InputBorder.none,
+                                prefixIcon: Icon(Icons.search),
+                                suffix: IconButton(
+                                  onPressed: () {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                    inventory.resetInventory();
+                                  },
+                                  icon: Icon(Icons.clear),
+                                ),
+                              ),
+                              onFieldSubmitted: (v) {
+                                if (v.trim().isNotEmpty) {
+                                  inventory.fetchProducts();
+                                } else {
+                                  inventory.resetInventory();
+                                }
+                              },
+                              onTap: inventory.resetInventory,
+                              onTapOutside: (v) {
+                                if (inventory.searchController.value.text
+                                    .trim()
+                                    .isNotEmpty) {
+                                  inventory.fetchProducts();
+                                } else {
+                                  inventory.resetInventory();
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // category chips
+                  SizedBox(
+                    height: 50,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        Category i = categories.categories
+                            .where((cat) => cat.show)
+                            .toList()[index];
+
+                        return CategoryChips(category: i);
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
+                        return SizedBox(width: 10);
+                      },
+                      itemCount: categories.categories
+                          .where((cat) => cat.show)
+                          .length,
+                    ),
+                  ),
+
+                  // products
+                  Expanded(
+                    child: Obx(
+                      () => ListView.builder(
+                        itemCount: inventory.filteredList.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return ProductsTile(
+                            product: inventory.filteredList[index],
+                          );
+                        },
+                      ),
+                      // : SizedBox(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // current cart section
+        Card(
+          elevation: 10,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
+          margin: EdgeInsets.fromLTRB(0, 10, 10, 10),
+          child: Container(
+            width: 400,
+            padding: EdgeInsets.all(20),
+            child: Column(
+              spacing: 10,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      spacing: 10,
+                      children: [
+                        Icon(CupertinoIcons.shopping_cart),
+                        Text(
+                          'Current Cart',
+                          style: TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                // current cart details
+                Expanded(
+                  child: Obx(
+                    () => cart.cart.value.products.isEmpty
+                        ? Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Icon(
+                                CupertinoIcons.shopping_cart,
+                                color: Colors.grey.shade300,
+                                size: 50,
+                              ),
+                              Text(
+                                'No items yet',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            itemCount: cart.cart.value.products.length,
+                            physics: AlwaysScrollableScrollPhysics(),
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context, int index) {
+                              return ListTile(
+                                tileColor: Colors.brown.shade100,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 5,
+                                  horizontal: 10,
+                                ),
+                                title: Text(
+                                  cart
+                                      .cart
+                                      .value
+                                      .products[index]
+                                      .name
+                                      .capitalizeFirst!,
+                                  style: TextStyle(fontWeight: FontWeight.w500),
+                                ),
+                                subtitle: Text(
+                                  '${cart.cart.value.products[index].mrp.toStringAsFixed(1)} x ${cart.cart.value.products[index].qty}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(1)}',
+                                ),
+                                leading: IconButton(
+                                  onPressed: () => cart.removeItem(
+                                    product: cart.cart.value.products[index],
+                                  ),
+                                  icon: Icon(Icons.delete),
+                                ),
+                                trailing: IconButton(
+                                  onPressed: () => cart.updateCart(
+                                    product: cart.cart.value.products[index],
+                                    add: false,
+                                  ),
+                                  icon: Icon(Icons.remove_circle_outline),
+                                ),
+                                onTap: () => cart.updateCart(
+                                  product: cart.cart.value.products[index],
+                                ),
+                              );
+                            },
+                            separatorBuilder:
+                                (BuildContext context, int index) {
+                                  return SizedBox(height: 20);
+                                },
+                          ),
+                  ),
+                ),
+                Obx(
+                  () => (cart.cart.value.products.isNotEmpty)
+                      ? ElevatedButton(
+                          onPressed: () => Get.to(() => SalesOrder()),
+                          child: Text('Cart'),
+                        )
+                      : SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

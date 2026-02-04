@@ -4,7 +4,11 @@ import '../misc/time_conversion.dart';
 PurchaseOrder getPurchaseOrderFromJson(Map<String, dynamic> str) =>
     PurchaseOrder.fromJson(str);
 
-Map<String, dynamic> purchaseOrderToJson(PurchaseOrder data) => data.toJson();
+Map<String, dynamic> purchaseOrderToJson(PurchaseOrder data) =>
+    data.toJson(); // normal purchase order
+
+Map<String, dynamic> podPurchaseOrderToJson(PurchaseOrder data) =>
+    data.toPODsJson(); // purchase order for pods
 
 Map<String, dynamic> purchaseOrderReturnToJson(PurchaseOrder data) =>
     data.toJsonReturn();
@@ -51,8 +55,8 @@ class PurchaseOrder {
     items = extractPurchaseOrderItemItems(json['items']);
     createdAt = DateTime.parse(utcToNepaliString(json['created_at']));
     paymentDate = DateTime.parse(utcToNepaliString(json['payment_date']));
-    paid = bool.parse((json['paid']??false).toString());
-    chequed = bool.parse((json['chequed']??false).toString());
+    paid = bool.parse((json['paid'] ?? false).toString());
+    chequed = bool.parse((json['chequed'] ?? false).toString());
   }
 
   Map<String, dynamic> toJson() {
@@ -81,6 +85,36 @@ class PurchaseOrder {
         .toString();
     purchaseOrder['chequed'] = chequed;
     purchaseOrder['paid'] = paid;
+    return purchaseOrder;
+  }
+
+  Map<String, dynamic> toPODsJson() {
+    final purchaseOrder = <String, dynamic>{};
+    purchaseOrder['items'] = {
+      for (var v in items)
+        {
+          'name': v.name.toString(),
+          'qty': v.qty.toString(),
+          'rate': v.rate.toString(),
+          'discount': v.discount.toString(),
+          'total': v.total.toString(),
+        },
+    }.toString().replaceAll('[', '{').replaceAll(']', '}');
+    purchaseOrder['net_total'] = netTotal.toString();
+    purchaseOrder['gross_total'] = grossTotal.toString();
+    purchaseOrder['discount'] = discount.toString();
+    purchaseOrder['discount_amount'] = discountAmount.toString();
+    purchaseOrder['vat'] = vat.toString();
+    purchaseOrder['bill_number'] = billNumber.toString();
+    purchaseOrder['dealer'] = dealer.toString();
+    purchaseOrder['paid'] = paid;
+    // purchaseOrder['cheque_number'] = cheque.toString();
+    // purchaseOrder['round_off'] = roundOff.toString();
+    // purchaseOrder['payment_date'] = DateTime.now()
+    //     .add(Duration(days: 21))
+    //     .toString();
+    // purchaseOrder['chequed'] = chequed;
+
     return purchaseOrder;
   }
 
