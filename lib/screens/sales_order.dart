@@ -7,7 +7,7 @@ import '../controllers/sales_order.dart' as sales_order_controller;
 import '../controllers/cart.dart';
 import '../models/cart.dart' as models_cart;
 import '../models/loyalty.dart' as models_loyalty;
-import 'components/qr.dart';
+import 'components/pop_up_components.dart';
 
 class SalesOrder extends StatefulWidget {
   const SalesOrder({super.key});
@@ -49,7 +49,7 @@ class _SalesOrderState extends State<SalesOrder> {
 
     return Scaffold(
       floatingActionButton: CircleAvatar(
-        child: IconButton(onPressed: Qr().showQR, icon: Icon(Icons.qr_code)),
+        child: IconButton(onPressed: PopUpComponents().showQR, icon: Icon(Icons.qr_code)),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       appBar: AppBar(

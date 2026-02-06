@@ -82,25 +82,25 @@ class _HomeState extends State<Home> {
             body: Obx(
               () => Row(
                 children: [
-                  // inventory report
-                  if (home.homeState.value == HomeState.inventoryReport)
-                    Expanded(child: InventoryReport())
-                  // profit loss report
-                  else if (home.homeState.value == HomeState.analytics)
-                    Expanded(child: ProfitLossReport())
-                  else if (home.homeState.value == HomeState.purchaseOrders)
-                    Expanded(child: PurchaseOrder())
-                  else if (home.homeState.value == HomeState.podHistory)
-                    Spacer()
-                  else if (home.homeState.value == HomeState.podPurchaseOrders)
-                    Spacer()
-                  else if (home.homeState.value == HomeState.snacksHistory)
-                    Spacer()
-                  else if (home.homeState.value ==
-                      HomeState.snacksPurchaseOrders)
-                    Spacer()
-                  // home
-                  else
+                  // // inventory report
+                  // if (home.homeState.value == HomeState.inventoryReport)
+                  //   Expanded(child: InventoryReport())
+                  // // profit loss report
+                  // else if (home.homeState.value == HomeState.analytics)
+                  //   Expanded(child: ProfitLossReport())
+                  // else if (home.homeState.value == HomeState.purchaseOrders)
+                  //   Expanded(child: PurchaseOrder())
+                  // else if (home.homeState.value == HomeState.podHistory)
+                  //   Spacer()
+                  // else if (home.homeState.value == HomeState.podPurchaseOrders)
+                  //   Spacer()
+                  // else if (home.homeState.value == HomeState.snacksHistory)
+                  //   Spacer()
+                  // else if (home.homeState.value ==
+                  //     HomeState.snacksPurchaseOrders)
+                  //   Spacer()
+                  // // home
+                  // else
                     Expanded(child: homeScaffold()),
                 ],
               ),

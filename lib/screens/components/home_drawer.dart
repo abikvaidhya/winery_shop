@@ -6,11 +6,13 @@ import '../../controllers/cart.dart';
 import '../../controllers/categories.dart';
 import '../../controllers/inventory.dart';
 import '../../misc/dependencies.dart';
-import '../assets.dart';
-import '../assets_report.dart';
-import '../dealer_list.dart';
+
+// import '../assets.dart';
+// import '../assets_report.dart';
+// import '../dealer_list.dart';
 import '../expense.dart';
-import '../expense_report.dart';
+
+// import '../expense_report.dart';
 import '../inventory_report.dart';
 import '../inventory.dart' as screen_inventory;
 import '../login.dart';
@@ -19,8 +21,9 @@ import '../profit_loss_report.dart';
 import '../purchase_order.dart';
 import '../purchase_order_report.dart';
 import '../sales_order_report.dart';
-import '../saving.dart';
-import 'qr.dart';
+
+// import '../saving.dart';
+import 'pop_up_components.dart';
 
 class HomeDrawer extends StatefulWidget {
   const HomeDrawer({super.key});
@@ -49,7 +52,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                 ListTile(
                   leading: IconButton(
                     onPressed: () {
-                      Qr().showQR();
+                      PopUpComponents().showQR();
                     },
                     icon: Icon(Icons.qr_code),
                   ),
@@ -145,18 +148,16 @@ class _HomeDrawerState extends State<HomeDrawer> {
                         onTap: () =>
                             Get.to(() => SalesOrderReport(isPods: true)),
                       ),
-                      if (!account.isMobile.value)
-                        ListTile(
-                          title: Text('Purchase Order'),
-                          trailing: Icon(Icons.add),
-                          onTap: () =>
-                              Get.to(() => PurchaseOrder(isPods: true)),
-                        ),
+                      // if (!account.isMobile.value)
+                      //   ListTile(
+                      //     title: Text('Purchase Order'),
+                      //     trailing: Icon(Icons.add),
+                      //     onTap: () => Get.to(() => PurchaseOrder()),
+                      //   ),
                       ListTile(
                         title: Text('Purchase Order Report'),
                         // trailing: Icon(Icons.cloud_queue),
-                        onTap: () =>
-                            Get.to(() => PurchaseOrderReport(isPods: true)),
+                        onTap: () => Get.to(() => PurchaseOrderReport()),
                       ),
                     ],
                   ),
@@ -174,13 +175,13 @@ class _HomeDrawerState extends State<HomeDrawer> {
                         onTap: () =>
                             Get.to(() => SalesOrderReport(isSnacks: true)),
                       ),
-                      if (!account.isMobile.value)
-                        ListTile(
-                          title: Text('Purchase Order'),
-                          trailing: Icon(Icons.add),
-                          onTap: () =>
-                              Get.to(() => PurchaseOrder(isSnacks: true)),
-                        ),
+                      // if (!account.isMobile.value)
+                      //   ListTile(
+                      //     title: Text('Purchase Order'),
+                      //     trailing: Icon(Icons.add),
+                      //     onTap: () =>
+                      //         Get.to(() => PurchaseOrder(isSnacks: true)),
+                      //   ),
                       ListTile(
                         title: Text('Purchase Order Report'),
                         // trailing: Icon(Icons.fastfood),

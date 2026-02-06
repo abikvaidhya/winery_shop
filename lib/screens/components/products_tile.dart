@@ -4,7 +4,6 @@ import '../../controllers/account.dart';
 import '../../controllers/cart.dart';
 import '../../controllers/inventory.dart';
 import '../../models/product.dart' as product_model;
-import '../product_detail.dart';
 
 class ProductsTile extends StatefulWidget {
   const ProductsTile({
@@ -35,9 +34,8 @@ class _ProductsTileState extends State<ProductsTile> {
           widget.product.name,
           style: TextStyle(fontWeight: FontWeight.w500),
         ),
-        onTap: () => widget.isInventory
-            ? Get.to(() => ProductDetail(product: widget.product))
-            : account.userRole.value.customer || account.userRole.value.sales
+        onTap: () =>
+            account.userRole.value.customer || account.userRole.value.sales
             ? null
             : cart.updateCart(product: widget.product),
         subtitle: Text('Rs. ${widget.product.mrp}'),

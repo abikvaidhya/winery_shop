@@ -1,15 +1,15 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/misc/constants.dart';
+import '../../misc/constants.dart';
 
-class Qr {
+class PopUpComponents {
   showQR() {
     Get.defaultDialog(
       title: "",
       textCancel: "Back",
       barrierDismissible: true,
       radius: 15,
-
       content: SizedBox(
         height: 450,
         width: 450,
@@ -32,4 +32,5 @@ class Qr {
       ),
     );
   }
+
 }
