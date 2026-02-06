@@ -820,7 +820,7 @@ class _InventoryReportState extends State<InventoryReport> {
                               ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
+                                  backgroundColor: Colors.brown,
                                   padding: EdgeInsets.symmetric(
                                     vertical: 15,
                                     horizontal: 30,
@@ -935,7 +935,7 @@ class _InventoryReportState extends State<InventoryReport> {
                                 child: Text(
                                   (product == null) ? 'Save' : 'Update',
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Colors.brown,
                                     fontSize: 22,
                                   ),
                                 ),

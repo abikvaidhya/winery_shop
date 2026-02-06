@@ -11,7 +11,8 @@ class Cart {
       total = 0.0.obs,
       netTotal = 0.0.obs,
       discount = 0.0.obs,
-      discountAmount = 0.0.obs;
+      discountAmount = 0.0.obs,
+      vatAmount = 0.0.obs;
 
   Cart({
     required this.products,
@@ -20,6 +21,7 @@ class Cart {
     required this.netTotal,
     required this.discount,
     required this.discountAmount,
+    required this.vatAmount,
   });
 
   Cart.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class Cart {
     netTotal(json['netTotal']);
     discount(json['discount']);
     discountAmount(json['discountAmount']);
+    vatAmount(json['vatAmount']);
   }
 
   Map<String, dynamic> toJson() {
@@ -39,6 +42,7 @@ class Cart {
     cart['netTotal'] = netTotal.value;
     cart['discount'] = discount.value;
     cart['discountAmount'] = discountAmount.value;
+    cart['vatAmount'] = vatAmount.value;
     return cart;
   }
 }

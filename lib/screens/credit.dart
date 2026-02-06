@@ -526,6 +526,7 @@ class _CreditState extends State<Credit> {
           netTotal: _credit.creditOrder.value.netTotal.obs,
           discount: 0.0.obs,
           discountAmount: 0.0.obs,
+          vatAmount: 0.0.obs,
         );
         _salesOrder.remarksController.value.text = Remarks.credit.name;
         _salesOrder.payment(Remarks.credit);

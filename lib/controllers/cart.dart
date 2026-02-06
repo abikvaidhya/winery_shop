@@ -12,6 +12,7 @@ class Cart extends GetxController {
     netTotal: 0.0.obs,
     discount: 0.0.obs,
     discountAmount: 0.0.obs,
+    vatAmount: 0.0.obs,
   ).obs;
 
   updateCart({required Product product, bool add = true}) {
@@ -99,6 +100,7 @@ class Cart extends GetxController {
       netTotal: 0.0.obs,
       discount: 0.0.obs,
       discountAmount: 0.0.obs,
+      vatAmount: 0.0.obs,
     ).obs;
 
     if (home) {

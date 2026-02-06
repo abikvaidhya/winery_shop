@@ -1,6 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/account.dart';
+import '../controllers/account.dart';
 import '../controllers/loyalty.dart';
 import '../misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
@@ -48,10 +49,6 @@ class _SalesOrderState extends State<SalesOrder> {
         .toStringAsFixed(2);
 
     return Scaffold(
-      floatingActionButton: CircleAvatar(
-        child: IconButton(onPressed: PopUpComponents().showQR, icon: Icon(Icons.qr_code)),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniStartFloat,
       appBar: AppBar(
         title: Text('Checkout'),
         centerTitle: true,
@@ -69,595 +66,889 @@ class _SalesOrderState extends State<SalesOrder> {
               ]
             : [],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 10.0),
-        child: Obx(
-          () => salesOrder.processing.value
-              ? Center(child: CircularProgressIndicator())
-              : Row(
+      body: SingleChildScrollView(
+        child: Center(
+          child: Wrap(
+            spacing: 0,
+            runSpacing: 0,
+            children: [
+              Container(
+                width: MediaQuery.sizeOf(context).width * 0.7,
+                padding: EdgeInsets.all(20),
+                child: Column(
                   spacing: 20,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (account.userRole.value.admin ||
-                        account.userRole.value.staff)
-                      ElevatedButton(
-                        onPressed: () async {
-                          displayBottomSheet(cart: cart.cart.value);
-                        },
-                        child: Text(
-                          'Post Credit',
-                          style: TextStyle(fontSize: 18),
-                        ),
+                    Obx(
+                      () => Row(
+                        spacing: 10,
+                        children: [
+                          Icon(CupertinoIcons.cart_fill, color: Colors.grey),
+                          Text(
+                            'ORDER ITEMS (${cart.cart.value.products.length})',
+                            style: TextStyle(fontSize: 20, color: Colors.grey),
+                          ),
+                        ],
                       ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        await salesOrder
-                            .confirmOrder(cart: cart.cart.value)
-                            .then((response) async {
-                              if (loyalty.salesCustomer.value != null &&
-                                  cart.cart.value.discountAmount.value == 0.0) {
-                                // applying loyalty
-                                await loyalty.updateCustomerSalesPoint().then((
-                                  e,
-                                ) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: const Text(
-                                        'Yay! Order Completed!',
+                    ),
+
+                    // cart items
+                    Obx(
+                      () => ListView.builder(
+                        itemCount: cart.cart.value.products.length,
+                        physics: NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          return Card(
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            margin: EdgeInsets.only(bottom: 10),
+                            child: Padding(
+                              padding: const EdgeInsets.all(20.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Column(
+                                    spacing: 10,
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        cart
+                                            .cart
+                                            .value
+                                            .products[index]
+                                            .name
+                                            .capitalizeFirst!,
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                });
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: const Text(
-                                      'Yay! Order Completed!',
-                                    ),
+                                      Text(
+                                        cart
+                                            .cart
+                                            .value
+                                            .products[index]
+                                            .category
+                                            .capitalizeFirst!,
+                                      ),
+                                    ],
                                   ),
-                                );
-                              }
-                              cart.clearCart();
-                            })
-                            .catchError((e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Error! ${e.toString()}'),
-                                ),
-                              );
-                            });
-                      },
-                      child: Text(
-                        'Complete Order',
-                        style: TextStyle(fontSize: 18),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        'Rs. ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Rs. ${cart.cart.value.products[index].mrp.toStringAsFixed(2)} / unit',
+                                      ),
+
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        spacing: 5,
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () => cart.updateCart(
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
+                                            ),
+                                            child: Icon(
+                                              Icons.add_circle_outline,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${cart.cart.value.products[index].qty}',
+                                            style: TextStyle(fontSize: 20),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () => cart.updateCart(
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
+                                              add: false,
+                                            ),
+                                            child: Icon(
+                                              Icons.remove_circle_outline,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: () => cart.removeItem(
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
+                                            ),
+                                            icon: Icon(
+                                              Icons.delete,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0),
-          child: Column(
-            spacing: 20,
-            children: [
-              // cart items
-              Obx(
-                () => ListView.separated(
-                  itemCount: cart.cart.value.products.length,
-                  physics: NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return ListTile(
-                      tileColor: Colors.brown.shade100,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: 5,
-                        horizontal: 10,
-                      ),
-                      hoverColor: Colors.brown,
-                      title: Text(
-                        cart.cart.value.products[index].name.capitalizeFirst!,
-                        style: TextStyle(fontSize: 20),
-                      ),
-                      subtitle: Text(
-                        'Per piece: ${cart.cart.value.products[index].mrp.toStringAsFixed(2)}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
-                      ),
-                      leading: IconButton(
-                        onPressed: () => cart.removeItem(
-                          product: cart.cart.value.products[index],
-                        ),
-                        icon: Icon(Icons.delete),
-                      ),
-                      trailing: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          IconButton(
-                            onPressed: () => cart.updateCart(
-                              product: cart.cart.value.products[index],
-                            ),
-                            icon: Icon(Icons.add_circle_outline),
-                          ),
-                          Text(
-                            '${cart.cart.value.products[index].qty}',
-                            style: TextStyle(fontSize: 20),
-                          ),
-                          IconButton(
-                            onPressed: () => cart.updateCart(
-                              product: cart.cart.value.products[index],
-                              add: false,
-                            ),
-                            icon: Icon(Icons.remove_circle_outline),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  separatorBuilder: (BuildContext context, int index) {
-                    return SizedBox(height: 20);
-                  },
-                ),
               ),
-              Divider(),
 
-              // loyalty customer selection option
-              Obx(
-                () =>
-                    (cart.cart.value.netTotal >= 1100 &&
-                        cart.cart.value.discountAmount.value == 0.0 &&
-                        (account.userRole.value.admin ||
-                            account.userRole.value.staff))
-                    ? Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.brown),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 5,
-                        ),
-                        child: Row(
+              Container(
+                width: 400,
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  spacing: 20,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          spacing: 10,
                           children: [
-                            Expanded(
-                              child: Autocomplete<models_loyalty.Loyalty>(
-                                textEditingController: loyalty.name.value,
-                                focusNode: loyalty.focusNode,
-                                optionsBuilder:
-                                    (TextEditingValue textEditingValue) {
-                                      if (textEditingValue.text == '') {
-                                        return const Iterable<
-                                          models_loyalty.Loyalty
-                                        >.empty();
-                                      }
-                                      return loyalty.allLoyalties.where((
-                                        models_loyalty.Loyalty customer,
-                                      ) {
-                                        return (customer.name
-                                            .toLowerCase()
-                                            .contains(
-                                              textEditingValue.text
-                                                  .toLowerCase(),
-                                            ));
-                                      });
-                                    },
-                                displayStringForOption:
-                                    (models_loyalty.Loyalty customer) =>
-                                        customer.name,
-                                onSelected: (models_loyalty.Loyalty selection) {
-                                  loyalty.salesCustomer = selection
-                                      .obs; // set selected customer for loyalty bonus
-
-                                  debugPrint(
-                                    'You just selected ${selection.name}',
-                                  );
-
-                                  // clearing discount to enable loyalty
-                                  salesOrder.discountPerc.value.text = '0.0';
-                                  cart.cart.value.discount(0.0);
-                                  salesOrder.discountAmount.value.text = '0.0';
-                                  cart.cart.value.discountAmount(0.0);
-
-                                  cart.updateTotal();
-                                  salesOrder.discountAmount.value.text = cart
-                                      .cart
-                                      .value
-                                      .discountAmount
-                                      .toStringAsFixed(1);
-                                },
+                            Icon(CupertinoIcons.ticket, color: Colors.grey),
+                            Text(
+                              'PAYMENT DETAILS',
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Colors.grey,
                               ),
                             ),
-                            if (loyalty.salesCustomer.value != null)
-                              IconButton(
-                                onPressed: () {
-                                  loyalty.salesCustomer(null);
-                                  loyalty.name.value.clear();
-                                },
-                                icon: Icon(Icons.remove_circle_outline),
-                              ),
                           ],
                         ),
-                      )
-                    : SizedBox.shrink(),
-              ),
 
-              // cart details
-              Wrap(
-                children: [
-                  // cart total section
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: 10,
-                    children: [
+                        IconButton(
+                          onPressed: PopUpComponents().showQR,
+                          icon: Icon(Icons.qr_code),
+                        ),
+                      ],
+                    ),
+
+                    // loyalty customer selection option
+                    if (cart.cart.value.netTotal >= 1100 &&
+                        cart.cart.value.discountAmount.value == 0.0)
                       Obx(
-                        () => Text(
-                          '${cart.cart.value.products.length} item(s)',
-                          style: TextStyle(fontSize: 20),
-                        ),
-                      ),
-
-                      // discount section
-                      if (account.userRole.value.admin ||
-                          account.userRole.value.staff)
-                        Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            spacing: 10,
-                            children: [
-                              // discount percentage
-                              Container(
-                                width: 150,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Obx(
-                                  () => TextFormField(
-                                    onTap: () {
-                                      salesOrder.discountPerc.value.clear();
-                                      salesOrder.discountAmount.value.clear();
-                                    },
-                                    enabled:
-                                        !salesOrder.processing.value &&
-                                        cart.cart.value.total >= 4500,
-                                    controller: salesOrder.discountPerc.value,
-                                    keyboardType:
-                                        TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                      } else if (!value.isNum ||
-                                          double.parse(value) < 0) {
-                                        salesOrder.discountPerc.value.text =
-                                            '0.0';
-                                        return 'Invalid number!';
-                                      }
-                                      return null;
-                                    },
-                                    onFieldSubmitted: (value) {
-                                      if (_formKey.currentState!.validate()) {
-                                        // check discount policy
-                                        if (cart.checkDiscountPolicy(
-                                          perc: double.parse(value),
-                                        )) {
-                                          cart.cart.value.discount(
-                                            double.parse(value),
-                                          );
-                                        } else {
-                                          salesOrder.discountPerc.value.text =
-                                              '0.0';
-                                          cart.cart.value.discount(0.0);
-                                          salesOrder.discountAmount.value.text =
-                                              '0.0';
-                                          cart.cart.value.discountAmount(0.0);
-                                        }
-
-                                        cart.updateTotal();
-                                        salesOrder.discountAmount.value.text =
-                                            cart.cart.value.discountAmount
-                                                .toStringAsFixed(1);
-                                      }
-                                    },
-                                    onTapOutside: (value) {
-                                      if (_formKey.currentState!.validate()) {
-                                        double tempDisc = double.parse(
-                                          salesOrder.discountPerc.value.text,
-                                        );
-
-                                        // check discount policy
-                                        if (cart.checkDiscountPolicy(
-                                          perc: tempDisc,
-                                        )) {
-                                          cart.cart.value.discount(tempDisc);
-                                        } else {
-                                          salesOrder.discountPerc.value.text =
-                                              '0.0';
-                                          cart.cart.value.discount(0.0);
-                                          salesOrder.discountAmount.value.text =
-                                              '0.0';
-                                          cart.cart.value.discountAmount(0.0);
-                                        }
-
-                                        cart.updateTotal();
-                                        salesOrder.discountAmount.value.text =
-                                            cart.cart.value.discountAmount
-                                                .toStringAsFixed(1);
-                                      }
-                                    },
-                                    textAlign: TextAlign.end,
-                                    decoration: InputDecoration(
-                                      label: Text('Discount percentage'),
-                                      contentPadding: EdgeInsets.all(15),
-                                      border: InputBorder.none,
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              // discount amount
-                              Container(
-                                width: 150,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
-                                ),
-                                child: Obx(
-                                  () => TextFormField(
-                                    onTap: () {
-                                      salesOrder.discountPerc.value.clear();
-                                      salesOrder.discountAmount.value.clear();
-                                    },
-                                    enabled:
-                                        !salesOrder.processing.value &&
-                                        cart.cart.value.total >= 4500,
-                                    controller: salesOrder.discountAmount.value,
-                                    keyboardType:
-                                        TextInputType.numberWithOptions(
-                                          decimal: true,
-                                        ),
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        salesOrder.discountAmount.value.text =
-                                            '0.0';
-                                      } else if (!value.isNum ||
-                                          double.parse(value) < 0) {
-                                        salesOrder.discountAmount.value.text =
-                                            '0.0';
-                                        return 'Invalid number!';
-                                      }
-                                      return null;
-                                    },
-                                    onFieldSubmitted: (value) {
-                                      if (_formKey.currentState!.validate()) {
-                                        double discPerc =
-                                            ((double.parse(value) /
-                                                cart
-                                                    .cart
-                                                    .value
-                                                    .netTotal
-                                                    .value) *
-                                            100);
-
-                                        // check discount policy
-                                        if (cart.checkDiscountPolicy(
-                                          perc: discPerc,
-                                        )) {
-                                          // remove restrictions for cart with PODs
-                                          salesOrder.discountPerc.value.text =
-                                              discPerc.toStringAsFixed(1);
-                                          cart.cart.value.discount(
-                                            double.parse(
-                                              salesOrder
-                                                  .discountPerc
-                                                  .value
-                                                  .text,
-                                            ),
-                                          );
-                                        } else {
-                                          salesOrder.discountPerc.value.text =
-                                              '0.0';
-                                          cart.cart.value.discount(0.0);
-                                          salesOrder.discountAmount.value.text =
-                                              '0.0';
-                                          cart.cart.value.discountAmount(0.0);
-                                        }
-                                        cart.updateTotal();
-                                      }
-                                    },
-                                    onTapOutside: (value) {
-                                      if (_formKey.currentState!.validate()) {
-                                        double discPerc =
-                                            ((double.parse(
-                                                  salesOrder
-                                                      .discountAmount
-                                                      .value
-                                                      .text,
-                                                ) /
-                                                cart
-                                                    .cart
-                                                    .value
-                                                    .netTotal
-                                                    .value) *
-                                            100);
-
-                                        // check discount policy
-                                        if (cart.checkDiscountPolicy(
-                                          perc: discPerc,
-                                        )) {
-                                          // remove restrictions for cart with PODs
-                                          salesOrder.discountPerc.value.text =
-                                              discPerc.toStringAsFixed(1);
-                                          cart.cart.value.discount(
-                                            double.parse(
-                                              salesOrder
-                                                  .discountPerc
-                                                  .value
-                                                  .text,
-                                            ),
-                                          );
-                                        } else {
-                                          salesOrder.discountPerc.value.text =
-                                              '0.0';
-                                          cart.cart.value.discount(0.0);
-                                          salesOrder.discountAmount.value.text =
-                                              '0.0';
-                                          cart.cart.value.discountAmount(0.0);
-                                        }
-                                        cart.updateTotal();
-                                      }
-                                    },
-                                    textAlign: TextAlign.end,
-                                    decoration: InputDecoration(
-                                      label: Text('Discount amount'),
-                                      contentPadding: EdgeInsets.all(15),
-                                      border: InputBorder.none,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                        () => Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
                           ),
-                        ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Colors.brown),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 7,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Autocomplete<models_loyalty.Loyalty>(
+                                    textEditingController: loyalty.name.value,
+                                    focusNode: loyalty.focusNode,
+                                    optionsBuilder:
+                                        (TextEditingValue textEditingValue) {
+                                          if (textEditingValue.text == '') {
+                                            return const Iterable<
+                                              models_loyalty.Loyalty
+                                            >.empty();
+                                          }
+                                          return loyalty.allLoyalties.where((
+                                            models_loyalty.Loyalty customer,
+                                          ) {
+                                            return (customer.name
+                                                .toLowerCase()
+                                                .contains(
+                                                  textEditingValue.text
+                                                      .toLowerCase(),
+                                                ));
+                                          });
+                                        },
+                                    displayStringForOption:
+                                        (models_loyalty.Loyalty customer) =>
+                                            customer.name,
+                                    onSelected: (models_loyalty.Loyalty selection) {
+                                      loyalty.salesCustomer = selection
+                                          .obs; // set selected customer for loyalty bonus
 
-                      // payment amount section (net total)
-                      Container(
-                        width: 400,
-                        height: 70,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.brown),
-                        ),
-                        child: Obx(
-                          () => Text(
-                            'Rs. ${cart.cart.value.netTotal.toStringAsFixed(2)} /-  ',
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              fontSize: 48,
-                              fontWeight: FontWeight.bold,
+                                      debugPrint(
+                                        'You just selected ${selection.name}',
+                                      );
+
+                                      // clearing discount to enable loyalty
+                                      salesOrder.discountPerc.value.text =
+                                          '0.0';
+                                      cart.cart.value.discount(0.0);
+                                      salesOrder.discountAmount.value.text =
+                                          '0.0';
+                                      cart.cart.value.discountAmount(0.0);
+
+                                      cart.updateTotal();
+                                      salesOrder.discountAmount.value.text =
+                                          cart.cart.value.discountAmount
+                                              .toStringAsFixed(1);
+                                    },
+                                  ),
+                                ),
+                                if (loyalty.salesCustomer.value != null)
+                                  IconButton(
+                                    onPressed: () {
+                                      loyalty.salesCustomer(null);
+                                      loyalty.name.value.clear();
+                                    },
+                                    icon: Icon(Icons.remove_circle_outline),
+                                  ),
+                              ],
                             ),
                           ),
                         ),
                       ),
 
-                      Obx(
-                        () => Text(
-                          '(${(cart.cart.value.grossTotal * 1.13).toStringAsFixed(2)}/-)',
-                          style: TextStyle(fontSize: 12),
+                    // cart total section
+                    Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Container(
+                        padding: EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          spacing: 10,
+                          children: [
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 20,
+                              runSpacing: 20,
+                              children: [
+                                // discount percentage
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'Discount (%)',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        // fontSize: 36,
+                                        // fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Obx(
+                                      () => Text(
+                                        (cart.cart.value.discount)
+                                            .toStringAsFixed(1),
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          // fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (account.userRole.value.admin ||
+                                    account.userRole.value.staff)
+                                  Obx(
+                                    () => Wrap(
+                                      spacing: 10,
+                                      children: [
+                                        ChoiceChip(
+                                          elevation: 5,
+                                          pressElevation: 10,
+                                          selectedColor: Colors.brown.shade400,
+                                          checkmarkColor: CupertinoColors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                          label: Text(
+                                            '0%',
+                                            style: TextStyle(
+                                              color:
+                                                  (salesOrder
+                                                          .discountPerc
+                                                          .value
+                                                          .text ==
+                                                      '0')
+                                                  ? CupertinoColors.white
+                                                  : null,
+                                            ),
+                                          ),
+                                          selected:
+                                              (salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text ==
+                                              '0'),
+                                          onSelected: (v) {
+                                            salesOrder.discountPerc.value.text =
+                                                '0';
+                                            cart.cart.value.discount(0);
+                                            cart.updateTotal();
+                                            salesOrder
+                                                .discountAmount
+                                                .value
+                                                .text = cart
+                                                .cart
+                                                .value
+                                                .discountAmount
+                                                .toStringAsFixed(1);
+                                            // setState(() {});
+                                          },
+                                        ),
+
+                                        ChoiceChip(
+                                          elevation: 5,
+                                          pressElevation: 10,
+                                          selectedColor: Colors.brown.shade400,
+                                          checkmarkColor: CupertinoColors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                          label: Text(
+                                            '1.5%',
+                                            style: TextStyle(
+                                              color:
+                                                  (salesOrder
+                                                          .discountPerc
+                                                          .value
+                                                          .text ==
+                                                      '1.5')
+                                                  ? CupertinoColors.white
+                                                  : null,
+                                            ),
+                                          ),
+                                          selected:
+                                              (salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text ==
+                                              '1.5'),
+                                          onSelected: (v) {
+                                            // check discount policy
+                                            if (cart.checkDiscountPolicy(
+                                              perc: 1.5,
+                                            )) {
+                                              cart.cart.value.discount(1.5);
+                                            }
+                                            salesOrder.discountPerc.value.text =
+                                                '1.5';
+
+                                            cart.updateTotal();
+                                            salesOrder
+                                                .discountAmount
+                                                .value
+                                                .text = cart
+                                                .cart
+                                                .value
+                                                .discountAmount
+                                                .toStringAsFixed(1);
+                                          },
+                                        ),
+
+                                        ChoiceChip(
+                                          elevation: 5,
+                                          pressElevation: 10,
+                                          selectedColor: Colors.brown.shade400,
+                                          checkmarkColor: CupertinoColors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                          label: Text(
+                                            '2%',
+                                            style: TextStyle(
+                                              color:
+                                                  (salesOrder
+                                                          .discountPerc
+                                                          .value
+                                                          .text ==
+                                                      '2')
+                                                  ? CupertinoColors.white
+                                                  : null,
+                                            ),
+                                          ),
+                                          selected:
+                                              (salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text ==
+                                              '2'),
+                                          onSelected: (v) {
+                                            // check discount policy
+                                            if (cart.checkDiscountPolicy(
+                                              perc: 2,
+                                            )) {
+                                              cart.cart.value.discount(2);
+                                            }
+                                            salesOrder.discountPerc.value.text =
+                                                '2';
+                                            salesOrder.discountPerc.value.text =
+                                                '2';
+                                            cart.updateTotal();
+                                            salesOrder
+                                                .discountAmount
+                                                .value
+                                                .text = cart
+                                                .cart
+                                                .value
+                                                .discountAmount
+                                                .toStringAsFixed(1);
+                                          },
+                                        ),
+
+                                        ChoiceChip(
+                                          elevation: 5,
+                                          pressElevation: 10,
+                                          selectedColor: Colors.brown.shade400,
+                                          checkmarkColor: CupertinoColors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                          label: Text(
+                                            '2.5%',
+                                            style: TextStyle(
+                                              color:
+                                                  (salesOrder
+                                                          .discountPerc
+                                                          .value
+                                                          .text ==
+                                                      '2.5')
+                                                  ? CupertinoColors.white
+                                                  : null,
+                                            ),
+                                          ),
+                                          selected:
+                                              (salesOrder
+                                                  .discountPerc
+                                                  .value
+                                                  .text ==
+                                              '2.5'),
+                                          onSelected: (v) {
+                                            // check discount policy
+                                            if (cart.checkDiscountPolicy(
+                                              perc: 2.5,
+                                            )) {
+                                              cart.cart.value.discount(2.5);
+                                            }
+                                            salesOrder.discountPerc.value.text =
+                                                '2.5';
+                                            salesOrder.discountPerc.value.text =
+                                                '2.5';
+                                            cart.updateTotal();
+                                            salesOrder
+                                                .discountAmount
+                                                .value
+                                                .text = cart
+                                                .cart
+                                                .value
+                                                .discountAmount
+                                                .toStringAsFixed(1);
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                // discount amount
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'Discount Amount',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        // fontSize: 36,
+                                        // fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Obx(
+                                      () => Text(
+                                        'Rs. ${(cart.cart.value.discountAmount / 1.13).toStringAsFixed(1)}',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          // fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                // gross amount
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'Sub Total',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        // fontSize: 36,
+                                        // fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Obx(
+                                      () => Text(
+                                        'Rs. ${(cart.cart.value.netTotal / 1.13).toStringAsFixed(1)}',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          // fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                // VAT amount
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'VAT (13%)',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        // fontSize: 36,
+                                        // fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Obx(
+                                      () => Text(
+                                        'Rs. ${(cart.cart.value.netTotal * 0.13).toStringAsFixed(1)}',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          // fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                // payment amount section (net total)
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'Total Amount',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        // fontSize: 36,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Obx(
+                                      () => Text(
+                                        'Rs. ${cart.cart.value.netTotal.toStringAsFixed(1)}',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
+                    ),
 
-                      Divider(indent: 10, endIndent: 10),
-                    ],
-                  ),
-
-                  Divider(),
-
-                  // remarks and location section
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.start,
-                    spacing: 20,
-                    children: [
-                      // remarks
-                      Obx(
-                        () => RadioGroup<Remarks>(
-                          groupValue: salesOrder.payment.value,
-                          onChanged: (Remarks? value) {
-                            salesOrder.payment(value);
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Remarks', style: TextStyle(fontSize: 18)),
-                              ListTile(
-                                title: const Text('Cash'),
-                                leading: Radio<Remarks>(value: Remarks.cash),
-                              ),
-                              ListTile(
-                                title: const Text('FonePay'),
-                                leading: Radio<Remarks>(value: Remarks.fonepay),
-                              ),
-                              ListTile(
-                                title: TextFormField(
-                                  maxLength: 15,
-                                  readOnly:
-                                      salesOrder.payment.value !=
-                                      Remarks.others,
-                                  controller:
-                                      salesOrder.remarksController.value,
-                                  onTap: () {
-                                    salesOrder.remarksController.value.clear();
-                                    salesOrder.payment(Remarks.others);
-                                  },
-                                  keyboardType: TextInputType.text,
-                                  decoration: InputDecoration(
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 15,
-                                    ),
-                                    hintText: 'cash 200',
-                                    hintStyle: TextStyle(
-                                      fontStyle: FontStyle.italic,
+                    Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Container(
+                        padding: EdgeInsets.all(20),
+                        child: Column(
+                          spacing: 20,
+                          children: [
+                            // remarks
+                            Obx(
+                              () => Card(
+                                child: Container(
+                                  padding: EdgeInsets.all(10),
+                                  width: 300,
+                                  child: RadioGroup<Remarks>(
+                                    groupValue: salesOrder.payment.value,
+                                    onChanged: (Remarks? value) {
+                                      salesOrder.payment(value);
+                                    },
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'REMARKS',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        ListTile(
+                                          title: const Text('CASH'),
+                                          leading: Radio<Remarks>(
+                                            value: Remarks.cash,
+                                          ),
+                                        ),
+                                        ListTile(
+                                          title: const Text('FONEPAY'),
+                                          leading: Radio<Remarks>(
+                                            value: Remarks.fonepay,
+                                          ),
+                                        ),
+                                        ListTile(
+                                          title: TextFormField(
+                                            maxLength: 15,
+                                            readOnly:
+                                                salesOrder.payment.value !=
+                                                Remarks.others,
+                                            controller: salesOrder
+                                                .remarksController
+                                                .value,
+                                            onTap: () {
+                                              salesOrder.remarksController.value
+                                                  .clear();
+                                              salesOrder.payment(
+                                                Remarks.others,
+                                              );
+                                            },
+                                            keyboardType: TextInputType.text,
+                                            decoration: InputDecoration(
+                                              contentPadding:
+                                                  EdgeInsets.symmetric(
+                                                    horizontal: 15,
+                                                  ),
+                                              hintText: 'cash 200',
+                                              hintStyle: TextStyle(
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                          ),
+                                          leading: Radio<Remarks>(
+                                            value: Remarks.others,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                                leading: Radio<Remarks>(value: Remarks.others),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            ),
 
-                      // location
-                      Obx(
-                        () => RadioGroup<Type>(
-                          groupValue: salesOrder.type.value,
-                          onChanged: (Type? value) {
-                            salesOrder.type(value);
-                            switch (value) {
-                              case Type.lc:
-                                salesOrder.typeController.value.text = 'lc';
-                              case Type.delivery:
-                                salesOrder.typeController.value.text =
-                                    'delivery';
-                              default:
-                                salesOrder.typeController.value.text = 'store';
-                            }
-                          },
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Location', style: TextStyle(fontSize: 18)),
-                              ListTile(
-                                title: const Text('Store'),
-                                leading: Radio<Type>(value: Type.store),
-                              ),
-                              ListTile(
-                                title: const Text('Lamachour'),
-                                leading: Radio<Type>(value: Type.lc),
-                              ),
-                              if (account.userRole.value.admin ||
-                                  account.userRole.value.staff)
-                                ListTile(
-                                  title: const Text('delivery'),
-                                  leading: Radio<Type>(value: Type.delivery),
+                            // location
+                            Obx(
+                              () => Card(
+                                child: Container(
+                                  padding: EdgeInsets.all(10),
+                                  width: 300,
+                                  child: RadioGroup<Type>(
+                                    groupValue: salesOrder.type.value,
+                                    onChanged: (Type? value) {
+                                      salesOrder.type(value);
+                                      switch (value) {
+                                        case Type.lc:
+                                          salesOrder.typeController.value.text =
+                                              'lc';
+                                        case Type.delivery:
+                                          salesOrder.typeController.value.text =
+                                              'delivery';
+                                        default:
+                                          salesOrder.typeController.value.text =
+                                              'store';
+                                      }
+                                    },
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'LOCATION',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        ListTile(
+                                          title: const Text('STORE'),
+                                          leading: Radio<Type>(
+                                            value: Type.store,
+                                          ),
+                                        ),
+                                        // ListTile(
+                                        //   title: const Text('LAMACHOUR'),
+                                        //   leading: Radio<Type>(value: Type.lc),
+                                        // ),
+                                        if (account.userRole.value.admin ||
+                                            account.userRole.value.staff)
+                                          ListTile(
+                                            title: const Text('DELIVERY'),
+                                            leading: Radio<Type>(
+                                              value: Type.delivery,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                            ],
-                          ),
+                              ),
+                            ),
+
+                            // action buttons
+                            Obx(
+                              () => salesOrder.processing.value
+                                  ? Center(child: CircularProgressIndicator())
+                                  : Wrap(
+                                      spacing: 10,
+                                      // mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        if (account.userRole.value.admin ||
+                                            account.userRole.value.staff)
+                                          ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              // backgroundColor: Colors.green,
+                                              padding: EdgeInsets.symmetric(
+                                                vertical: 15,
+                                                horizontal: 30,
+                                              ),
+                                            ),
+                                            onPressed: () async {
+                                              displayBottomSheet(
+                                                cart: cart.cart.value,
+                                              );
+                                            },
+                                            child: Text(
+                                              'CREDIT',
+                                              style: TextStyle(fontSize: 18,color: Colors.brown),
+                                            ),
+                                          ),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.brown,
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 15,
+                                              horizontal: 30,
+                                            ),
+                                          ),
+                                          onPressed: () async {
+                                            await salesOrder
+                                                .confirmOrder(
+                                                  cart: cart.cart.value,
+                                                )
+                                                .then((response) async {
+                                                  if (loyalty
+                                                              .salesCustomer
+                                                              .value !=
+                                                          null &&
+                                                      cart
+                                                              .cart
+                                                              .value
+                                                              .discountAmount
+                                                              .value ==
+                                                          0.0) {
+                                                    // applying loyalty
+                                                    await loyalty
+                                                        .updateCustomerSalesPoint()
+                                                        .then((e) {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: const Text(
+                                                                'Yay! Order Completed!',
+                                                              ),
+                                                            ),
+                                                          );
+                                                        });
+                                                  } else {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: const Text(
+                                                          'Yay! Order Completed!',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                  cart.clearCart();
+                                                })
+                                                .catchError((e) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Error! ${e.toString()}',
+                                                      ),
+                                                    ),
+                                                  );
+                                                });
+                                          },
+                                          child: Text(
+                                            'COMPLETE',
+                                            style: TextStyle(fontSize: 18,color: CupertinoColors.white),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+
+                            Obx(
+                              () => Text(
+                                (cart.cart.value.grossTotal * 1.13).toStringAsFixed(1),
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: 20),
             ],
           ),
         ),

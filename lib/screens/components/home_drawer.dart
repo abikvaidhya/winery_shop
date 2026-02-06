@@ -6,23 +6,14 @@ import '../../controllers/cart.dart';
 import '../../controllers/categories.dart';
 import '../../controllers/inventory.dart';
 import '../../misc/dependencies.dart';
-
-// import '../assets.dart';
-// import '../assets_report.dart';
-// import '../dealer_list.dart';
 import '../expense.dart';
-
-// import '../expense_report.dart';
 import '../inventory_report.dart';
-import '../inventory.dart' as screen_inventory;
 import '../login.dart';
 import '../loyalty_management.dart';
 import '../profit_loss_report.dart';
 import '../purchase_order.dart';
 import '../purchase_order_report.dart';
 import '../sales_order_report.dart';
-
-// import '../saving.dart';
 import 'pop_up_components.dart';
 
 class HomeDrawer extends StatefulWidget {
@@ -77,13 +68,13 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   title: Text('Inventory'),
                   // subtitle: Text('View/Update inventory'),
                   children: <Widget>[
-                    if (!account.userRole.value.customer &&
-                        !account.userRole.value.sales)
-                      ListTile(
-                        title: Text('Inventory'),
-                        trailing: Icon(Icons.edit),
-                        onTap: () => Get.to(() => screen_inventory.Inventory()),
-                      ),
+                    // if (!account.userRole.value.customer &&
+                    //     !account.userRole.value.sales)
+                    //   ListTile(
+                    //     title: Text('Inventory'),
+                    //     trailing: Icon(Icons.edit),
+                    //     onTap: () => Get.to(() => screen_inventory.Inventory()),
+                    //   ),
                     if (!account.isMobile.value)
                       ListTile(
                         title: Text('Inventory Report'),

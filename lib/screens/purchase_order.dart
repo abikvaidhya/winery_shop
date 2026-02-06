@@ -362,59 +362,63 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 ),
 
                                 // product detail labels
-                                if (purchaseOrder.purchaseOrder.value.dealer.isNotEmpty)
-                                Column(
-                                  spacing: 10,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        SizedBox(width: 40),
-                                        Expanded(
-                                          flex: 2,
-                                          child: Text(
-                                            'PRODUCT NAME (${purchaseOrder.purchaseOrder.value.items.length})',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
+                                if (purchaseOrder
+                                    .purchaseOrder
+                                    .value
+                                    .dealer
+                                    .isNotEmpty)
+                                  Column(
+                                    spacing: 10,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          SizedBox(width: 40),
+                                          Expanded(
+                                            flex: 2,
+                                            child: Text(
+                                              'PRODUCT NAME (${purchaseOrder.purchaseOrder.value.items.length})',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 18,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            'COST',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
+                                          Expanded(
+                                            child: Text(
+                                              'COST',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 18,
+                                              ),
+                                              textAlign: TextAlign.center,
                                             ),
-                                            textAlign: TextAlign.center,
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            'QTY (${purchaseOrder.totalQuantity.value})',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
+                                          Expanded(
+                                            child: Text(
+                                              'QTY (${purchaseOrder.totalQuantity.value})',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 18,
+                                              ),
+                                              textAlign: TextAlign.center,
                                             ),
-                                            textAlign: TextAlign.center,
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            'TOTAL',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
+                                          Expanded(
+                                            child: Text(
+                                              'TOTAL',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 18,
+                                              ),
+                                              textAlign: TextAlign.center,
                                             ),
-                                            textAlign: TextAlign.center,
                                           ),
-                                        ),
-                                        SizedBox(width: 40),
-                                      ],
-                                    ),
-                                    Divider(thickness: 1),
-                                  ],
-                                ),
+                                          SizedBox(width: 40),
+                                        ],
+                                      ),
+                                      Divider(thickness: 1),
+                                    ],
+                                  ),
 
                                 // purchase order items
                                 if (purchaseOrder
@@ -845,7 +849,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                         .value
                                                                         .text,
                                                                   ))
-                                                              .toStringAsFixed(2);
+                                                              .toStringAsFixed(
+                                                                2,
+                                                              );
                                                       purchaseOrder
                                                           .calculateSummary(
                                                             wo: isWO,
@@ -856,7 +862,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                     labelText: 'Discount (%)',
                                                     hintText: '2.5',
                                                     hintStyle: TextStyle(
-                                                      fontStyle: FontStyle.italic,
+                                                      fontStyle:
+                                                          FontStyle.italic,
                                                     ),
                                                     contentPadding:
                                                         EdgeInsets.all(15),
@@ -906,7 +913,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                             .text,
                                                                       )) *
                                                                   100)
-                                                              .toStringAsFixed(2);
+                                                              .toStringAsFixed(
+                                                                2,
+                                                              );
                                                       purchaseOrder
                                                           .calculateSummary(
                                                             wo: isWO,
@@ -914,10 +923,12 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                     }
                                                   },
                                                   decoration: InputDecoration(
-                                                    labelText: 'Discount Amount',
+                                                    labelText:
+                                                        'Discount Amount',
                                                     hintText: '345',
                                                     hintStyle: TextStyle(
-                                                      fontStyle: FontStyle.italic,
+                                                      fontStyle:
+                                                          FontStyle.italic,
                                                     ),
                                                     contentPadding:
                                                         EdgeInsets.all(15),
@@ -1058,7 +1069,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               : Row(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
-                                                  spacing: 30,
+                                                  spacing: 10,
                                                   children: [
                                                     ElevatedButton.icon(
                                                       style: ElevatedButton.styleFrom(
@@ -1128,7 +1139,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                         }
                                                       },
                                                       icon: Icon(
-                                                        Icons.save,
+                                                        CupertinoIcons
+                                                            .floppy_disk,
                                                         color: Colors.white,
                                                         size: 24,
                                                       ),
@@ -1141,35 +1153,35 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       ),
                                                     ),
 
-                                                    ElevatedButton.icon(
-                                                      style: ElevatedButton.styleFrom(
-                                                        backgroundColor:
-                                                            Colors.green,
-                                                        padding:
-                                                            EdgeInsets.symmetric(
-                                                              vertical: 15,
-                                                              horizontal: 30,
-                                                            ),
-                                                      ),
-                                                      onPressed: () =>
-                                                          purchaseOrder
-                                                              .calculateSummary(
-                                                                wo: isWO,
-                                                              ),
-                                                      icon: Icon(
-                                                        Icons
-                                                            .calculate_outlined,
-                                                        color: Colors.white,
-                                                        size: 24,
-                                                      ),
-                                                      label: Text(
-                                                        'Summarize',
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 22,
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    // ElevatedButton.icon(
+                                                    //   style: ElevatedButton.styleFrom(
+                                                    //     backgroundColor:
+                                                    //         Colors.green,
+                                                    //     padding:
+                                                    //         EdgeInsets.symmetric(
+                                                    //           vertical: 15,
+                                                    //           horizontal: 30,
+                                                    //         ),
+                                                    //   ),
+                                                    //   onPressed: () =>
+                                                    //       purchaseOrder
+                                                    //           .calculateSummary(
+                                                    //             wo: isWO,
+                                                    //           ),
+                                                    //   icon: Icon(
+                                                    //     Icons
+                                                    //         .calculate_outlined,
+                                                    //     color: Colors.white,
+                                                    //     size: 24,
+                                                    //   ),
+                                                    //   label: Text(
+                                                    //     'Summarize',
+                                                    //     style: const TextStyle(
+                                                    //       color: Colors.white,
+                                                    //       fontSize: 22,
+                                                    //     ),
+                                                    //   ),
+                                                    // ),
                                                   ],
                                                 ),
                                         ),
