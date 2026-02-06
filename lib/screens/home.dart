@@ -4,7 +4,8 @@ import 'package:get/get.dart';
 import 'package:winery_shop/misc/enums.dart';
 import 'package:winery_shop/screens/profit_loss_report.dart';
 import 'package:winery_shop/screens/purchase_order.dart';
-import 'package:winery_shop/screens/sales_order_report.dart';
+
+// import 'package:winery_shop/screens/sales_order_report.dart';
 import '../controllers/account.dart';
 import '../controllers/home.dart' as controller_home;
 import '../misc/constants.dart';
@@ -43,171 +44,42 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.brown.shade100,
-      // appBar: AppBar(
-      //   backgroundColor: Colors.brown.shade300,
-      //   title: Text('Winery POS'),
-      //   centerTitle: true,
-      //   actions: [
-      //     Obx(
-      //       () => (cart.cart.value.products.isNotEmpty)
-      //           ? Text('Cart Total: ${cart.cart.value.netTotal}')
-      //           : SizedBox.shrink(),
-      //     ),
-      //     SizedBox(width: 15),
-      //   ],
-      // ),
-      // drawer: SafeArea(
-      //   child: Drawer(
-      //     child:
-      //         (account.userRole.value.customer || account.userRole.value.sales)
-      //         ? IconButton(
-      //             icon: Icon(Icons.logout),
-      //             onPressed: () {
-      //               SB.instance.supabase.client.auth.signOut();
-      //               Get.offAll(() => Login());
-      //             },
-      //           )
-      //         : HomeDrawer(),
-      //   ),
-      // ),
-      body: Row(
-        children: [
-          Container(
-            color: Colors.brown.shade200,
-            width: 90,
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Obx(
-              () => Column(
-                spacing: 20,
-                children: [
-                  Image.asset(logoNoBg),
-                  Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          home.homeState(HomeState.home);
-                          inventory.filterList();
-                        },
-                        child: CircleAvatar(
-                          child: Icon(
-                            CupertinoIcons.cart,
-                            fontWeight: home.homeState.value == HomeState.home
-                                ? FontWeight.w600
-                                : null,
-                          ),
-                        ),
+    return (account.isMobile.value)
+        ? Scaffold(
+            backgroundColor: Colors.brown.shade100,
+            appBar: (account.isMobile.value)
+                ? AppBar(
+                    backgroundColor: Colors.brown.shade300,
+                    title: Text('Winery POS'),
+                    centerTitle: true,
+                    actions: [
+                      Obx(
+                        () => (cart.cart.value.products.isNotEmpty)
+                            ? Text('Cart Total: ${cart.cart.value.netTotal}')
+                            : SizedBox.shrink(),
                       ),
-                      Text(
-                        'POS',
-                        style: TextStyle(
-                          fontWeight: home.homeState.value == HomeState.home
-                              ? FontWeight.w600
-                              : null,
-                        ),
-                      ),
+                      SizedBox(width: 15),
                     ],
-                  ),
-
-                  // inventory
-                  Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () => home.homeState(HomeState.inventoryReport),
-                        child: CircleAvatar(
-                          child: Icon(
-                            CupertinoIcons.cube_box,
-                            fontWeight:
-                                home.homeState.value ==
-                                    HomeState.inventoryReport
-                                ? FontWeight.w600
-                                : null,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Stock',
-                        style: TextStyle(
-                          fontWeight:
-                              home.homeState.value == HomeState.inventoryReport
-                              ? FontWeight.w600
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // purchase orders
-                  Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () => home.homeState(HomeState.purchaseOrders),
-                        child: CircleAvatar(
-                          child: Icon(
-                            CupertinoIcons.purchased,
-                            fontWeight:
-                                home.homeState.value == HomeState.purchaseOrders
-                                ? FontWeight.w600
-                                : null,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Purchase\nOrders',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontWeight:
-                              home.homeState.value == HomeState.purchaseOrders
-                              ? FontWeight.w600
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // profit/loss report
-                  Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () => home.homeState(HomeState.analytics),
-                        child: CircleAvatar(
-                          child: Icon(
-                            CupertinoIcons.graph_square,
-                            fontWeight:
-                                home.homeState.value == HomeState.analytics
-                                ? FontWeight.w600
-                                : null,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Analytics',
-                        style: TextStyle(
-                          fontWeight:
-                              home.homeState.value == HomeState.analytics
-                              ? FontWeight.w600
-                              : null,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  Spacer(),
-                  IconButton(
-                    icon: Icon(Icons.logout),
-                    onPressed: () {
-                      SB.instance.supabase.client.auth.signOut();
-                      Get.offAll(() => Login());
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          Expanded(
-            child: Obx(
+                  )
+                : null,
+            drawer: (account.isMobile.value)
+                ? SafeArea(
+                    child: Drawer(
+                      child:
+                          (account.userRole.value.customer ||
+                              account.userRole.value.sales)
+                          ? IconButton(
+                              icon: Icon(Icons.logout),
+                              onPressed: () {
+                                SB.instance.supabase.client.auth.signOut();
+                                Get.offAll(() => Login());
+                              },
+                            )
+                          : HomeDrawer(),
+                    ),
+                  )
+                : null,
+            body: Obx(
               () => Row(
                 children: [
                   // inventory report
@@ -233,10 +105,186 @@ class _HomeState extends State<Home> {
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          )
+        : Scaffold(
+            backgroundColor: Colors.brown.shade100,
+            body: Row(
+              children: [
+
+                Container(
+                  color: Colors.brown.shade200,
+                  width: 90,
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Obx(
+                    () => Column(
+                      spacing: 20,
+                      children: [
+                        Image.asset(logoNoBg),
+                        Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                home.homeState(HomeState.home);
+                                inventory.filterList();
+                              },
+                              child: CircleAvatar(
+                                child: Icon(
+                                  CupertinoIcons.cart,
+                                  fontWeight:
+                                      home.homeState.value == HomeState.home
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'POS',
+                              style: TextStyle(
+                                fontWeight:
+                                    home.homeState.value == HomeState.home
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // inventory
+                        Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  home.homeState(HomeState.inventoryReport),
+                              child: CircleAvatar(
+                                child: Icon(
+                                  CupertinoIcons.cube_box,
+                                  fontWeight:
+                                      home.homeState.value ==
+                                          HomeState.inventoryReport
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Stock',
+                              style: TextStyle(
+                                fontWeight:
+                                    home.homeState.value ==
+                                        HomeState.inventoryReport
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // purchase orders
+                        Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  home.homeState(HomeState.purchaseOrders),
+                              child: CircleAvatar(
+                                child: Icon(
+                                  CupertinoIcons.purchased,
+                                  fontWeight:
+                                      home.homeState.value ==
+                                          HomeState.purchaseOrders
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Purchase\nOrders',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight:
+                                    home.homeState.value ==
+                                        HomeState.purchaseOrders
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // profit/loss report
+                        Column(
+                          children: [
+                            GestureDetector(
+                              onTap: () => home.homeState(HomeState.analytics),
+                              child: CircleAvatar(
+                                child: Icon(
+                                  CupertinoIcons.graph_square,
+                                  fontWeight:
+                                      home.homeState.value ==
+                                          HomeState.analytics
+                                      ? FontWeight.w600
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Analytics',
+                              style: TextStyle(
+                                fontWeight:
+                                    home.homeState.value == HomeState.analytics
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        Spacer(),
+                        IconButton(
+                          icon: Icon(Icons.logout),
+                          onPressed: () {
+                            SB.instance.supabase.client.auth.signOut();
+                            Get.offAll(() => Login());
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                Expanded(
+                  child: Obx(
+                    () => Row(
+                      children: [
+                        // inventory report
+                        if (home.homeState.value == HomeState.inventoryReport)
+                          Expanded(child: InventoryReport())
+                        // profit loss report
+                        else if (home.homeState.value == HomeState.analytics)
+                          Expanded(child: ProfitLossReport())
+                        else if (home.homeState.value ==
+                            HomeState.purchaseOrders)
+                          Expanded(child: PurchaseOrder())
+                        else if (home.homeState.value == HomeState.podHistory)
+                          Spacer()
+                        else if (home.homeState.value ==
+                            HomeState.podPurchaseOrders)
+                          Spacer()
+                        else if (home.homeState.value ==
+                            HomeState.snacksHistory)
+                          Spacer()
+                        else if (home.homeState.value ==
+                            HomeState.snacksPurchaseOrders)
+                          Spacer()
+                        // home
+                        else
+                          Expanded(child: homeScaffold()),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
   }
 
   Widget homeScaffold() {
@@ -357,6 +405,8 @@ class _HomeState extends State<Home> {
         ),
 
         // current cart section
+
+        if(!account.isMobile.value)
         Card(
           elevation: 10,
           shape: RoundedRectangleBorder(

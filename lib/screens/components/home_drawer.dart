@@ -81,7 +81,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                         trailing: Icon(Icons.edit),
                         onTap: () => Get.to(() => screen_inventory.Inventory()),
                       ),
-                    if (!account.userRole.value.customer)
+                    if (!account.isMobile.value)
                       ListTile(
                         title: Text('Inventory Report'),
                         // trailing: Icon(Icons.line_axis_sharp),
@@ -97,7 +97,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                     title: Text('Purchase Orders'),
                     // subtitle: Text('Update Purchase orders'),
                     children: <Widget>[
-                      if (UniversalPlatform.isDesktopOrWeb)
+                      if (!account.isMobile.value)
                         ListTile(
                           title: Text('Purchase Order'),
                           trailing: Icon(Icons.add),
@@ -145,7 +145,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                         onTap: () =>
                             Get.to(() => SalesOrderReport(isPods: true)),
                       ),
-                      if (UniversalPlatform.isDesktopOrWeb)
+                      if (!account.isMobile.value)
                         ListTile(
                           title: Text('Purchase Order'),
                           trailing: Icon(Icons.add),
@@ -174,7 +174,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                         onTap: () =>
                             Get.to(() => SalesOrderReport(isSnacks: true)),
                       ),
-                      if (UniversalPlatform.isDesktopOrWeb)
+                      if (!account.isMobile.value)
                         ListTile(
                           title: Text('Purchase Order'),
                           trailing: Icon(Icons.add),
@@ -191,39 +191,39 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   ),
 
                 // dealer
-                if (!account.userRole.value.customer &&
-                    !account.userRole.value.sales)
-                  ExpansionTile(
-                    title: Text('Dealer'),
-                    // subtitle: Text('View dealers'),
-                    children: <Widget>[
-                      ListTile(
-                        title: Text('Dealers'),
-                        // trailing: Icon(Icons.factory_outlined),
-                        onTap: () => Get.to(() => DealerList()),
-                      ),
-                    ],
-                  ),
+                // if (!account.userRole.value.customer &&
+                //     !account.userRole.value.sales)
+                //   ExpansionTile(
+                //     title: Text('Dealer'),
+                //     // subtitle: Text('View dealers'),
+                //     children: <Widget>[
+                //       ListTile(
+                //         title: Text('Dealers'),
+                //         // trailing: Icon(Icons.factory_outlined),
+                //         onTap: () => Get.to(() => DealerList()),
+                //       ),
+                //     ],
+                //   ),
 
                 // saving
-                if (!account.userRole.value.customer &&
-                    !account.userRole.value.sales)
-                  ExpansionTile(
-                    title: Text('Savings'),
-                    // subtitle: Text('Add savings'),
-                    children: <Widget>[
-                      ListTile(
-                        title: Text('Savings'),
-                        trailing: Icon(Icons.add),
-                        onTap: () => Get.to(() => Saving()),
-                      ),
-                      // ListTile(
-                      //   title: Text('Savings Report'),
-                      //   trailing: Icon(Icons.auto_graph),
-                      //   onTap: () => Get.to(() => Saving()),
-                      // ),
-                    ],
-                  ),
+                // if (!account.userRole.value.customer &&
+                //     !account.userRole.value.sales)
+                //   ExpansionTile(
+                //     title: Text('Savings'),
+                // subtitle: Text('Add savings'),
+                // children: <Widget>[
+                // ListTile(
+                //   title: Text('Savings'),
+                //   trailing: Icon(Icons.add),
+                //   onTap: () => Get.to(() => Saving()),
+                // ),
+                // ListTile(
+                //   title: Text('Savings Report'),
+                //   trailing: Icon(Icons.auto_graph),
+                //   onTap: () => Get.to(() => Saving()),
+                // ),
+                //   ],
+                // ),
 
                 // expenses
                 if (!account.userRole.value.customer &&
@@ -238,63 +238,63 @@ class _HomeDrawerState extends State<HomeDrawer> {
                           trailing: Icon(Icons.add),
                           onTap: () => Get.to(() => Expense()),
                         ),
-                      ListTile(
-                        title: Text('Expense Report'),
-                        onTap: () => Get.to(() => ExpensesReport()),
-                      ),
+                      // ListTile(
+                      //   title: Text('Expense Report'),
+                      //   onTap: () => Get.to(() => ExpensesReport()),
+                      // ),
                     ],
                   ),
 
                 // assets
-                if (account.userRole.value.admin)
-                  ExpansionTile(
-                    title: Text('Assets'),
-                    // subtitle: Text('View/Update assets'),
-                    children: <Widget>[
-                      if (UniversalPlatform.isDesktopOrWeb)
-                        ListTile(
-                          title: Text('Current Assets'),
-                          trailing: Icon(Icons.add),
-                          onTap: () => Get.to(() => Assets(isFixed: false)),
-                        ),
-                      ListTile(
-                        title: Text('Current Assets Report'),
-                        // trailing: Icon(Icons.line_axis_sharp),
-                        onTap: () => Get.to(() => AssetsReport(isFixed: false)),
-                      ),
-                      if (UniversalPlatform.isDesktopOrWeb)
-                        ListTile(
-                          title: Text('Fixed Assets'),
-                          trailing: Icon(Icons.add),
-                          onTap: () => Get.to(() => Assets(isFixed: true)),
-                        ),
-                      ListTile(
-                        title: Text('Fixed Assets Report'),
-                        // trailing: Icon(Icons.line_axis_sharp),
-                        onTap: () => Get.to(() => AssetsReport(isFixed: true)),
-                      ),
-                    ],
-                  ),
+                // if (account.userRole.value.admin)
+                //   ExpansionTile(
+                //     title: Text('Assets'),
+                //     // subtitle: Text('View/Update assets'),
+                //     children: <Widget>[
+                //       if (UniversalPlatform.isDesktopOrWeb)
+                //         ListTile(
+                //           title: Text('Current Assets'),
+                //           trailing: Icon(Icons.add),
+                //           onTap: () => Get.to(() => Assets(isFixed: false)),
+                //         ),
+                //       ListTile(
+                //         title: Text('Current Assets Report'),
+                //         // trailing: Icon(Icons.line_axis_sharp),
+                //         onTap: () => Get.to(() => AssetsReport(isFixed: false)),
+                //       ),
+                //       if (UniversalPlatform.isDesktopOrWeb)
+                //         ListTile(
+                //           title: Text('Fixed Assets'),
+                //           trailing: Icon(Icons.add),
+                //           onTap: () => Get.to(() => Assets(isFixed: true)),
+                //         ),
+                //       ListTile(
+                //         title: Text('Fixed Assets Report'),
+                //         // trailing: Icon(Icons.line_axis_sharp),
+                //         onTap: () => Get.to(() => AssetsReport(isFixed: true)),
+                //       ),
+                //     ],
+                //   ),
 
                 // debit note
-                if (account.userRole.value.admin)
-                  ExpansionTile(
-                    title: Text('Debit Note'),
-                    // subtitle: Text('View/Update PL reports'),
-                    children: <Widget>[
-                      ListTile(
-                        title: Text('Debit Note'),
-                        trailing: Icon(Icons.add),
-                        onTap: () =>
-                            Get.to(() => PurchaseOrder(isReturn: true)),
-                      ),
-                      // ListTile(
-                      //   title: Text('Debit Note History'),
-                      //   onTap: () =>
-                      //       Get.to(() => PurchaseOrder(isReturn: true)),
-                      // ),
-                    ],
-                  ),
+                // if (account.userRole.value.admin)
+                //   ExpansionTile(
+                //     title: Text('Debit Note'),
+                // subtitle: Text('View/Update PL reports'),
+                // children: <Widget>[
+                //   ListTile(
+                //     title: Text('Debit Note'),
+                //     trailing: Icon(Icons.add),
+                //     onTap: () =>
+                //         Get.to(() => PurchaseOrder(isReturn: true)),
+                //   ),
+                // ListTile(
+                //   title: Text('Debit Note History'),
+                //   onTap: () =>
+                //       Get.to(() => PurchaseOrder(isReturn: true)),
+                // ),
+                //   ],
+                // ),
 
                 // profit loss
                 if (!account.userRole.value.customer &&
@@ -316,28 +316,28 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   ),
 
                 // lamachour section
-                if (account.userRole.value.admin ||
-                    account.userRole.value.staff)
-                  ExpansionTile(
-                    title: Text('Lamachour Section'),
-                    // subtitle: Text('View/Update sales orders'),
-                    children: <Widget>[
-                      if (UniversalPlatform.isDesktopOrWeb)
-                        ListTile(
-                          title: Text('Purchase Order'),
-                          trailing: Icon(Icons.add),
-                          onTap: () =>
-                              Get.to(() => PurchaseOrder(isLamachour: true)),
-                        ),
-                      ListTile(
-                        title: Text('Purchase Order Report'),
-                        // trailing: Icon(Icons.fastfood),
-                        onTap: () => Get.to(
-                          () => PurchaseOrderReport(isLamachour: true),
-                        ),
-                      ),
-                    ],
-                  ),
+                // if (account.userRole.value.admin ||
+                //     account.userRole.value.staff)
+                //   ExpansionTile(
+                //     title: Text('Lamachour Section'),
+                //     // subtitle: Text('View/Update sales orders'),
+                //     children: <Widget>[
+                //       if (UniversalPlatform.isDesktopOrWeb)
+                //         ListTile(
+                //           title: Text('Purchase Order'),
+                //           trailing: Icon(Icons.add),
+                //           onTap: () =>
+                //               Get.to(() => PurchaseOrder(isLamachour: true)),
+                //         ),
+                //       ListTile(
+                //         title: Text('Purchase Order Report'),
+                //         // trailing: Icon(Icons.fastfood),
+                //         onTap: () => Get.to(
+                //           () => PurchaseOrderReport(isLamachour: true),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
               ],
             ),
           ),

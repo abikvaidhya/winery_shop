@@ -10,7 +10,7 @@ import '../screens/home.dart';
 
 class Account extends GetxController {
   SB sb = SB.instance; // supabase instance
-  RxBool processing = false.obs, obscure = true.obs;
+  RxBool processing = false.obs, obscure = true.obs,isMobile=false.obs;
   Rx<UserRole> userRole = UserRole(
     id: -1,
     admin: false,
@@ -46,10 +46,13 @@ class Account extends GetxController {
 
     debugPrint('>> is Desktop: $isDesktop');
 
+    isMobile(!isDesktop);
+
     // continue last logged in session
     if (session == null) {
       Get.offAll(() => Login());
     }
+
     // return to login for new session
     else {
       if (await getUserRoles(id: session.user.id)) {

@@ -23,9 +23,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
       ),
       initialRoute: '/',
-      home: Landing(
-        isDesktop: UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb,
-      ),
+      home: Landing(isMobile: UniversalPlatform.isMobile),
     );
   }
 }

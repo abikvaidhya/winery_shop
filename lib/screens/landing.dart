@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import '../controllers/account.dart';
 
 class Landing extends StatefulWidget {
-  const Landing({super.key, required this.isDesktop});
+  const Landing({super.key, required this.isMobile});
 
-  final bool isDesktop;
+  final bool isMobile;
 
   @override
   State<Landing> createState() => _LandingState();
@@ -17,7 +17,7 @@ class _LandingState extends State<Landing> {
   @override
   void initState() {
     super.initState();
-    accounts.checkSession(isDesktop: widget.isDesktop);
+    accounts.checkSession(isDesktop: !widget.isMobile);
   }
 
   @override
