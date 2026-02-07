@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:universal_platform/universal_platform.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/cart.dart';
 import 'package:winery_shop/misc/enums.dart';
@@ -97,542 +97,584 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
 
   // summary overview
   summaryView() {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
-        child: Obx(
-          () => Column(
-            spacing: 20,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // header
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+    return ResponsiveBuilder(
+      builder: (context, screen) {
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            child: Obx(
+              () => Column(
+                spacing: 20,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                  // header
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      salesOrder.dateSelected.value
-                          ? Expanded(
-                              child: Text(
-                                (salesOrder.selectedDateRange.value!.start
-                                        .isAtSameMomentAs(
-                                          salesOrder
-                                              .selectedDateRange
-                                              .value!
-                                              .end,
-                                        ))
-                                    ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
-                                    : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
-                                style: TextStyle(fontSize: 18),
-                              ),
-                            )
-                          : Text(
-                              (!widget.isCredit)
-                                  ? 'Summary for today'
-                                  : 'Credit summary',
-                              style: TextStyle(fontSize: 18),
-                            ),
-                    ],
-                  ),
-
-                  // sales order summary
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (!widget.isCredit)
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Container(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                margin: EdgeInsets.all(10),
-                                height: 130,
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.brown),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          salesOrder.dateSelected.value
+                              ? Expanded(
+                                  child: Text(
+                                    (salesOrder.selectedDateRange.value!.start
+                                            .isAtSameMomentAs(
+                                              salesOrder
+                                                  .selectedDateRange
+                                                  .value!
+                                                  .end,
+                                            ))
+                                        ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
+                                        : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
+                                    style: TextStyle(fontSize: 18),
+                                  ),
+                                )
+                              : Text(
+                                  (!widget.isCredit)
+                                      ? 'Summary for today'
+                                      : 'Credit summary',
+                                  style: TextStyle(fontSize: 18),
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 10,
-                                  children: [
-                                    Text('Day(s)'),
-                                    Text(
-                                      (salesOrder.dateSelected.value)
-                                          ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
-                                          : '1',
+                        ],
+                      ),
+
+                      // sales order summary
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (!widget.isCredit)
+                            (salesOrder.loading.value)
+                                ? ReportHeaderTileShimmer()
+                                : Container(
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    margin: EdgeInsets.all(10),
+                                    height: 130,
+                                    width: 200,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Colors.brown),
                                     ),
-                                  ],
-                                ),
-                              ),
-                      (salesOrder.loading.value)
-                          ? ReportHeaderTileShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text(
-                                    (widget.isCredit)
-                                        ? 'Gross Credit'
-                                        : 'Gross Sales',
-                                  ),
-                                  Text(
-                                    'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                      (salesOrder.loading.value)
-                          ? ReportHeaderTileShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text(
-                                    (widget.isCredit)
-                                        ? 'Net Credit Amount'
-                                        : 'Net Sales',
-                                  ),
-                                  Text(
-                                    'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                      (salesOrder.loading.value)
-                          ? ReportHeaderTileShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Profit'),
-                                  Text(
-                                    'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                  ),
-                                ],
-                              ),
-                            ),
-                      (salesOrder.loading.value)
-                          ? ReportHeaderTileShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text('Total Items Sold'),
-                                  Text(
-                                    '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                  ),
-                                ],
-                              ),
-                            ),
-                      (salesOrder.loading.value)
-                          ? ReportHeaderTileShimmer()
-                          : Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              margin: EdgeInsets.all(10),
-                              height: 130,
-                              width: 200,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.brown),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                spacing: 10,
-                                children: [
-                                  Text(
-                                    (widget.isCredit)
-                                        ? 'Total Credits'
-                                        : 'Total Sales',
-                                  ),
-                                  Text(
-                                    salesOrder.filteredSalesOrders.length
-                                        .toString(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ],
-                  ),
-                  Divider(endIndent: 10, indent: 10),
-                ],
-              ),
-
-              if (UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb)
-                Column(
-                  spacing: 10,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    (!widget.isCredit)
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // remarks chips
-                              (salesOrder.loading.value)
-                                  ? ReportChipsShimmer()
-                                  : Wrap(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       spacing: 10,
-                                      runSpacing: 5,
                                       children: [
-                                        for (var r
-                                            in salesOrder.paymentTypeList)
-                                          Obx(
-                                            () => ChoiceChip(
-                                              label: Text(r),
-                                              selected:
-                                                  salesOrder
-                                                      .selectedPayment
-                                                      .value ==
-                                                  getRemark(r),
-                                              onSelected: (v) {
-                                                if (salesOrder
-                                                        .selectedPayment
-                                                        .value ==
-                                                    null) {
-                                                  salesOrder.selectedPayment =
-                                                      (getRemark(r)).obs;
-                                                } else if (salesOrder
-                                                        .selectedPayment
-                                                        .value !=
-                                                    getRemark(r)) {
-                                                  salesOrder
-                                                      .selectedPayment
-                                                      .value = getRemark(
-                                                    r,
-                                                  );
-                                                } else {
-                                                  salesOrder.selectedPayment =
-                                                      null.obs;
-                                                }
-
-                                                salesOrder.filterSalesOrders(
-                                                  remove: !v,
-                                                );
-
-                                                debugPrint(
-                                                  '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
-                                                );
-                                              },
-                                            ),
-                                          ),
+                                        Text('Day(s)'),
+                                        Text(
+                                          (salesOrder.dateSelected.value)
+                                              ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
+                                              : '1',
+                                        ),
                                       ],
                                     ),
-
-                              // location chips
-                              Obx(
-                                () => Wrap(
-                                  spacing: 10,
-                                  runSpacing: 5,
-                                  children: [
-                                    (salesOrder.loading.value)
-                                        ? ReportChipsShimmer()
-                                        : ChoiceChip(
-                                            label: Text(Type.store.name),
-                                            selected:
-                                                salesOrder.selectedType.value ==
-                                                Type.store,
-                                            onSelected: (v) {
-                                              if (salesOrder
-                                                      .selectedType
-                                                      .value ==
-                                                  null) {
-                                                salesOrder.selectedType =
-                                                    Type.store.obs;
-                                              } else if (salesOrder
-                                                      .selectedType
-                                                      .value !=
-                                                  Type.store) {
-                                                salesOrder.selectedType.value =
-                                                    Type.store;
-                                              } else {
-                                                salesOrder.selectedType =
-                                                    null.obs;
-                                              }
-
-                                              salesOrder.filterSalesOrders();
-                                            },
-                                          ),
-
-                                    (salesOrder.loading.value)
-                                        ? ReportChipsShimmer()
-                                        : ChoiceChip(
-                                            label: Text(Type.lc.name),
-                                            selected:
-                                                salesOrder.selectedType.value ==
-                                                Type.lc,
-                                            onSelected: (v) {
-                                              if (salesOrder
-                                                      .selectedType
-                                                      .value ==
-                                                  null) {
-                                                salesOrder.selectedType =
-                                                    Type.lc.obs;
-                                              } else if (salesOrder
-                                                      .selectedType
-                                                      .value !=
-                                                  Type.lc) {
-                                                salesOrder.selectedType.value =
-                                                    Type.lc;
-                                              } else {
-                                                salesOrder.selectedType =
-                                                    null.obs;
-                                              }
-                                              salesOrder.filterSalesOrders();
-                                            },
-                                          ),
-                                    (salesOrder.loading.value)
-                                        ? ReportChipsShimmer()
-                                        : ChoiceChip(
-                                            label: Text(Type.delivery.name),
-                                            selected:
-                                                salesOrder.selectedType.value ==
-                                                Type.delivery,
-                                            onSelected: (v) {
-                                              if (salesOrder
-                                                      .selectedType
-                                                      .value ==
-                                                  null) {
-                                                salesOrder.selectedType =
-                                                    Type.delivery.obs;
-                                              } else if (salesOrder
-                                                      .selectedType
-                                                      .value !=
-                                                  Type.delivery) {
-                                                salesOrder.selectedType.value =
-                                                    Type.delivery;
-                                              } else {
-                                                salesOrder.selectedType =
-                                                    null.obs;
-                                              }
-                                              salesOrder.filterSalesOrders();
-                                            },
-                                          ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                        // credit type chips
-                        : Obx(
-                            () => Wrap(
-                              spacing: 10,
-                              children: [
-                                (salesOrder.loading.value)
-                                    ? ReportChipsShimmer()
-                                    : ChoiceChip(
-                                        label: Text('Cleared'),
-                                        selected:
-                                            salesOrder.selectedCredit.value !=
-                                                null &&
-                                            salesOrder.selectedCredit.value ==
-                                                Credits.paid,
-                                        onSelected: (v) {
-                                          if (v) {
-                                            salesOrder.selectedCredit =
-                                                Credits.paid.obs;
-                                          } else {
-                                            salesOrder.selectedCredit =
-                                                null.obs;
-                                          }
-
-                                          salesOrder.filterSalesOrders(
-                                            remove: !v,
-                                            isCredit: true,
-                                          );
-                                        },
-                                      ),
-                                (salesOrder.loading.value)
-                                    ? ReportChipsShimmer()
-                                    : ChoiceChip(
-                                        label: Text('Pending'),
-                                        selected:
-                                            salesOrder.selectedCredit.value !=
-                                                null &&
-                                            salesOrder.selectedCredit.value ==
-                                                Credits.pending,
-                                        onSelected: (v) {
-                                          if (v) {
-                                            salesOrder.selectedCredit =
-                                                Credits.pending.obs;
-                                          } else {
-                                            salesOrder.selectedCredit =
-                                                null.obs;
-                                          }
-                                          salesOrder.filterSalesOrders(
-                                            remove: !v,
-                                            isCredit: true,
-                                          );
-                                        },
-                                      ),
-                              ],
-                            ),
-                          ),
-                    Text(
-                      (widget.isCredit)
-                          ? 'Credit Sales Orders'
-                          : 'Sales Orders',
-                      style: TextStyle(fontSize: 18),
-                    ),
-
-                    // sales order list
-                    Obx(
-                      () => (salesOrder.loading.value)
-                          ? ListView.separated(
-                              physics: NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: 7,
-                              itemBuilder:
-                                  (BuildContext context, int orderIndex) =>
-                                      ListTileShimmer(),
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                    return Divider(endIndent: 30, indent: 30);
-                                  },
-                            )
-                          : ListView.separated(
-                              physics: NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: salesOrder.filteredSalesOrders.length,
-                              itemBuilder: (BuildContext context, int orderIndex) {
-                                SalesOrder salesOrderRecord =
-                                    salesOrder.filteredSalesOrders[orderIndex];
-                                return ListTile(
-                                  minTileHeight: 50,
-                                  onTap: () {
-                                    if (widget.isCredit) {
-                                      salesOrder.payment(
-                                        getRemark(salesOrderRecord.remarks),
-                                      );
-                                      if (salesOrder.payment.value ==
-                                          Remarks.others) {
-                                        salesOrder
-                                                .remarksController
-                                                .value
-                                                .text =
-                                            salesOrderRecord.remarks;
-                                      }
-                                      Get.to(
-                                        () => Credit(
-                                          creditOrder: salesOrderRecord,
-                                        ),
-                                      )!.whenComplete(() {
-                                        salesOrder.fetchSummary(
-                                          isPods: widget.isPods,
-                                          isSnacks: widget.isSnacks,
-                                          isCredit: widget.isCredit,
-                                        );
-                                      });
-                                    }
-                                  },
-                                  leading: (widget.isCredit)
-                                      ? Icon(
-                                          (salesOrderRecord.paid)
-                                              ? Icons.done
-                                              : Icons.error_outline,
-                                        )
-                                      : null,
-                                  title: Text(
-                                    widget.isCredit
-                                        ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
-                                        : 'Order number : ${salesOrderRecord.id}',
                                   ),
-                                  subtitle: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  margin: EdgeInsets.all(10),
+                                  height: 130,
+                                  width: 200,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     spacing: 10,
                                     children: [
                                       Text(
-                                        'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
-                                      ),
-
-                                      ListView.builder(
-                                        itemCount: salesOrder
-                                            .filteredSalesOrders[orderIndex]
-                                            .products
-                                            .keys
-                                            .length,
-                                        shrinkWrap: true,
-                                        physics: NeverScrollableScrollPhysics(),
-                                        itemBuilder:
-                                            (
-                                              BuildContext context,
-                                              int productIndex,
-                                            ) {
-                                              return Text(
-                                                '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
-                                              );
-                                            },
+                                        (widget.isCredit)
+                                            ? 'Gross Credit'
+                                            : 'Gross Sales',
                                       ),
                                       Text(
-                                        'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
+                                        'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
                                       ),
                                     ],
                                   ),
-                                  trailing: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    spacing: 5,
+                                ),
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  margin: EdgeInsets.all(10),
+                                  height: 130,
+                                  width: 200,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
                                     children: [
                                       Text(
-                                        textAlign: TextAlign.center,
-                                        full24To12(
-                                          salesOrderRecord.createdAt.toString(),
-                                        ).replaceFirst(' ', '\n'),
+                                        (widget.isCredit)
+                                            ? 'Net Credit Amount'
+                                            : 'Net Sales',
+                                      ),
+                                      Text(
+                                        'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
                                       ),
                                     ],
                                   ),
-                                );
-                              },
-                              separatorBuilder:
-                                  (BuildContext context, int index) {
-                                    return Divider(endIndent: 30, indent: 30);
-                                  },
-                            ),
-                    ),
-                  ],
-                ),
+                                ),
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  margin: EdgeInsets.all(10),
+                                  height: 130,
+                                  width: 200,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text('Profit'),
+                                      Text(
+                                        'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  margin: EdgeInsets.all(10),
+                                  height: 130,
+                                  width: 200,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text('Total Items Sold'),
+                                      Text(
+                                        '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Container(
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  margin: EdgeInsets.all(10),
+                                  height: 130,
+                                  width: 200,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.brown),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        (widget.isCredit)
+                                            ? 'Total Credits'
+                                            : 'Total Sales',
+                                      ),
+                                      Text(
+                                        salesOrder.filteredSalesOrders.length
+                                            .toString(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                        ],
+                      ),
+                      Divider(endIndent: 10, indent: 10),
+                    ],
+                  ),
 
-              SizedBox(height: 40),
-            ],
+                  if (screen.isDesktop || screen.isLarge || screen.isTablet)
+                    Column(
+                      spacing: 10,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        (!widget.isCredit)
+                            ? Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // remarks chips
+                                  (salesOrder.loading.value)
+                                      ? ReportChipsShimmer()
+                                      : Wrap(
+                                          spacing: 10,
+                                          runSpacing: 5,
+                                          children: [
+                                            for (var r
+                                                in salesOrder.paymentTypeList)
+                                              Obx(
+                                                () => ChoiceChip(
+                                                  label: Text(r),
+                                                  selected:
+                                                      salesOrder
+                                                          .selectedPayment
+                                                          .value ==
+                                                      getRemark(r),
+                                                  onSelected: (v) {
+                                                    if (salesOrder
+                                                            .selectedPayment
+                                                            .value ==
+                                                        null) {
+                                                      salesOrder
+                                                              .selectedPayment =
+                                                          (getRemark(r)).obs;
+                                                    } else if (salesOrder
+                                                            .selectedPayment
+                                                            .value !=
+                                                        getRemark(r)) {
+                                                      salesOrder
+                                                          .selectedPayment
+                                                          .value = getRemark(
+                                                        r,
+                                                      );
+                                                    } else {
+                                                      salesOrder
+                                                              .selectedPayment =
+                                                          null.obs;
+                                                    }
+
+                                                    salesOrder
+                                                        .filterSalesOrders(
+                                                          remove: !v,
+                                                        );
+
+                                                    debugPrint(
+                                                      '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+
+                                  // location chips
+                                  Obx(
+                                    () => Wrap(
+                                      spacing: 10,
+                                      runSpacing: 5,
+                                      children: [
+                                        (salesOrder.loading.value)
+                                            ? ReportChipsShimmer()
+                                            : ChoiceChip(
+                                                label: Text(Type.store.name),
+                                                selected:
+                                                    salesOrder
+                                                        .selectedType
+                                                        .value ==
+                                                    Type.store,
+                                                onSelected: (v) {
+                                                  if (salesOrder
+                                                          .selectedType
+                                                          .value ==
+                                                      null) {
+                                                    salesOrder.selectedType =
+                                                        Type.store.obs;
+                                                  } else if (salesOrder
+                                                          .selectedType
+                                                          .value !=
+                                                      Type.store) {
+                                                    salesOrder
+                                                            .selectedType
+                                                            .value =
+                                                        Type.store;
+                                                  } else {
+                                                    salesOrder.selectedType =
+                                                        null.obs;
+                                                  }
+
+                                                  salesOrder
+                                                      .filterSalesOrders();
+                                                },
+                                              ),
+
+                                        (salesOrder.loading.value)
+                                            ? ReportChipsShimmer()
+                                            : ChoiceChip(
+                                                label: Text(Type.lc.name),
+                                                selected:
+                                                    salesOrder
+                                                        .selectedType
+                                                        .value ==
+                                                    Type.lc,
+                                                onSelected: (v) {
+                                                  if (salesOrder
+                                                          .selectedType
+                                                          .value ==
+                                                      null) {
+                                                    salesOrder.selectedType =
+                                                        Type.lc.obs;
+                                                  } else if (salesOrder
+                                                          .selectedType
+                                                          .value !=
+                                                      Type.lc) {
+                                                    salesOrder
+                                                            .selectedType
+                                                            .value =
+                                                        Type.lc;
+                                                  } else {
+                                                    salesOrder.selectedType =
+                                                        null.obs;
+                                                  }
+                                                  salesOrder
+                                                      .filterSalesOrders();
+                                                },
+                                              ),
+                                        (salesOrder.loading.value)
+                                            ? ReportChipsShimmer()
+                                            : ChoiceChip(
+                                                label: Text(Type.delivery.name),
+                                                selected:
+                                                    salesOrder
+                                                        .selectedType
+                                                        .value ==
+                                                    Type.delivery,
+                                                onSelected: (v) {
+                                                  if (salesOrder
+                                                          .selectedType
+                                                          .value ==
+                                                      null) {
+                                                    salesOrder.selectedType =
+                                                        Type.delivery.obs;
+                                                  } else if (salesOrder
+                                                          .selectedType
+                                                          .value !=
+                                                      Type.delivery) {
+                                                    salesOrder
+                                                            .selectedType
+                                                            .value =
+                                                        Type.delivery;
+                                                  } else {
+                                                    salesOrder.selectedType =
+                                                        null.obs;
+                                                  }
+                                                  salesOrder
+                                                      .filterSalesOrders();
+                                                },
+                                              ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            // credit type chips
+                            : Obx(
+                                () => Wrap(
+                                  spacing: 10,
+                                  children: [
+                                    (salesOrder.loading.value)
+                                        ? ReportChipsShimmer()
+                                        : ChoiceChip(
+                                            label: Text('Cleared'),
+                                            selected:
+                                                salesOrder
+                                                        .selectedCredit
+                                                        .value !=
+                                                    null &&
+                                                salesOrder
+                                                        .selectedCredit
+                                                        .value ==
+                                                    Credits.paid,
+                                            onSelected: (v) {
+                                              if (v) {
+                                                salesOrder.selectedCredit =
+                                                    Credits.paid.obs;
+                                              } else {
+                                                salesOrder.selectedCredit =
+                                                    null.obs;
+                                              }
+
+                                              salesOrder.filterSalesOrders(
+                                                remove: !v,
+                                                isCredit: true,
+                                              );
+                                            },
+                                          ),
+                                    (salesOrder.loading.value)
+                                        ? ReportChipsShimmer()
+                                        : ChoiceChip(
+                                            label: Text('Pending'),
+                                            selected:
+                                                salesOrder
+                                                        .selectedCredit
+                                                        .value !=
+                                                    null &&
+                                                salesOrder
+                                                        .selectedCredit
+                                                        .value ==
+                                                    Credits.pending,
+                                            onSelected: (v) {
+                                              if (v) {
+                                                salesOrder.selectedCredit =
+                                                    Credits.pending.obs;
+                                              } else {
+                                                salesOrder.selectedCredit =
+                                                    null.obs;
+                                              }
+                                              salesOrder.filterSalesOrders(
+                                                remove: !v,
+                                                isCredit: true,
+                                              );
+                                            },
+                                          ),
+                                  ],
+                                ),
+                              ),
+                        Text(
+                          (widget.isCredit)
+                              ? 'Credit Sales Orders'
+                              : 'Sales Orders',
+                          style: TextStyle(fontSize: 18),
+                        ),
+
+                        // sales order list
+                        Obx(
+                          () => (salesOrder.loading.value)
+                              ? ListView.separated(
+                                  physics: NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemCount: 7,
+                                  itemBuilder:
+                                      (BuildContext context, int orderIndex) =>
+                                          ListTileShimmer(),
+                                  separatorBuilder:
+                                      (BuildContext context, int index) {
+                                        return Divider(
+                                          endIndent: 30,
+                                          indent: 30,
+                                        );
+                                      },
+                                )
+                              : ListView.separated(
+                                  physics: NeverScrollableScrollPhysics(),
+                                  shrinkWrap: true,
+                                  itemCount:
+                                      salesOrder.filteredSalesOrders.length,
+                                  itemBuilder: (BuildContext context, int orderIndex) {
+                                    SalesOrder salesOrderRecord = salesOrder
+                                        .filteredSalesOrders[orderIndex];
+                                    return ListTile(
+                                      minTileHeight: 50,
+                                      onTap: () {
+                                        if (widget.isCredit) {
+                                          salesOrder.payment(
+                                            getRemark(salesOrderRecord.remarks),
+                                          );
+                                          if (salesOrder.payment.value ==
+                                              Remarks.others) {
+                                            salesOrder
+                                                    .remarksController
+                                                    .value
+                                                    .text =
+                                                salesOrderRecord.remarks;
+                                          }
+                                          Get.to(
+                                            () => Credit(
+                                              creditOrder: salesOrderRecord,
+                                            ),
+                                          )!.whenComplete(() {
+                                            salesOrder.fetchSummary(
+                                              isPods: widget.isPods,
+                                              isSnacks: widget.isSnacks,
+                                              isCredit: widget.isCredit,
+                                            );
+                                          });
+                                        }
+                                      },
+                                      leading: (widget.isCredit)
+                                          ? Icon(
+                                              (salesOrderRecord.paid)
+                                                  ? Icons.done
+                                                  : Icons.error_outline,
+                                            )
+                                          : null,
+                                      title: Text(
+                                        widget.isCredit
+                                            ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
+                                            : 'Order number : ${salesOrderRecord.id}',
+                                      ),
+                                      subtitle: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 10,
+                                        children: [
+                                          Text(
+                                            'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
+                                          ),
+
+                                          ListView.builder(
+                                            itemCount: salesOrder
+                                                .filteredSalesOrders[orderIndex]
+                                                .products
+                                                .keys
+                                                .length,
+                                            shrinkWrap: true,
+                                            physics:
+                                                NeverScrollableScrollPhysics(),
+                                            itemBuilder:
+                                                (
+                                                  BuildContext context,
+                                                  int productIndex,
+                                                ) {
+                                                  return Text(
+                                                    '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
+                                                  );
+                                                },
+                                          ),
+                                          Text(
+                                            'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
+                                          ),
+                                        ],
+                                      ),
+                                      trailing: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        spacing: 5,
+                                        children: [
+                                          Text(
+                                            textAlign: TextAlign.center,
+                                            full24To12(
+                                              salesOrderRecord.createdAt
+                                                  .toString(),
+                                            ).replaceFirst(' ', '\n'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                  separatorBuilder:
+                                      (BuildContext context, int index) {
+                                        return Divider(
+                                          endIndent: 30,
+                                          indent: 30,
+                                        );
+                                      },
+                                ),
+                        ),
+                      ],
+                    ),
+
+                  SizedBox(height: 40),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

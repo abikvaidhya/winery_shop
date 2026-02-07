@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:universal_platform/universal_platform.dart';
+import 'package:responsive_builder/responsive_builder.dart';
 import 'screens/landing.dart';
 import 'misc/dependencies.dart';
 
@@ -23,7 +23,10 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
       ),
       initialRoute: '/',
-      home: Landing(isMobile: UniversalPlatform.isMobile),
+      home: ResponsiveBuilder(
+        builder: (BuildContext context, SizingInformation sizingInformation) =>
+            Landing(isMobile: sizingInformation.isMobile),
+      ),
     );
   }
 }

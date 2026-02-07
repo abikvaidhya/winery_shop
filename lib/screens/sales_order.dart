@@ -18,7 +18,6 @@ class SalesOrder extends StatefulWidget {
 }
 
 class _SalesOrderState extends State<SalesOrder> {
-  final _formKey = GlobalKey<FormState>();
   Account account = Get.find<Account>();
   sales_order_controller.SalesOrder salesOrder = Get.put(
     sales_order_controller.SalesOrder(),
@@ -35,11 +34,6 @@ class _SalesOrderState extends State<SalesOrder> {
     Get.delete<Loyalty>();
   }
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
