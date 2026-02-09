@@ -76,7 +76,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
                       //     trailing: Icon(Icons.edit),
                       //     onTap: () => Get.to(() => screen_inventory.Inventory()),
                       //   ),
-                      if (!account.isMobile.value)
+                      if (account.isMobile.value)
                         ListTile(
                           title: Text('Inventory Report'),
                           // trailing: Icon(Icons.line_axis_sharp),

@@ -1,11 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/misc/enums.dart';
-import 'package:winery_shop/screens/profit_loss_report.dart';
-import 'package:winery_shop/screens/purchase_order.dart';
-
-// import 'package:winery_shop/screens/sales_order_report.dart';
+import '../misc/enums.dart';
+import '../screens/profit_loss_report.dart';
+import '../screens/purchase_order.dart';
 import '../controllers/account.dart';
 import '../controllers/home.dart' as controller_home;
 import '../misc/constants.dart';
@@ -30,7 +28,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   final searchKey = GlobalKey<FormState>();
-  final sb = SB.instance.supabase.client; // supabase instance
+  // final sb = SB.instance.supabase.client; // supabase instance
   controller_home.Home home = Get.put(
     controller_home.Home(),
   ); // home controller
@@ -44,44 +42,49 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    return (account.isMobile.value)
-        ? Scaffold(
-            backgroundColor: Colors.brown.shade100,
-            appBar: (account.isMobile.value)
-                ? AppBar(
-                    backgroundColor: Colors.brown.shade300,
-                    title: Text('Winery POS'),
-                    centerTitle: true,
-                    actions: [
-                      Obx(
-                        () => (cart.cart.value.products.isNotEmpty)
-                            ? Text('Cart Total: ${cart.cart.value.netTotal}')
-                            : SizedBox.shrink(),
-                      ),
-                      SizedBox(width: 15),
-                    ],
-                  )
-                : null,
-            drawer: (account.isMobile.value)
-                ? SafeArea(
-                    child: Drawer(
-                      child:
-                          (account.userRole.value.customer ||
-                              account.userRole.value.sales)
-                          ? IconButton(
-                              icon: Icon(Icons.logout),
-                              onPressed: () {
-                                SB.instance.supabase.client.auth.signOut();
-                                Get.offAll(() => Login());
-                              },
-                            )
-                          : HomeDrawer(),
-                    ),
-                  )
-                : null,
-            body: Obx(
-              () => Row(
-                children: [
+    return Scaffold(
+      backgroundColor: Colors.brown.shade100,
+      appBar: (account.isMobile.value)
+          ? AppBar(
+              backgroundColor: Colors.brown.shade300,
+              title: Text('Winery POS'),
+              centerTitle: true,
+              actions: [
+                Obx(
+                  () => (cart.cart.value.products.isNotEmpty)
+                      ? GestureDetector(
+                          onTap: () => Get.to(() => SalesOrder()),
+                          child: Text(
+                            'Cart Total: ${cart.cart.value.netTotal}',
+                          ),
+                        )
+                      : SizedBox.shrink(),
+                ),
+                SizedBox(width: 15),
+              ],
+            )
+          : null,
+      drawer: (account.isMobile.value)
+          ? SafeArea(
+              child: Drawer(
+                child:
+                    (account.userRole.value.customer ||
+                        account.userRole.value.sales)
+                    ? IconButton(
+                        icon: Icon(Icons.logout),
+                        onPressed: () {
+                          SB.instance.supabase.client.auth.signOut();
+                          Get.offAll(() => Login());
+                        },
+                      )
+                    : HomeDrawer(),
+              ),
+            )
+          : null,
+      body: Obx(
+        () => Row(
+          children: (account.isMobile.value)
+              ? [
                   // // inventory report
                   // if (home.homeState.value == HomeState.inventoryReport)
                   //   Expanded(child: InventoryReport())
@@ -101,63 +104,67 @@ class _HomeState extends State<Home> {
                   //   Spacer()
                   // // home
                   // else
-                    Expanded(child: homeScaffold()),
-                ],
-              ),
-            ),
-          )
-        : Scaffold(
-            backgroundColor: Colors.brown.shade100,
-            body: Row(
-              children: [
-
-                Container(
-                  color: Colors.brown.shade200,
-                  width: 90,
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                  child: Obx(
-                    () => Column(
-                      spacing: 20,
-                      children: [
-                        Image.asset(logoNoBg),
-                        Column(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                home.homeState(HomeState.home);
-                                inventory.filterList();
-                              },
-                              child: CircleAvatar(
-                                child: Icon(
-                                  CupertinoIcons.cart,
+                  Expanded(child: homeScaffold()),
+                ]
+              : [
+                  Container(
+                    color: Colors.brown.shade200,
+                    width: 90,
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Obx(
+                      () => Column(
+                        spacing: 20,
+                        children: [
+                          Image.asset(logoNoBg),
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  home.homeState(HomeState.home);
+                                  inventory.filterList();
+                                },
+                                child: CircleAvatar(
+                                  child: Icon(
+                                    CupertinoIcons.cart,
+                                    fontWeight:
+                                        home.homeState.value == HomeState.home
+                                        ? FontWeight.w600
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'POS',
+                                style: TextStyle(
                                   fontWeight:
                                       home.homeState.value == HomeState.home
                                       ? FontWeight.w600
                                       : null,
                                 ),
                               ),
-                            ),
-                            Text(
-                              'POS',
-                              style: TextStyle(
-                                fontWeight:
-                                    home.homeState.value == HomeState.home
-                                    ? FontWeight.w600
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
-                        // inventory
-                        Column(
-                          children: [
-                            GestureDetector(
-                              onTap: () =>
-                                  home.homeState(HomeState.inventoryReport),
-                              child: CircleAvatar(
-                                child: Icon(
-                                  CupertinoIcons.cube_box,
+                          // inventory
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () =>
+                                    home.homeState(HomeState.inventoryReport),
+                                child: CircleAvatar(
+                                  child: Icon(
+                                    CupertinoIcons.cube_box,
+                                    fontWeight:
+                                        home.homeState.value ==
+                                            HomeState.inventoryReport
+                                        ? FontWeight.w600
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Stock',
+                                style: TextStyle(
                                   fontWeight:
                                       home.homeState.value ==
                                           HomeState.inventoryReport
@@ -165,29 +172,30 @@ class _HomeState extends State<Home> {
                                       : null,
                                 ),
                               ),
-                            ),
-                            Text(
-                              'Stock',
-                              style: TextStyle(
-                                fontWeight:
-                                    home.homeState.value ==
-                                        HomeState.inventoryReport
-                                    ? FontWeight.w600
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
-                        // purchase orders
-                        Column(
-                          children: [
-                            GestureDetector(
-                              onTap: () =>
-                                  home.homeState(HomeState.purchaseOrders),
-                              child: CircleAvatar(
-                                child: Icon(
-                                  CupertinoIcons.purchased,
+                          // purchase orders
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () =>
+                                    home.homeState(HomeState.purchaseOrders),
+                                child: CircleAvatar(
+                                  child: Icon(
+                                    CupertinoIcons.purchased,
+                                    fontWeight:
+                                        home.homeState.value ==
+                                            HomeState.purchaseOrders
+                                        ? FontWeight.w600
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Purchase\nOrders',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
                                   fontWeight:
                                       home.homeState.value ==
                                           HomeState.purchaseOrders
@@ -195,29 +203,29 @@ class _HomeState extends State<Home> {
                                       : null,
                                 ),
                               ),
-                            ),
-                            Text(
-                              'Purchase\nOrders',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight:
-                                    home.homeState.value ==
-                                        HomeState.purchaseOrders
-                                    ? FontWeight.w600
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
-                        // profit/loss report
-                        Column(
-                          children: [
-                            GestureDetector(
-                              onTap: () => home.homeState(HomeState.analytics),
-                              child: CircleAvatar(
-                                child: Icon(
-                                  CupertinoIcons.graph_square,
+                          // profit/loss report
+                          Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () =>
+                                    home.homeState(HomeState.analytics),
+                                child: CircleAvatar(
+                                  child: Icon(
+                                    CupertinoIcons.graph_square,
+                                    fontWeight:
+                                        home.homeState.value ==
+                                            HomeState.analytics
+                                        ? FontWeight.w600
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Analytics',
+                                style: TextStyle(
                                   fontWeight:
                                       home.homeState.value ==
                                           HomeState.analytics
@@ -225,66 +233,57 @@ class _HomeState extends State<Home> {
                                       : null,
                                 ),
                               ),
-                            ),
-                            Text(
-                              'Analytics',
-                              style: TextStyle(
-                                fontWeight:
-                                    home.homeState.value == HomeState.analytics
-                                    ? FontWeight.w600
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
-                        Spacer(),
-                        IconButton(
-                          icon: Icon(Icons.logout),
-                          onPressed: () {
-                            SB.instance.supabase.client.auth.signOut();
-                            Get.offAll(() => Login());
-                          },
-                        ),
-                      ],
+                          Spacer(),
+                          IconButton(
+                            icon: Icon(Icons.logout),
+                            onPressed: () {
+                              SB.instance.supabase.client.auth.signOut();
+                              Get.offAll(() => Login());
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                Expanded(
-                  child: Obx(
-                    () => Row(
-                      children: [
-                        // inventory report
-                        if (home.homeState.value == HomeState.inventoryReport)
-                          Expanded(child: InventoryReport())
-                        // profit loss report
-                        else if (home.homeState.value == HomeState.analytics)
-                          Expanded(child: ProfitLossReport())
-                        else if (home.homeState.value ==
-                            HomeState.purchaseOrders)
-                          Expanded(child: PurchaseOrder())
-                        else if (home.homeState.value == HomeState.podHistory)
-                          Spacer()
-                        else if (home.homeState.value ==
-                            HomeState.podPurchaseOrders)
-                          Spacer()
-                        else if (home.homeState.value ==
-                            HomeState.snacksHistory)
-                          Spacer()
-                        else if (home.homeState.value ==
-                            HomeState.snacksPurchaseOrders)
-                          Spacer()
-                        // home
-                        else
-                          Expanded(child: homeScaffold()),
-                      ],
+                  Expanded(
+                    child: Obx(
+                      () => Row(
+                        children: [
+                          // inventory report
+                          if (home.homeState.value == HomeState.inventoryReport)
+                            Expanded(child: InventoryReport())
+                          // profit loss report
+                          else if (home.homeState.value == HomeState.analytics)
+                            Expanded(child: ProfitLossReport())
+                          else if (home.homeState.value ==
+                              HomeState.purchaseOrders)
+                            Expanded(child: PurchaseOrder())
+                          else if (home.homeState.value == HomeState.podHistory)
+                            Spacer()
+                          else if (home.homeState.value ==
+                              HomeState.podPurchaseOrders)
+                            Spacer()
+                          else if (home.homeState.value ==
+                              HomeState.snacksHistory)
+                            Spacer()
+                          else if (home.homeState.value ==
+                              HomeState.snacksPurchaseOrders)
+                            Spacer()
+                          // home
+                          else
+                            Expanded(child: homeScaffold()),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
+                ],
+        ),
+      ),
+    );
   }
 
   Widget homeScaffold() {
@@ -405,118 +404,119 @@ class _HomeState extends State<Home> {
         ),
 
         // current cart section
-
-        if(!account.isMobile.value)
-        Card(
-          elevation: 10,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
-          margin: EdgeInsets.fromLTRB(0, 10, 10, 10),
-          child: Container(
-            width: 400,
-            padding: EdgeInsets.all(20),
-            child: Column(
-              spacing: 10,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      spacing: 10,
-                      children: [
-                        Icon(CupertinoIcons.shopping_cart),
-                        Text(
-                          'Current Cart',
-                          style: TextStyle(fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                // current cart details
-                Expanded(
-                  child: Obx(
-                    () => cart.cart.value.products.isEmpty
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Icon(
-                                CupertinoIcons.shopping_cart,
-                                color: Colors.grey.shade300,
-                                size: 50,
-                              ),
-                              Text(
-                                'No items yet',
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          )
-                        : ListView.separated(
-                            itemCount: cart.cart.value.products.length,
-                            physics: AlwaysScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemBuilder: (BuildContext context, int index) {
-                              return ListTile(
-                                tileColor: Colors.brown.shade100,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  vertical: 5,
-                                  horizontal: 10,
-                                ),
-                                title: Text(
-                                  cart
-                                      .cart
-                                      .value
-                                      .products[index]
-                                      .name
-                                      .capitalizeFirst!,
-                                  style: TextStyle(fontWeight: FontWeight.w500),
-                                ),
-                                subtitle: Text(
-                                  '${cart.cart.value.products[index].mrp.toStringAsFixed(1)} x ${cart.cart.value.products[index].qty}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(1)}',
-                                ),
-                                leading: IconButton(
-                                  onPressed: () => cart.removeItem(
-                                    product: cart.cart.value.products[index],
-                                  ),
-                                  icon: Icon(Icons.delete),
-                                ),
-                                trailing: IconButton(
-                                  onPressed: () => cart.updateCart(
-                                    product: cart.cart.value.products[index],
-                                    add: false,
-                                  ),
-                                  icon: Icon(Icons.remove_circle_outline),
-                                ),
-                                onTap: () => cart.updateCart(
-                                  product: cart.cart.value.products[index],
-                                ),
-                              );
-                            },
-                            separatorBuilder:
-                                (BuildContext context, int index) {
-                                  return SizedBox(height: 20);
-                                },
+        if (!account.isMobile.value)
+          Card(
+            elevation: 10,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            margin: EdgeInsets.fromLTRB(0, 10, 10, 10),
+            child: Container(
+              width: 400,
+              padding: EdgeInsets.all(20),
+              child: Column(
+                spacing: 10,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        spacing: 10,
+                        children: [
+                          Icon(CupertinoIcons.shopping_cart),
+                          Text(
+                            'Current Cart',
+                            style: TextStyle(fontWeight: FontWeight.w500),
                           ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-                Obx(
-                  () => (cart.cart.value.products.isNotEmpty)
-                      ? ElevatedButton(
-                          onPressed: () => Get.to(() => SalesOrder()),
-                          child: Text('Cart'),
-                        )
-                      : SizedBox.shrink(),
-                ),
-              ],
+
+                  // current cart details
+                  Expanded(
+                    child: Obx(
+                      () => cart.cart.value.products.isEmpty
+                          ? Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.shopping_cart,
+                                  color: Colors.grey.shade300,
+                                  size: 50,
+                                ),
+                                Text(
+                                  'No items yet',
+                                  style: TextStyle(color: Colors.grey),
+                                ),
+                              ],
+                            )
+                          : ListView.separated(
+                              itemCount: cart.cart.value.products.length,
+                              physics: AlwaysScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context, int index) {
+                                return ListTile(
+                                  tileColor: Colors.brown.shade100,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: 5,
+                                    horizontal: 10,
+                                  ),
+                                  title: Text(
+                                    cart
+                                        .cart
+                                        .value
+                                        .products[index]
+                                        .name
+                                        .capitalizeFirst!,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${cart.cart.value.products[index].mrp.toStringAsFixed(1)} x ${cart.cart.value.products[index].qty}\nItem total: ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(1)}',
+                                  ),
+                                  leading: IconButton(
+                                    onPressed: () => cart.removeItem(
+                                      product: cart.cart.value.products[index],
+                                    ),
+                                    icon: Icon(Icons.delete),
+                                  ),
+                                  trailing: IconButton(
+                                    onPressed: () => cart.updateCart(
+                                      product: cart.cart.value.products[index],
+                                      add: false,
+                                    ),
+                                    icon: Icon(Icons.remove_circle_outline),
+                                  ),
+                                  onTap: () => cart.updateCart(
+                                    product: cart.cart.value.products[index],
+                                  ),
+                                );
+                              },
+                              separatorBuilder:
+                                  (BuildContext context, int index) {
+                                    return SizedBox(height: 20);
+                                  },
+                            ),
+                    ),
+                  ),
+                  Obx(
+                    () => (cart.cart.value.products.isNotEmpty)
+                        ? ElevatedButton(
+                            onPressed: () => Get.to(() => SalesOrder()),
+                            child: Text('Cart'),
+                          )
+                        : SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
