@@ -133,37 +133,38 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       spacing: 10,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            salesOrder.dateSelected.value
-                                ? Expanded(
-                                    child: Text(
-                                      (salesOrder.selectedDateRange.value!.start
-                                              .isAtSameMomentAs(
-                                                salesOrder
-                                                    .selectedDateRange
-                                                    .value!
-                                                    .end,
-                                              ))
-                                          ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
-                                          : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
-                                      style: TextStyle(fontSize: 18),
-                                    ),
-                                  )
-                                : Text(
-                                    (!widget.isCredit)
-                                        ? 'Summary for today'
-                                        : 'Credit summary',
-                                    style: TextStyle(fontSize: 18),
-                                  ),
-                          ],
-                        ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.start,
+                        //   children: [
+                        //     salesOrder.dateSelected.value
+                        //         ? Expanded(
+                        //             child: Text(
+                        //               (salesOrder.selectedDateRange.value!.start
+                        //                       .isAtSameMomentAs(
+                        //                         salesOrder
+                        //                             .selectedDateRange
+                        //                             .value!
+                        //                             .end,
+                        //                       ))
+                        //                   ? 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)}'
+                        //                   : 'Summary for ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.start)} to ${DateFormat.yMMMMd('en_US').format(salesOrder.selectedDateRange.value!.end)}',
+                        //               style: TextStyle(fontSize: 18),
+                        //             ),
+                        //           )
+                        //         : Text(
+                        //             (!widget.isCredit)
+                        //                 ? 'Summary for today'
+                        //                 : 'Credit summary',
+                        //             style: TextStyle(fontSize: 18),
+                        //           ),
+                        //   ],
+                        // ),
 
                         // sales order summary
                         Wrap(
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 10,
                           children: [
                             if (!widget.isCredit)
                               (salesOrder.loading.value)
@@ -181,11 +182,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                               MainAxisAlignment.center,
                                           spacing: 10,
                                           children: [
-                                            Text('Day(s)'),
+                                            Text('DAY(S)'),
                                             Text(
                                               (salesOrder.dateSelected.value)
                                                   ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
                                                   : '1',
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -206,11 +211,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         children: [
                                           Text(
                                             (widget.isCredit)
-                                                ? 'Gross Credit'
-                                                : 'Gross Sales',
+                                                ? 'GROSS CREDIT'
+                                                : 'GROSS SALES',
                                           ),
                                           Text(
                                             'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -231,11 +240,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         children: [
                                           Text(
                                             (widget.isCredit)
-                                                ? 'Net Credit Amount'
-                                                : 'Net Sales',
+                                                ? 'NET CREDIT'
+                                                : 'NET SALES',
                                           ),
                                           Text(
                                             'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -254,9 +267,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                             MainAxisAlignment.center,
                                         spacing: 10,
                                         children: [
-                                          Text('Profit'),
+                                          Text('PROFIT'),
                                           Text(
                                             'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -275,9 +292,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                             MainAxisAlignment.center,
                                         spacing: 10,
                                         children: [
-                                          Text('Total Items Sold'),
+                                          Text('ITEMS SOLD'),
                                           Text(
                                             '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -298,14 +319,18 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         children: [
                                           Text(
                                             (widget.isCredit)
-                                                ? 'Total Credits'
-                                                : 'Total Sales',
+                                                ? 'TOTAL CREDIT'
+                                                : 'TOTAL SALES',
                                           ),
                                           Text(
                                             salesOrder
                                                 .filteredSalesOrders
                                                 .length
                                                 .toString(),
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ],
                                       ),

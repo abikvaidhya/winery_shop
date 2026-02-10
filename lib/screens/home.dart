@@ -117,7 +117,9 @@ class _HomeState extends State<Home> {
                                       },
                                       child: CircleAvatar(
                                         child: Icon(
-                                          CupertinoIcons.cart,
+                                          home.homeState.value == HomeState.home
+                                              ? CupertinoIcons.cart_fill
+                                              : CupertinoIcons.cart,
                                           fontWeight:
                                               home.homeState.value ==
                                                   HomeState.home
@@ -148,7 +150,10 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: CircleAvatar(
                                         child: Icon(
-                                          CupertinoIcons.cube_box,
+                                          home.homeState.value ==
+                                                  HomeState.inventoryReport
+                                              ? CupertinoIcons.cube_box_fill
+                                              : CupertinoIcons.cube_box,
                                           fontWeight:
                                               home.homeState.value ==
                                                   HomeState.inventoryReport
@@ -179,7 +184,11 @@ class _HomeState extends State<Home> {
                                       ),
                                       child: CircleAvatar(
                                         child: Icon(
-                                          CupertinoIcons.purchased,
+                                          home.homeState.value ==
+                                                  HomeState.purchaseOrders
+                                              ? CupertinoIcons
+                                                    .purchased_circle_fill
+                                              : CupertinoIcons.purchased,
                                           fontWeight:
                                               home.homeState.value ==
                                                   HomeState.purchaseOrders
@@ -207,35 +216,33 @@ class _HomeState extends State<Home> {
                                   children: [
                                     GestureDetector(
                                       onTap: () {
-                                        // home.homeState(
-                                        //   HomeState.creditSalesOrders,
-                                        // );
                                         Get.to(
                                           () =>
                                               SalesOrderReport(isCredit: true),
                                         );
                                       },
                                       child: CircleAvatar(
-                                        child: Icon(
-                                          CupertinoIcons.text_append,
-                                          fontWeight:
-                                              home.homeState.value ==
-                                                  HomeState.creditSalesOrders
-                                              ? FontWeight.w600
-                                              : null,
-                                        ),
+                                        child: Icon(CupertinoIcons.flag),
                                       ),
                                     ),
-                                    Text(
-                                      'Credits',
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.creditSalesOrders
-                                            ? FontWeight.w600
-                                            : null,
+                                    Text('Credits'),
+                                  ],
+                                ),
+
+                                // PODs sales orders report
+                                Column(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        Get.to(
+                                          () => SalesOrderReport(isPods: true),
+                                        );
+                                      },
+                                      child: CircleAvatar(
+                                        child: Icon(CupertinoIcons.flame),
                                       ),
                                     ),
+                                    Text('PODs'),
                                   ],
                                 ),
 
@@ -247,7 +254,10 @@ class _HomeState extends State<Home> {
                                           home.homeState(HomeState.analytics),
                                       child: CircleAvatar(
                                         child: Icon(
-                                          CupertinoIcons.graph_square,
+                                          home.homeState.value ==
+                                                  HomeState.analytics
+                                              ? CupertinoIcons.chart_bar_fill
+                                              : CupertinoIcons.chart_bar,
                                           fontWeight:
                                               home.homeState.value ==
                                                   HomeState.analytics
