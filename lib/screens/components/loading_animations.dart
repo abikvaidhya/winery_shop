@@ -10,12 +10,12 @@ class ReportHeaderTileShimmer extends StatelessWidget {
       baseColor: Colors.grey[300]!,
       highlightColor: Colors.grey[100]!,
       child: Container(
-        margin: EdgeInsets.all(10),
+        // margin: EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.green.shade900,
           borderRadius: BorderRadius.all(Radius.circular(15)),
         ),
-        height: 130,
+        height: 100,
         width: 200,
       ),
     );

@@ -57,20 +57,22 @@ class _SalesOrderState extends State<SalesOrder> {
                   icon: Icon(Icons.delete_forever),
                 ),
               ]
-            : [],
+            : null,
       ),
       body: SingleChildScrollView(
         child: Center(
           child: Wrap(
-            spacing: 0,
-            runSpacing: 0,
             children: [
+              // cart summary
               Container(
-                width: MediaQuery.sizeOf(context).width * 0.7,
+                width: account.isMobile.value
+                    ? null
+                    : MediaQuery.sizeOf(context).width * 0.7,
                 padding: EdgeInsets.all(20),
                 child: Column(
                   spacing: 20,
                   children: [
+                    // item summary header
                     Obx(
                       () => Row(
                         spacing: 10,
@@ -97,31 +99,47 @@ class _SalesOrderState extends State<SalesOrder> {
                               borderRadius: BorderRadius.circular(30),
                             ),
                             margin: EdgeInsets.only(bottom: 10),
-                            child: Padding(
+                            child: Container(
                               padding: const EdgeInsets.all(20.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Column(
+                                spacing: 10,
+                                mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  Column(
-                                    spacing: 10,
-                                    mainAxisAlignment: MainAxisAlignment.start,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      Expanded(
+                                        child: Text(
+                                          cart
+                                              .cart
+                                              .value
+                                              .products[index]
+                                              .name
+                                              .capitalizeFirst!,
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 2,
+                                          style: TextStyle(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
                                       Text(
-                                        cart
-                                            .cart
-                                            .value
-                                            .products[index]
-                                            .name
-                                            .capitalizeFirst!,
+                                        'Rs. ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
                                         style: TextStyle(
-                                          fontSize: 22,
+                                          fontSize: 20,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
                                       Text(
                                         cart
                                             .cart
@@ -130,68 +148,45 @@ class _SalesOrderState extends State<SalesOrder> {
                                             .category
                                             .capitalizeFirst!,
                                       ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        'Rs. ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
                                       Text(
                                         'Rs. ${cart.cart.value.products[index].mrp.toStringAsFixed(2)} / unit',
                                       ),
-
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        spacing: 5,
-                                        children: [
-                                          GestureDetector(
-                                            onTap: () => cart.updateCart(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                            ),
-                                            child: Icon(
-                                              Icons.add_circle_outline,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${cart.cart.value.products[index].qty}',
-                                            style: TextStyle(fontSize: 20),
-                                          ),
-                                          GestureDetector(
-                                            onTap: () => cart.updateCart(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                              add: false,
-                                            ),
-                                            child: Icon(
-                                              Icons.remove_circle_outline,
-                                            ),
-                                          ),
-                                          IconButton(
-                                            onPressed: () => cart.removeItem(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                            ),
-                                            icon: Icon(
-                                              Icons.delete,
-                                              color: Colors.red,
-                                            ),
-                                          ),
-                                        ],
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    spacing: 5,
+                                    children: [
+                                      GestureDetector(
+                                        onTap: () => cart.updateCart(
+                                          product:
+                                              cart.cart.value.products[index],
+                                        ),
+                                        child: Icon(Icons.add_circle_outline),
+                                      ),
+                                      Text(
+                                        '${cart.cart.value.products[index].qty}',
+                                        style: TextStyle(fontSize: 20),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () => cart.updateCart(
+                                          product:
+                                              cart.cart.value.products[index],
+                                          add: false,
+                                        ),
+                                        child: Icon(
+                                          Icons.remove_circle_outline,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () => cart.removeItem(
+                                          product:
+                                              cart.cart.value.products[index],
+                                        ),
+                                        icon: Icon(
+                                          Icons.delete,
+                                          color: Colors.red,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -206,6 +201,7 @@ class _SalesOrderState extends State<SalesOrder> {
                 ),
               ),
 
+              // payment detail header
               Container(
                 width: 400,
                 padding: const EdgeInsets.all(20.0),
@@ -707,62 +703,82 @@ class _SalesOrderState extends State<SalesOrder> {
                               if (account.userRole.value.customer)
                                 Container(
                                   padding: EdgeInsets.all(10),
-                                  child: Column(
-                                    spacing: 20,
-                                    children: [
-                                      Text(
-                                        'Customer Details',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 300,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                          border: Border.all(
-                                            width: 1,
-                                            color: Colors.brown.shade200,
+                                  child: Form(
+                                    key: salesOrder.customerFormKey,
+                                    child: Column(
+                                      spacing: 20,
+                                      children: [
+                                        Text(
+                                          'Customer Details',
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                        child: TextField(
-                                          controller:
-                                              salesOrder.customerName.value,
-                                          keyboardType:
-                                              TextInputType.emailAddress,
-                                          decoration: const InputDecoration(
-                                            labelText: 'Full Name',
-                                            contentPadding: EdgeInsets.all(15),
-                                            border: InputBorder.none,
+                                        Container(
+                                          width: 300,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              width: 1,
+                                              color: Colors.brown.shade200,
+                                            ),
+                                          ),
+                                          child: TextFormField(
+                                            controller:
+                                                salesOrder.customerName.value,
+                                            keyboardType: TextInputType.name,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Full Name',
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
+                                            ),
+                                            validator: (value) {
+                                              if (value == null ||
+                                                  value.isEmpty) {
+                                                return 'Please enter your full name!';
+                                              }
+                                              return null;
+                                            },
                                           ),
                                         ),
-                                      ),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            20,
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              width: 1,
+                                              color: Colors.brown.shade200,
+                                            ),
                                           ),
-                                          border: Border.all(
-                                            width: 1,
-                                            color: Colors.brown.shade200,
+                                          child: TextFormField(
+                                            controller: salesOrder
+                                                .customerContact
+                                                .value,
+                                            keyboardType: TextInputType.phone,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Contact No.',
+                                              contentPadding: EdgeInsets.all(
+                                                15,
+                                              ),
+                                              border: InputBorder.none,
+                                            ),
+                                            validator: (value) {
+                                              if (value == null ||
+                                                  value.isEmpty) {
+                                                return 'Please enter your contact number!';
+                                              }
+                                              return null;
+                                            },
                                           ),
                                         ),
-                                        child: TextField(
-                                          controller:
-                                              salesOrder.customerContact.value,
-                                          keyboardType:
-                                              TextInputType.emailAddress,
-                                          decoration: const InputDecoration(
-                                            labelText: 'Contact No.',
-                                            contentPadding: EdgeInsets.all(15),
-                                            border: InputBorder.none,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
 
@@ -946,40 +962,45 @@ class _SalesOrderState extends State<SalesOrder> {
                                                 .userRole
                                                 .value
                                                 .customer) {
-                                              // place customer order
-                                              await salesOrder
-                                                  .createCreditOrder(
-                                                    cart: cart.cart.value,
-                                                    custDetail: salesOrder
-                                                        .customerName
-                                                        .value
-                                                        .text,
-                                                    isCustomer: true,
-                                                  )
-                                                  .then((response) async {
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      SnackBar(
-                                                        content: const Text(
-                                                          'Yay! Order Placed!',
+                                              if (salesOrder
+                                                  .customerFormKey
+                                                  .currentState!
+                                                  .validate()) {
+                                                // place customer order
+                                                await salesOrder
+                                                    .createCreditOrder(
+                                                      cart: cart.cart.value,
+                                                      custDetail: salesOrder
+                                                          .customerName
+                                                          .value
+                                                          .text,
+                                                      isCustomer: true,
+                                                    )
+                                                    .then((response) async {
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: const Text(
+                                                            'Yay! Order Placed!',
+                                                          ),
                                                         ),
-                                                      ),
-                                                    );
+                                                      );
 
-                                                    cart.clearCart();
-                                                  })
-                                                  .catchError((e) {
-                                                    ScaffoldMessenger.of(
-                                                      context,
-                                                    ).showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Error! ${e.toString()}',
+                                                      cart.clearCart();
+                                                    })
+                                                    .catchError((e) {
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            'Error! ${e.toString()}',
+                                                          ),
                                                         ),
-                                                      ),
-                                                    );
-                                                  });
+                                                      );
+                                                    });
+                                              }
                                             } else {
                                               // place sales order
                                               await salesOrder

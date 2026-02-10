@@ -52,6 +52,18 @@ class _HomeState extends State<Home> {
               backgroundColor: Colors.brown.shade300,
               title: Text('Winery POS'),
               centerTitle: true,
+              leading: (account.userRole.value.customer)
+                  ? IconButton(
+                      icon: Icon(CupertinoIcons.person_alt),
+                      onPressed: () {
+                        if (account.userRole.value.customer) {
+                          loginPopUp();
+                        } else {
+                          accountPopUp();
+                        }
+                      },
+                    )
+                  : null,
               actions: [
                 Obx(
                   () => (cart.cart.value.products.isNotEmpty)
@@ -68,33 +80,42 @@ class _HomeState extends State<Home> {
             )
           : null,
       drawer: (account.isMobile.value)
-          ? SafeArea(
-              child: Drawer(
-                child:
-                    (account.userRole.value.customer ||
-                        account.userRole.value.sales)
-                    ? IconButton(
-                        icon: Icon(Icons.logout),
-                        onPressed: () {
-                          account.logout();
-                          setState(() {
-                            categories.fetchAllCategories();
-                            inventory.initializeInventoryHiveBox();
-                            cart.clearCart(home: true);
-                            account.userId.value.clear();
-                            account.password.value.clear();
-                          });
-                          Get.back();
-                        },
-                      )
-                    : HomeDrawer(),
-              ),
-            )
+          ? (account.userRole.value.customer)
+                ? null
+                : SafeArea(
+                    child: Obx(
+                      () => Drawer(
+                        child:
+                            (account.userRole.value.customer ||
+                                account.userRole.value.sales)
+                            ? IconButton(
+                                icon: Icon(CupertinoIcons.person_alt),
+                                onPressed: () {
+                                  if (account.userRole.value.customer) {
+                                    loginPopUp();
+                                  } else {
+                                    accountPopUp();
+                                  }
+                                },
+                              )
+                            : HomeDrawer(),
+                      ),
+                    ),
+                  )
           : null,
       body: Obx(
         () => Row(
           children: (account.isMobile.value)
-              ? [Expanded(child: homeScaffold())]
+              ? [
+                  // inventory report
+                  if (home.homeState.value == HomeState.inventoryReport)
+                    Expanded(child: InventoryReport())
+                  // profit loss report
+                  else if (home.homeState.value == HomeState.analytics)
+                    Expanded(child: ProfitLossReport())
+                  else
+                    Expanded(child: homeScaffold()),
+                ]
               : [
                   Container(
                     color: Colors.brown.shade200,
@@ -412,24 +433,41 @@ class _HomeState extends State<Home> {
                     ],
                   ),
 
+                  // categories section
                   (account.userRole.value.customer)
                       // category tiles
-                      ? Wrap(
-                          spacing: 20,
-                          runSpacing: 20,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            for (var cat
-                                in categories.categories
-                                    .where((cat) => cat.show)
-                                    .toList())
-                              CategoryTile(category: cat),
-                          ],
-                        )
+                      ? Expanded(
+                        child: GridView.builder(
+                            shrinkWrap: true,
+                            itemCount: categories.categories
+                                .where((cat) => cat.show)
+                                .toList()
+                                .length,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: (account.isMobile.value)
+                                      ? 3
+                                      : 5,
+                                  crossAxisSpacing: (account.isMobile.value)
+                                      ? 10.0
+                                      : 20.0,
+                                  mainAxisSpacing: (account.isMobile.value)
+                                      ? 10.0
+                                      : 20.0,
+                                ),
+                            itemBuilder: (BuildContext context, int index) {
+                              var cat = categories.categories
+                                  .where((cat) => cat.show)
+                                  .toList()[index];
+                              return CategoryTile(category: cat);
+                            },
+                          ),
+                      )
                       // category chips
                       : SizedBox(
                           height: 50,
                           child: ListView.separated(
+                            physics: AlwaysScrollableScrollPhysics(),
                             scrollDirection: Axis.horizontal,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
@@ -450,20 +488,21 @@ class _HomeState extends State<Home> {
                         ),
 
                   // products
-                  Expanded(
-                    child: Obx(
-                      () => ListView.builder(
-                        itemCount: inventory.filteredList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          return ProductsTile(
-                            product: inventory.filteredList[index],
-                          );
-                        },
+                  if (!account.userRole.value.customer)
+                    Expanded(
+                      child: Obx(
+                        () => ListView.builder(
+                          itemCount: inventory.filteredList.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context, int index) {
+                            return ProductsTile(
+                              product: inventory.filteredList[index],
+                            );
+                          },
+                        ),
+                        // : SizedBox(),
                       ),
-                      // : SizedBox(),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -620,9 +659,7 @@ class _HomeState extends State<Home> {
           ),
         ),
       ),
-      content: SizedBox(
-        // height: 600,
-        width: 450,
+      content: SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 20,

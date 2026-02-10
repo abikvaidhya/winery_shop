@@ -46,6 +46,7 @@ class SalesOrder extends GetxController {
       customerName =
           TextEditingController().obs, // for customer details
       customerContact = TextEditingController().obs; // for customer details
+  final customerFormKey = GlobalKey<FormState>();
 
   Rx<Remarks> payment = Remarks.cash.obs;
   Rx<Remarks?> selectedPayment = null.obs;

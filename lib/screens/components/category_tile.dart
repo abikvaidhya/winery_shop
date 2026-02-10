@@ -18,84 +18,48 @@ class CategoryTile extends StatefulWidget {
 
 class _CategoryTileState extends State<CategoryTile> {
   Inventory inventory = Get.find<Inventory>();
-  RxDouble tileElevation = 2.0.obs,
-      textScale = 1.2.obs,
-      containerHeight = 80.0.obs,
-      containerWidth = 140.0.obs;
-  Rx<Color> containerBg = Colors.black54.obs;
-  RxBool isHovered = false.obs;
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (event) {
-        tileElevation(8.0);
-        containerBg(Colors.black54);
-        textScale(1.2);
-        containerHeight(125);
-        containerWidth(125);
-        isHovered(true);
-      },
-      onExit: (event) {
-        tileElevation(2.0);
-        containerBg(Colors.black45);
-        textScale(1);
-        containerHeight(80.0);
-        containerWidth(100.0);
-        isHovered(false);
-      },
-      child: Obx(
-        () => OpenContainer(
-          transitionDuration: Duration(milliseconds: 400),
-          closedShape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(15)),
-          ),
-          closedElevation: tileElevation.value,
-          closedBuilder: (BuildContext context, void Function() action) =>
-              SizedBox(
-                height: 125,
-                width: 125,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      '$assetsFolder/$imageFolder/${widget.category.name}.svg',
-                      fit: isHovered.value ? BoxFit.contain : BoxFit.cover,
-                    ),
-                    AnimatedContainer(
-                      height: containerHeight.value,
-                      width: containerWidth.value,
-                      decoration: BoxDecoration(
-                        color: containerBg.value,
-                        borderRadius: BorderRadius.all(Radius.circular(15)),
-                      ),
-                      duration: Duration(milliseconds: 40),
-                      child: Center(
-                        child: Text(
-                          widget.category.name.toUpperCase(),
-                          style: TextStyle(color: Colors.white),
-                          textScaler: TextScaler.linear(textScale.value),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
+    return OpenContainer(
+      transitionDuration: Duration(milliseconds: 400),
+      closedShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(15)),
+      ),
+      closedElevation: 5,
+      closedBuilder: (BuildContext context, void Function() action) => SizedBox(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SvgPicture.asset(
+              '$assetsFolder/$imageFolder/${widget.category.name}.svg',
+              fit: BoxFit.cover,
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+              ),
+              child: Center(
+                child: Text(
+                  widget.category.name.toUpperCase(),
+                  style: TextStyle(color: Colors.white),
+                  textAlign: TextAlign.center,
                 ),
               ),
-          onClosed: (val) {
-            inventory.searchController.value.clear();
-            inventory.filteredList.clear();
-          },
-          openBuilder:
-              (
-                BuildContext context,
-                void Function({Object? returnValue}) action,
-              ) {
-                inventory.selectedCategory = widget.category.obs;
-                return ProductList(productQuery: widget.category.name);
-              },
+            ),
+          ],
         ),
       ),
+      onClosed: (val) {
+        inventory.searchController.value.clear();
+        inventory.filteredList.clear();
+      },
+      openBuilder:
+          (BuildContext context, void Function({Object? returnValue}) action) {
+            inventory.selectedCategory = widget.category.obs;
+            return ProductList(productQuery: widget.category.name);
+          },
     );
   }
 }

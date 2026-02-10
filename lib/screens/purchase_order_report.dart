@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:winery_shop/screens/components/loading_animations.dart';
 import '../controllers/purchase_order.dart';
@@ -143,134 +142,160 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                       spacing: 10,
                       children: [
                         // header
-                        Obx(
-                          () => Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              purchaseOrder.dateSelected.value
-                                  ? Expanded(
-                                      child: Text(
-                                        (purchaseOrder
-                                                .selectedDateRange
-                                                .value
-                                                .start
-                                                .isAtSameMomentAs(
-                                                  purchaseOrder
-                                                      .selectedDateRange
-                                                      .value
-                                                      .end,
-                                                ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
-                                        style: TextStyle(fontSize: 18),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Summary',
-                                      style: TextStyle(fontSize: 18),
-                                    ),
-                            ],
-                          ),
-                        ),
+                        // Obx(
+                        //   () => Row(
+                        //     mainAxisAlignment: MainAxisAlignment.start,
+                        //     children: [
+                        //       purchaseOrder.dateSelected.value
+                        //           ? Expanded(
+                        //               child: Text(
+                        //                 (purchaseOrder
+                        //                         .selectedDateRange
+                        //                         .value
+                        //                         .start
+                        //                         .isAtSameMomentAs(
+                        //                           purchaseOrder
+                        //                               .selectedDateRange
+                        //                               .value
+                        //                               .end,
+                        //                         ))
+                        //                     ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
+                        //                     : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+                        //                 style: TextStyle(fontSize: 18),
+                        //                 maxLines: 2,
+                        //                 overflow: TextOverflow.ellipsis,
+                        //               ),
+                        //             )
+                        //           : Text(
+                        //               'Summary',
+                        //               style: TextStyle(fontSize: 18),
+                        //             ),
+                        //     ],
+                        //   ),
+                        // ),
 
                         // purchase report summary
                         Wrap(
-                          alignment: WrapAlignment.center,
+                          // alignment: WrapAlignment.center,
+                          // crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 20,
+                          runSpacing: 20,
                           children: [
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    margin: EdgeInsets.symmetric(horizontal: 5),
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Day(s)'),
-                                          Text(
-                                            (purchaseOrder.dateSelected.value)
-                                                ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
-                                                : '1',
-                                          ),
-                                        ],
+                            Center(
+                              child: purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      margin: EdgeInsets.symmetric(horizontal: 5),
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Day(s)'),
+                                            Text(
+                                              (purchaseOrder.dateSelected.value)
+                                                  ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
+                                                  : '1',
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    margin: EdgeInsets.symmetric(horizontal: 5),
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Net Purchase'),
-                                          Text(
-                                            'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
-                                          ),
-                                        ],
+                            ),
+                            Center(
+                              child: purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      margin: EdgeInsets.symmetric(horizontal: 5),
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Net Purchase'),
+                                            Text(
+                                              'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    margin: EdgeInsets.symmetric(horizontal: 5),
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Total Items Bought'),
-                                          Text(
-                                            '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
-                                          ),
-                                        ],
+                            ),
+                            Center(
+                              child: purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      margin: EdgeInsets.symmetric(horizontal: 5),
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Total Items Bought'),
+                                            Text(
+                                              '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
+
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    margin: EdgeInsets.symmetric(horizontal: 5),
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Total Purchase Count'),
-                                          Text(
-                                            purchaseOrder
-                                                .filteredPurchaseOrders
-                                                .length
-                                                .toString(),
-                                          ),
-                                        ],
+                            ),
+                            Center(
+                              child: purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      margin: EdgeInsets.symmetric(horizontal: 5),
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Total Purchase Count'),
+                                            Text(
+                                              purchaseOrder
+                                                  .filteredPurchaseOrders
+                                                  .length
+                                                  .toString(),
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
+                            ),
                           ],
                         ),
-                        Divider(endIndent: 10, indent: 10),
                       ],
                     ),
 
@@ -280,6 +305,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                         spacing: 10,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Divider(endIndent: 10, indent: 10),
                           Text(
                             ' Purchase Orders',
                             style: TextStyle(fontSize: 18),

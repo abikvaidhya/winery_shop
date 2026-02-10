@@ -138,6 +138,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                   ),
                   Wrap(
                     alignment: WrapAlignment.center,
+                    spacing: 20,runSpacing: 20,
                     children: [
                       if (screen.isDesktop || screen.isLarge || screen.isTablet)
                         Card(
