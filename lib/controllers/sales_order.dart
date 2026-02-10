@@ -42,7 +42,10 @@ class SalesOrder extends GetxController {
       ).obs,
       discountAmount = TextEditingController(text: '0.0').obs,
       remarksController = TextEditingController().obs,
-      typeController = TextEditingController(text: 'store').obs;
+      typeController = TextEditingController(text: 'store').obs,
+      customerName =
+          TextEditingController().obs, // for customer details
+      customerContact = TextEditingController().obs; // for customer details
 
   Rx<Remarks> payment = Remarks.cash.obs;
   Rx<Remarks?> selectedPayment = null.obs;
@@ -330,6 +333,7 @@ class SalesOrder extends GetxController {
   Future<bool> createCreditOrder({
     required Cart cart,
     required String custDetail,
+    bool isCustomer = false,
   }) async {
     processing(true);
     try {
@@ -348,22 +352,34 @@ class SalesOrder extends GetxController {
               (cart.grossTotal.value) + (0.13 * (cart.grossTotal.value)),
           total: cart.total.value,
           discount: 0.0,
-          // discount perc
           netTotal: (cart.total.value),
-          remarks: Remarks.credit.name.toString(),
+          remarks: isCustomer
+              ? Remarks.customer.name.toString()
+              : Remarks.credit.name.toString(),
           type: typeController.value.text,
-          userId: sb.supabase.client.auth.currentUser!.id,
+          userId: isCustomer ? null : sb.supabase.client.auth.currentUser!.id,
           createdAt: DateTime.now(),
         );
 
         Map<String, dynamic> creditSalesOrders = sales_order_model.orderToJson(
           order,
         );
+
         creditSalesOrders.addAll({'customer_detail': custDetail});
 
-        // post credit sales order
+        if (isCustomer) {
+          creditSalesOrders.addAll({
+            'customer_contact': customerContact.value.text,
+          });
+        }
+
+        // post credit sales order or customer order
         await sb.supabase.client
-            .from(constants.creditSalesOrders)
+            .from(
+              isCustomer
+                  ? constants.customerSalesOrders
+                  : constants.creditSalesOrders,
+            )
             .insert(creditSalesOrders)
             .catchError((e) => throw e);
       }

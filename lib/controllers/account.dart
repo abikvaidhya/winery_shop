@@ -5,17 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_role.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
-import '../screens/login.dart';
 import '../screens/home.dart';
 
 class Account extends GetxController {
   SB sb = SB.instance; // supabase instance
-  RxBool processing = false.obs, obscure = true.obs,isMobile=false.obs;
+  RxBool processing = false.obs, obscure = true.obs, isMobile = false.obs;
   Rx<UserRole> userRole = UserRole(
     id: -1,
     admin: false,
     staff: false,
-    customer: false,
+    customer: true,
     sales: false,
   ).obs;
   Rx<TextEditingController> userId = TextEditingController().obs,
@@ -48,13 +47,19 @@ class Account extends GetxController {
 
     isMobile(!isDesktop);
 
-    // continue last logged in session
     if (session == null) {
-      Get.offAll(() => Login());
-    }
-
-    // return to login for new session
-    else {
+      // reset user roles
+      userRole = UserRole(
+        id: -1,
+        admin: false,
+        staff: false,
+        customer: true,
+        sales: false,
+      ).obs;
+      Get.offAll(() => Home());
+    } else {
+      appSession = session;
+      appUser = session.user;
       if (await getUserRoles(id: session.user.id)) {
         Get.offAll(() => Home());
       }
@@ -115,5 +120,20 @@ class Account extends GetxController {
     }
 
     return true;
+  }
+
+  // login
+  logout() {
+    debugPrint('>> signing out of the session');
+    SB.instance.supabase.client.auth.signOut();
+    appUser = null;
+    appSession = null;
+    userRole = UserRole(
+      id: -1,
+      admin: false,
+      staff: false,
+      customer: true,
+      sales: false,
+    ).obs;
   }
 }

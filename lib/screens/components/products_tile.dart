@@ -34,8 +34,7 @@ class _ProductsTileState extends State<ProductsTile> {
           widget.product.name,
           style: TextStyle(fontWeight: FontWeight.w500),
         ),
-        onTap: () =>
-            account.userRole.value.customer || account.userRole.value.sales
+        onTap: () => account.userRole.value.sales
             ? null
             : cart.updateCart(product: widget.product),
         subtitle: Text('Rs. ${widget.product.mrp}'),

@@ -11,7 +11,6 @@ import '../models/product.dart' as product_model;
 
 class Inventory extends GetxController {
   SB sb = SB.instance; // supabase instance
-  // late Box<product_model.Product> productBox;
   Box<product_model.Product> productBox = Hive.box(
     products,
   ); // hive box local storage for product list

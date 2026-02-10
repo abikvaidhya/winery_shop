@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:winery_shop/controllers/account.dart';
+import '../../controllers/account.dart';
 import '../../controllers/cart.dart';
 import '../../controllers/categories.dart';
 import '../../controllers/inventory.dart';
 import '../../misc/dependencies.dart';
 import '../expense.dart';
 import '../inventory_report.dart';
-import '../login.dart';
 import '../loyalty_management.dart';
 import '../profit_loss_report.dart';
 import '../purchase_order.dart';
@@ -347,8 +346,15 @@ class _HomeDrawerState extends State<HomeDrawer> {
             trailing: IconButton(
               icon: Icon(Icons.logout),
               onPressed: () {
-                SB.instance.supabase.client.auth.signOut();
-                Get.offAll(() => Login());
+                account.logout();
+                setState(() {
+                  categories.fetchAllCategories();
+                  inventory.initializeInventoryHiveBox();
+                  cart.clearCart(home: true);
+                  account.userId.value.clear();
+                  account.password.value.clear();
+                });
+                Get.back();
               },
             ),
           ),

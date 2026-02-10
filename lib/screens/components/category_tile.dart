@@ -31,17 +31,17 @@ class _CategoryTileState extends State<CategoryTile> {
       onEnter: (event) {
         tileElevation(8.0);
         containerBg(Colors.black54);
-        textScale(1.5);
-        containerHeight(200);
-        containerWidth(200);
+        textScale(1.2);
+        containerHeight(125);
+        containerWidth(125);
         isHovered(true);
       },
       onExit: (event) {
         tileElevation(2.0);
         containerBg(Colors.black45);
-        textScale(1.2);
+        textScale(1);
         containerHeight(80.0);
-        containerWidth(140.0);
+        containerWidth(100.0);
         isHovered(false);
       },
       child: Obx(
@@ -53,8 +53,8 @@ class _CategoryTileState extends State<CategoryTile> {
           closedElevation: tileElevation.value,
           closedBuilder: (BuildContext context, void Function() action) =>
               SizedBox(
-                height: 200,
-                width: 200,
+                height: 125,
+                width: 125,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [

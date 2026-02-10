@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/account.dart';
-import '../controllers/loyalty.dart';
+import '../controllers/account.dart' as controller_account;
+import '../controllers/loyalty.dart' as controller_loyalty;
 import '../misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
-import '../controllers/cart.dart';
-import '../models/cart.dart' as models_cart;
+import '../controllers/cart.dart' as controller_cart;
+import '../models/cart.dart';
 import '../models/loyalty.dart' as models_loyalty;
 import 'components/pop_up_components.dart';
 
@@ -18,22 +18,21 @@ class SalesOrder extends StatefulWidget {
 }
 
 class _SalesOrderState extends State<SalesOrder> {
-  Account account = Get.find<Account>();
+  controller_account.Account account = Get.find<controller_account.Account>();
   sales_order_controller.SalesOrder salesOrder = Get.put(
     sales_order_controller.SalesOrder(),
   );
-  Cart cart = Get.put(Cart());
-  Loyalty loyalty = Get.put(Loyalty());
+  controller_cart.Cart cart = Get.put(controller_cart.Cart());
+  controller_loyalty.Loyalty loyalty = Get.put(controller_loyalty.Loyalty());
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
     Get.delete<sales_order_controller.SalesOrder>();
-    Get.delete<Cart>();
-    Get.delete<Loyalty>();
+    Get.delete<controller_cart.Cart>();
+    Get.delete<controller_loyalty.Loyalty>();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -230,16 +229,19 @@ class _SalesOrderState extends State<SalesOrder> {
                           ],
                         ),
 
-                        IconButton(
-                          onPressed: PopUpComponents().showQR,
-                          icon: Icon(Icons.qr_code),
-                        ),
+                        // QR
+                        if (!account.userRole.value.customer)
+                          IconButton(
+                            onPressed: PopUpComponents().showQR,
+                            icon: Icon(Icons.qr_code),
+                          ),
                       ],
                     ),
 
                     // loyalty customer selection option
                     if (cart.cart.value.netTotal >= 1100 &&
-                        cart.cart.value.discountAmount.value == 0.0)
+                        cart.cart.value.discountAmount.value == 0.0 &&
+                        !account.userRole.value.customer)
                       Obx(
                         () => Card(
                           elevation: 2,
@@ -249,7 +251,7 @@ class _SalesOrderState extends State<SalesOrder> {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.brown),
+                              // border: Border.all(color: Colors.brown),
                             ),
                             padding: EdgeInsets.symmetric(
                               horizontal: 15,
@@ -689,6 +691,7 @@ class _SalesOrderState extends State<SalesOrder> {
                       ),
                     ),
 
+                    // remarks and location or customer details
                     Card(
                       elevation: 2,
                       shape: RoundedRectangleBorder(
@@ -696,153 +699,220 @@ class _SalesOrderState extends State<SalesOrder> {
                       ),
                       child: Container(
                         padding: EdgeInsets.all(20),
-                        child: Column(
-                          spacing: 20,
-                          children: [
-                            // remarks
-                            Obx(
-                              () => Card(
-                                child: Container(
+                        child: Obx(
+                          () => Column(
+                            spacing: 20,
+                            children: [
+                              // customer details
+                              if (account.userRole.value.customer)
+                                Container(
                                   padding: EdgeInsets.all(10),
-                                  width: 300,
-                                  child: RadioGroup<Remarks>(
-                                    groupValue: salesOrder.payment.value,
-                                    onChanged: (Remarks? value) {
-                                      salesOrder.payment(value);
-                                    },
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'REMARKS',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w500,
+                                  child: Column(
+                                    spacing: 20,
+                                    children: [
+                                      Text(
+                                        'Customer Details',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Container(
+                                        width: 300,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            width: 1,
+                                            color: Colors.brown.shade200,
                                           ),
                                         ),
-                                        ListTile(
-                                          title: const Text('CASH'),
-                                          leading: Radio<Remarks>(
-                                            value: Remarks.cash,
+                                        child: TextField(
+                                          controller:
+                                              salesOrder.customerName.value,
+                                          keyboardType:
+                                              TextInputType.emailAddress,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Full Name',
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
                                           ),
                                         ),
-                                        ListTile(
-                                          title: const Text('FONEPAY'),
-                                          leading: Radio<Remarks>(
-                                            value: Remarks.fonepay,
+                                      ),
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            width: 1,
+                                            color: Colors.brown.shade200,
                                           ),
                                         ),
-                                        ListTile(
-                                          title: TextFormField(
-                                            maxLength: 15,
-                                            readOnly:
-                                                salesOrder.payment.value !=
-                                                Remarks.others,
-                                            controller: salesOrder
-                                                .remarksController
-                                                .value,
-                                            onTap: () {
-                                              salesOrder.remarksController.value
-                                                  .clear();
-                                              salesOrder.payment(
-                                                Remarks.others,
-                                              );
-                                            },
-                                            keyboardType: TextInputType.text,
-                                            decoration: InputDecoration(
-                                              contentPadding:
-                                                  EdgeInsets.symmetric(
-                                                    horizontal: 15,
-                                                  ),
-                                              hintText: 'cash 200',
-                                              hintStyle: TextStyle(
-                                                fontStyle: FontStyle.italic,
+                                        child: TextField(
+                                          controller:
+                                              salesOrder.customerContact.value,
+                                          keyboardType:
+                                              TextInputType.emailAddress,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Contact No.',
+                                            contentPadding: EdgeInsets.all(15),
+                                            border: InputBorder.none,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                              // remarks
+                              if (!account.userRole.value.customer)
+                                Card(
+                                  child: Container(
+                                    padding: EdgeInsets.all(10),
+                                    width: 300,
+                                    child: RadioGroup<Remarks>(
+                                      groupValue: salesOrder.payment.value,
+                                      onChanged: (Remarks? value) {
+                                        salesOrder.payment(value);
+                                      },
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'REMARKS',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          ListTile(
+                                            title: const Text('CASH'),
+                                            leading: Radio<Remarks>(
+                                              value: Remarks.cash,
+                                            ),
+                                          ),
+                                          ListTile(
+                                            title: const Text('FONEPAY'),
+                                            leading: Radio<Remarks>(
+                                              value: Remarks.fonepay,
+                                            ),
+                                          ),
+                                          ListTile(
+                                            title: TextFormField(
+                                              maxLength: 15,
+                                              readOnly:
+                                                  salesOrder.payment.value !=
+                                                  Remarks.others,
+                                              controller: salesOrder
+                                                  .remarksController
+                                                  .value,
+                                              onTap: () {
+                                                salesOrder
+                                                    .remarksController
+                                                    .value
+                                                    .clear();
+                                                salesOrder.payment(
+                                                  Remarks.others,
+                                                );
+                                              },
+                                              keyboardType: TextInputType.text,
+                                              decoration: InputDecoration(
+                                                contentPadding:
+                                                    EdgeInsets.symmetric(
+                                                      horizontal: 15,
+                                                    ),
+                                                hintText: 'cash 200',
+                                                hintStyle: TextStyle(
+                                                  fontStyle: FontStyle.italic,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          leading: Radio<Remarks>(
-                                            value: Remarks.others,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // location
-                            Obx(
-                              () => Card(
-                                child: Container(
-                                  padding: EdgeInsets.all(10),
-                                  width: 300,
-                                  child: RadioGroup<Type>(
-                                    groupValue: salesOrder.type.value,
-                                    onChanged: (Type? value) {
-                                      salesOrder.type(value);
-                                      switch (value) {
-                                        case Type.lc:
-                                          salesOrder.typeController.value.text =
-                                              'lc';
-                                        case Type.delivery:
-                                          salesOrder.typeController.value.text =
-                                              'delivery';
-                                        default:
-                                          salesOrder.typeController.value.text =
-                                              'store';
-                                      }
-                                    },
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'LOCATION',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        ListTile(
-                                          title: const Text('STORE'),
-                                          leading: Radio<Type>(
-                                            value: Type.store,
-                                          ),
-                                        ),
-                                        // ListTile(
-                                        //   title: const Text('LAMACHOUR'),
-                                        //   leading: Radio<Type>(value: Type.lc),
-                                        // ),
-                                        if (account.userRole.value.admin ||
-                                            account.userRole.value.staff)
-                                          ListTile(
-                                            title: const Text('DELIVERY'),
-                                            leading: Radio<Type>(
-                                              value: Type.delivery,
+                                            leading: Radio<Remarks>(
+                                              value: Remarks.others,
                                             ),
                                           ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
 
-                            // action buttons
-                            Obx(
-                              () => salesOrder.processing.value
+                              // location
+                              if (!account.userRole.value.customer)
+                                Card(
+                                  child: Container(
+                                    padding: EdgeInsets.all(10),
+                                    width: 300,
+                                    child: RadioGroup<Type>(
+                                      groupValue: salesOrder.type.value,
+                                      onChanged: (Type? value) {
+                                        salesOrder.type(value);
+                                        switch (value) {
+                                          case Type.lc:
+                                            salesOrder
+                                                    .typeController
+                                                    .value
+                                                    .text =
+                                                'lc';
+                                          case Type.delivery:
+                                            salesOrder
+                                                    .typeController
+                                                    .value
+                                                    .text =
+                                                'delivery';
+                                          default:
+                                            salesOrder
+                                                    .typeController
+                                                    .value
+                                                    .text =
+                                                'store';
+                                        }
+                                      },
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'LOCATION',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          ListTile(
+                                            title: const Text('STORE'),
+                                            leading: Radio<Type>(
+                                              value: Type.store,
+                                            ),
+                                          ),
+                                          if (account.userRole.value.admin ||
+                                              account.userRole.value.staff)
+                                            ListTile(
+                                              title: const Text('DELIVERY'),
+                                              leading: Radio<Type>(
+                                                value: Type.delivery,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                              // action buttons
+                              salesOrder.processing.value
                                   ? Center(child: CircularProgressIndicator())
                                   : Wrap(
                                       spacing: 10,
-                                      // mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
+                                        // credit button
                                         if (account.userRole.value.admin ||
                                             account.userRole.value.staff)
                                           ElevatedButton(
                                             style: ElevatedButton.styleFrom(
-                                              // backgroundColor: Colors.green,
                                               padding: EdgeInsets.symmetric(
                                                 vertical: 15,
                                                 horizontal: 30,
@@ -855,9 +925,14 @@ class _SalesOrderState extends State<SalesOrder> {
                                             },
                                             child: Text(
                                               'CREDIT',
-                                              style: TextStyle(fontSize: 18,color: Colors.brown),
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                color: Colors.brown,
+                                              ),
                                             ),
                                           ),
+
+                                        // order confirmation button
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: Colors.brown,
@@ -867,76 +942,121 @@ class _SalesOrderState extends State<SalesOrder> {
                                             ),
                                           ),
                                           onPressed: () async {
-                                            await salesOrder
-                                                .confirmOrder(
-                                                  cart: cart.cart.value,
-                                                )
-                                                .then((response) async {
-                                                  if (loyalty
-                                                              .salesCustomer
-                                                              .value !=
-                                                          null &&
-                                                      cart
-                                                              .cart
-                                                              .value
-                                                              .discountAmount
-                                                              .value ==
-                                                          0.0) {
-                                                    // applying loyalty
-                                                    await loyalty
-                                                        .updateCustomerSalesPoint()
-                                                        .then((e) {
-                                                          ScaffoldMessenger.of(
-                                                            context,
-                                                          ).showSnackBar(
-                                                            SnackBar(
-                                                              content: const Text(
-                                                                'Yay! Order Completed!',
-                                                              ),
-                                                            ),
-                                                          );
-                                                        });
-                                                  } else {
+                                            if (account
+                                                .userRole
+                                                .value
+                                                .customer) {
+                                              // place customer order
+                                              await salesOrder
+                                                  .createCreditOrder(
+                                                    cart: cart.cart.value,
+                                                    custDetail: salesOrder
+                                                        .customerName
+                                                        .value
+                                                        .text,
+                                                    isCustomer: true,
+                                                  )
+                                                  .then((response) async {
                                                     ScaffoldMessenger.of(
                                                       context,
                                                     ).showSnackBar(
                                                       SnackBar(
                                                         content: const Text(
-                                                          'Yay! Order Completed!',
+                                                          'Yay! Order Placed!',
                                                         ),
                                                       ),
                                                     );
-                                                  }
-                                                  cart.clearCart();
-                                                })
-                                                .catchError((e) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        'Error! ${e.toString()}',
+
+                                                    cart.clearCart();
+                                                  })
+                                                  .catchError((e) {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Error! ${e.toString()}',
+                                                        ),
                                                       ),
-                                                    ),
-                                                  );
-                                                });
+                                                    );
+                                                  });
+                                            } else {
+                                              // place sales order
+                                              await salesOrder
+                                                  .confirmOrder(
+                                                    cart: cart.cart.value,
+                                                  )
+                                                  .then((response) async {
+                                                    if (loyalty
+                                                                .salesCustomer
+                                                                .value !=
+                                                            null &&
+                                                        cart
+                                                                .cart
+                                                                .value
+                                                                .discountAmount
+                                                                .value ==
+                                                            0.0) {
+                                                      // applying loyalty
+                                                      await loyalty
+                                                          .updateCustomerSalesPoint()
+                                                          .then((e) {
+                                                            ScaffoldMessenger.of(
+                                                              context,
+                                                            ).showSnackBar(
+                                                              SnackBar(
+                                                                content: const Text(
+                                                                  'Yay! Order Completed!',
+                                                                ),
+                                                              ),
+                                                            );
+                                                          });
+                                                    } else {
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: const Text(
+                                                            'Yay! Order Completed!',
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }
+                                                    cart.clearCart();
+                                                  })
+                                                  .catchError((e) {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Error! ${e.toString()}',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  });
+                                            }
                                           },
                                           child: Text(
-                                            'COMPLETE',
-                                            style: TextStyle(fontSize: 18,color: CupertinoColors.white),
+                                            account.userRole.value.customer
+                                                ? 'CONFIRM'
+                                                : 'COMPLETE',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              color: CupertinoColors.white,
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                            ),
-
-                            Obx(
-                              () => Text(
-                                (cart.cart.value.grossTotal * 1.13).toStringAsFixed(1),
-                                style: TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
+                              if (!account.userRole.value.customer)
+                                Text(
+                                  (cart.cart.value.grossTotal * 1.13)
+                                      .toStringAsFixed(1),
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -951,7 +1071,7 @@ class _SalesOrderState extends State<SalesOrder> {
   }
 
   // bottomsheet for credit information
-  displayBottomSheet({required models_cart.Cart cart}) {
+  displayBottomSheet({required Cart cart}) {
     final formKey = GlobalKey<FormState>();
     Rx<TextEditingController> custDetails = TextEditingController().obs;
 
@@ -1029,6 +1149,7 @@ class _SalesOrderState extends State<SalesOrder> {
                             ),
                             onPressed: () async {
                               if (formKey.currentState!.validate()) {
+                                // create credit sales order
                                 await orderController
                                     .createCreditOrder(
                                       cart: cart,

@@ -9,7 +9,7 @@ enum Filter {
   nameDesc,
 }
 
-enum Remarks { cash, fonepay, credit, others }
+enum Remarks { cash, fonepay, credit, customer, others }
 
 enum Type { store, lc, delivery }
 
@@ -20,6 +20,7 @@ enum HomeState {
   inventoryReport,
   history,
   salesOrders,
+  creditSalesOrders,
   purchaseOrders,
   analytics,
   podHistory,

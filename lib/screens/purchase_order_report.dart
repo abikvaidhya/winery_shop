@@ -129,7 +129,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
             : [],
       ),
       body: ResponsiveBuilder(
-        builder: (context,screen) {
+        builder: (context, screen) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15.0),
             child: Obx(
@@ -140,6 +140,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
+                      spacing: 10,
                       children: [
                         // header
                         Obx(
@@ -149,7 +150,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               purchaseOrder.dateSelected.value
                                   ? Expanded(
                                       child: Text(
-                                        (purchaseOrder.selectedDateRange.value.start
+                                        (purchaseOrder
+                                                .selectedDateRange
+                                                .value
+                                                .start
                                                 .isAtSameMomentAs(
                                                   purchaseOrder
                                                       .selectedDateRange
@@ -163,7 +167,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     )
-                                  : Text('Summary', style: TextStyle(fontSize: 18)),
+                                  : Text(
+                                      'Summary',
+                                      style: TextStyle(fontSize: 18),
+                                    ),
                             ],
                           ),
                         ),
@@ -174,95 +181,91 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                           children: [
                             purchaseOrder.loading.value
                                 ? ReportHeaderTileShimmer()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.all(10),
-                                    height: 130,
-                                    width: 200,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Day(s)'),
-                                        Text(
-                                          (purchaseOrder.dateSelected.value)
-                                              ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
-                                              : '1',
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.all(10),
-                                    height: 130,
-                                    width: 200,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Net Purchase'),
-                                        Text(
-                                          'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
-                                        ),
-                                      ],
+                                : Card(
+                                    margin: EdgeInsets.symmetric(horizontal: 5),
+                                    color: Colors.brown.shade100,
+                                    child: SizedBox(
+                                      height: 100,
+                                      width: 200,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 10,
+                                        children: [
+                                          Text('Day(s)'),
+                                          Text(
+                                            (purchaseOrder.dateSelected.value)
+                                                ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
+                                                : '1',
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                             purchaseOrder.loading.value
                                 ? ReportHeaderTileShimmer()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.all(10),
-                                    height: 130,
-                                    width: 200,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
-                                    ),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Items Bought'),
-                                        Text(
-                                          '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
-                                        ),
-                                      ],
+                                : Card(
+                                    margin: EdgeInsets.symmetric(horizontal: 5),
+                                    color: Colors.brown.shade100,
+                                    child: SizedBox(
+                                      height: 100,
+                                      width: 200,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 10,
+                                        children: [
+                                          Text('Net Purchase'),
+                                          Text(
+                                            'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                             purchaseOrder.loading.value
                                 ? ReportHeaderTileShimmer()
-                                : Container(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    margin: EdgeInsets.all(10),
-                                    height: 130,
-                                    width: 200,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Colors.brown),
+                                : Card(
+                                    margin: EdgeInsets.symmetric(horizontal: 5),
+                                    color: Colors.brown.shade100,
+                                    child: SizedBox(
+                                      height: 100,
+                                      width: 200,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 10,
+                                        children: [
+                                          Text('Total Items Bought'),
+                                          Text(
+                                            '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('Total Purchase Count'),
-                                        Text(
-                                          purchaseOrder
-                                              .filteredPurchaseOrders
-                                              .length
-                                              .toString(),
-                                        ),
-                                      ],
+                                  ),
+                            purchaseOrder.loading.value
+                                ? ReportHeaderTileShimmer()
+                                : Card(
+                                    margin: EdgeInsets.symmetric(horizontal: 5),
+                                    color: Colors.brown.shade100,
+                                    child: SizedBox(
+                                      height: 100,
+                                      width: 200,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        spacing: 10,
+                                        children: [
+                                          Text('Total Purchase Count'),
+                                          Text(
+                                            purchaseOrder
+                                                .filteredPurchaseOrders
+                                                .length
+                                                .toString(),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                           ],
@@ -277,7 +280,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                         spacing: 10,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(' Purchase Orders', style: TextStyle(fontSize: 18)),
+                          Text(
+                            ' Purchase Orders',
+                            style: TextStyle(fontSize: 18),
+                          ),
 
                           // vendor chips
                           if (!widget.isLamachour &&
@@ -295,12 +301,17 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                             label: Text(vendor),
                                             selected:
                                                 vendor ==
-                                                purchaseOrder.selectedVendor.value,
+                                                purchaseOrder
+                                                    .selectedVendor
+                                                    .value,
                                             onSelected: (v) {
-                                              purchaseOrder.selectedVendor(vendor);
-                                              purchaseOrder.filterPurchaseOrderList(
-                                                add: v,
+                                              purchaseOrder.selectedVendor(
+                                                vendor,
                                               );
+                                              purchaseOrder
+                                                  .filterPurchaseOrderList(
+                                                    add: v,
+                                                  );
                                             },
                                           ),
                                   ),
@@ -315,28 +326,35 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   shrinkWrap: true,
                                   separatorBuilder:
                                       (BuildContext context, int index) {
-                                        return Divider(indent: 20, endIndent: 30);
+                                        return Divider(
+                                          indent: 20,
+                                          endIndent: 30,
+                                        );
                                       },
                                   itemCount: 7,
-                                  itemBuilder: (BuildContext context, int index) =>
-                                      ListTileShimmer(),
+                                  itemBuilder:
+                                      (BuildContext context, int index) =>
+                                          ListTileShimmer(),
                                 )
                               : ListView.separated(
                                   physics: NeverScrollableScrollPhysics(),
                                   padding: EdgeInsets.only(bottom: 20),
-                                  itemCount:
-                                      purchaseOrder.filteredPurchaseOrders.length,
+                                  itemCount: purchaseOrder
+                                      .filteredPurchaseOrders
+                                      .length,
                                   shrinkWrap: true,
                                   itemBuilder: (BuildContext context, int index) {
                                     return ListTile(
                                       onTap: () => Get.to(
-                                        () => screen_purchase_order.PurchaseOrder(
-                                          purchaseOrder: purchaseOrder
-                                              .filteredPurchaseOrders[index],
-                                          isLamachour: widget.isLamachour,
-                                        ),
+                                        () =>
+                                            screen_purchase_order.PurchaseOrder(
+                                              purchaseOrder: purchaseOrder
+                                                  .filteredPurchaseOrders[index],
+                                              isLamachour: widget.isLamachour,
+                                            ),
                                       ),
-                                      leading: (widget.isLamachour || widget.isPods)
+                                      leading:
+                                          (widget.isLamachour || widget.isPods)
                                           ? null
                                           : (purchaseOrder
                                                 .filteredPurchaseOrders[index]
@@ -385,7 +403,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   },
                                   separatorBuilder:
                                       (BuildContext context, int index) {
-                                        return Divider(indent: 20, endIndent: 30);
+                                        return Divider(
+                                          indent: 20,
+                                          endIndent: 30,
+                                        );
                                       },
                                 ),
                         ],
@@ -397,7 +418,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
               ),
             ),
           );
-        }
+        },
       ),
     );
   }

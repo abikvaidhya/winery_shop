@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/models/cart.dart';
@@ -39,239 +40,325 @@ class _CreditState extends State<Credit> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Credit'),
-        actions: [
-          IconButton(icon: Icon(Icons.add), onPressed: _displayBottomSheet),
-        ],
-      ),
-      bottomNavigationBar: // save credit
-      (!_credit.creditOrder.value.paid)
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: 10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 10,
-                children: [
-                  Obx(
-                    () => (_credit.processing.value)
-                        ? Center(child: CircularProgressIndicator())
-                        : ElevatedButton(
-                            onPressed: () {
-                              _credit
-                                  .updateCredit()
-                                  .then((response) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: const Text(
-                                          'Credit order updated!',
-                                        ),
-                                      ),
-                                    );
-                                    Get.back();
-                                  })
-                                  .catchError((e) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Error! ${e.toString()}'),
-                                      ),
-                                    );
-                                  });
-                            },
-                            child: Row(
-                              spacing: 10,
-                              children: [
-                                Icon(Icons.save),
-                                Text('Save', style: TextStyle()),
-                              ],
-                            ),
-                          ),
+      body: Stack(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Card(
+                  elevation: 10,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
                   ),
-
-                  // migrate credit to sales order
-                  Obx(
-                    () => (_salesOrder.processing.value)
-                        ? Center(child: CircularProgressIndicator())
-                        : ElevatedButton(
-                            onPressed: _confirmSalesOrder,
-                            child: Row(
-                              spacing: 10,
+                  margin: EdgeInsets.all(10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Obx(
+                      () => Column(
+                        spacing: 20,
+                        children: [
+                          // header
+                          Obx(
+                            () => Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(Icons.done_all, color: Colors.green),
+                                Row(
+                                  spacing: 20,
+                                  children: [
+                                    IconButton(
+                                      onPressed: Get.back,
+                                      icon: Icon(CupertinoIcons.back),
+                                    ),
+                                    Text(
+                                      'Credited to: ${_credit.creditOrder.value.customerDetail}',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                                 Text(
-                                  'Complete Order',
-                                  style: TextStyle(color: Colors.green),
+                                  'Total products: ${_credit.creditOrder.value.products.length} (${_credit.totalItem})',
+                                  style: TextStyle(fontSize: 20),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.add),
+                                  onPressed: _displayBottomSheet,
                                 ),
                               ],
                             ),
                           ),
+
+                          ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: _credit.products.length,
+                            physics: AlwaysScrollableScrollPhysics(),
+                            itemBuilder: (BuildContext context, int index) {
+                              return Obx(
+                                () => ListTile(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  style: ListTileStyle.list,
+                                  minVerticalPadding: 20,
+                                  tileColor: Colors.brown.shade100,
+                                  leading: IconButton(
+                                    onPressed: () =>
+                                        _credit.removeProduct(index: index),
+                                    icon: Icon(
+                                      Icons.delete,
+                                      color: Colors.red.shade400,
+                                    ),
+                                  ),
+                                  title: Text(
+                                    _credit.products[index].name,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${_credit.products[index].mrp} per unit',
+                                  ),
+                                  trailing: Wrap(
+                                    alignment: WrapAlignment.center,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      IconButton(
+                                        onPressed: () {
+                                          _credit.products[index].qty++;
+                                          _credit.summarize();
+                                        },
+                                        icon: Icon(
+                                          Icons.add_circle_outline_outlined,
+                                        ),
+                                      ),
+                                      Obx(
+                                        () => Text(
+                                          _credit.products[index].qty
+                                              .toString(),
+                                          style: TextStyle(fontSize: 16),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          if (_credit.products[index].qty >
+                                              1) {
+                                            _credit.products[index].qty--;
+                                            _credit.summarize();
+                                          }
+                                        },
+                                        icon: Icon(
+                                          Icons.remove_circle_outline,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                            separatorBuilder:
+                                (BuildContext context, int index) =>
+                                    SizedBox(height: 20),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
-            )
-          : null,
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Column(
-              spacing: 10,
-              children: [
-                // header
-                Obx(
-                  () => Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+              Card(
+                elevation: 10,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                margin: EdgeInsets.all(10),
+                child: Container(
+                  padding: const EdgeInsets.all(20.0),
+                  width: 400,
+                  child: Column(
+                    spacing: 20,
                     children: [
-                      Text(
-                        'Credited to: ${_credit.creditOrder.value.customerDetail}',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total amount',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                          Obx(
+                            () => Text(
+                              'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // remarks/payment section
+                      Expanded(
+                        child: Expanded(
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.end,
+                            spacing: 20,
+                            children: [
+                              Obx(
+                                () => RadioGroup<Remarks>(
+                                  groupValue: _salesOrder.payment.value,
+                                  onChanged: (Remarks? value) {
+                                    _salesOrder.payment(value);
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Remarks',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      ListTile(
+                                        title: const Text('Cash'),
+                                        leading: Radio<Remarks>(
+                                          value: Remarks.cash,
+                                        ),
+                                      ),
+                                      ListTile(
+                                        title: const Text('FonePay'),
+                                        leading: Radio<Remarks>(
+                                          value: Remarks.fonepay,
+                                        ),
+                                      ),
+                                      ListTile(
+                                        title: TextFormField(
+                                          maxLength: 15,
+                                          readOnly:
+                                              _salesOrder.payment.value !=
+                                              Remarks.others,
+                                          controller: _salesOrder
+                                              .remarksController
+                                              .value,
+                                          onTap: () {
+                                            _salesOrder
+                                                .remarksController
+                                                .value
+                                                .clear();
+                                            _salesOrder.payment(
+                                              Remarks.others,
+                                            );
+                                          },
+                                          keyboardType: TextInputType.text,
+                                          decoration: InputDecoration(
+                                            contentPadding:
+                                                EdgeInsets.symmetric(
+                                                  horizontal: 15,
+                                                ),
+                                            hintText: 'cash 200',
+                                            hintStyle: TextStyle(
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                        ),
+                                        leading: Radio<Remarks>(
+                                          value: Remarks.others,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Text(
-                        'Total products: ${_credit.creditOrder.value.products.length} (${_credit.totalItem})',
-                        style: TextStyle(fontSize: 20),
-                      ),
+
+                      Spacer(),
+
+                      // save credit
+                      if (!_credit.creditOrder.value.paid)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: 10,
+                          children: [
+                            Obx(
+                              () => (_credit.processing.value)
+                                  ? Center(child: CircularProgressIndicator())
+                                  : ElevatedButton(
+                                      onPressed: () {
+                                        _credit
+                                            .updateCredit()
+                                            .then((response) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: const Text(
+                                                    'Credit order updated!',
+                                                  ),
+                                                ),
+                                              );
+                                              Get.back();
+                                            })
+                                            .catchError((e) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Error! ${e.toString()}',
+                                                  ),
+                                                ),
+                                              );
+                                            });
+                                      },
+                                      child: Row(
+                                        spacing: 10,
+                                        children: [
+                                          Icon(Icons.save),
+                                          Text('Save', style: TextStyle()),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+
+                            // migrate credit to sales order
+                            Obx(
+                              () => (_salesOrder.processing.value)
+                                  ? Center(child: CircularProgressIndicator())
+                                  : ElevatedButton(
+                                      onPressed: _confirmSalesOrder,
+                                      child: Row(
+                                        spacing: 10,
+                                        children: [
+                                          Icon(
+                                            Icons.done_all,
+                                            color: Colors.green,
+                                          ),
+                                          Text(
+                                            'Complete Order',
+                                            style: TextStyle(
+                                              color: Colors.green,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
-
-                // credit order items
-                Expanded(
-                  flex: 2,
-                  child: Obx(
-                    () => ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: _credit.products.length,
-                      physics: AlwaysScrollableScrollPhysics(),
-                      itemBuilder: (BuildContext context, int index) {
-                        return Obx(
-                          () => ListTile(
-                            leading: IconButton(
-                              onPressed: () =>
-                                  _credit.removeProduct(index: index),
-                              icon: Icon(Icons.delete),
-                            ),
-                            title: Text(_credit.products[index].name),
-                            subtitle: Text('x ${_credit.products[index].qty}'),
-                            trailing: Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                IconButton(
-                                  onPressed: () {
-                                    _credit.products[index].qty++;
-                                    _credit.summarize();
-                                  },
-                                  icon: Icon(Icons.add_circle_outline_outlined),
-                                ),
-                                Obx(
-                                  () => Text(
-                                    _credit.products[index].qty.toString(),
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () {
-                                    if (_credit.products[index].qty > 1) {
-                                      _credit.products[index].qty--;
-                                      _credit.summarize();
-                                    }
-                                  },
-                                  icon: Icon(Icons.remove_circle_outline),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-
-                Row(
-                  children: [
-                    Text('Total amount: ', style: TextStyle(fontSize: 20)),
-                    Obx(
-                      () => Text(
-                        'Rs. ${_credit.creditOrder.value.netTotal.toStringAsFixed(2)}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20,
-                        ),
-                      ),
-                    ),
-                    Text('/-', style: TextStyle(fontSize: 20)),
-                  ],
-                ),
-
-                // remarks/payment section
-                Expanded(
-                  child: Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.end,
-                      spacing: 20,
-                      children: [
-                        Obx(
-                          () => RadioGroup<Remarks>(
-                            groupValue: _salesOrder.payment.value,
-                            onChanged: (Remarks? value) {
-                              _salesOrder.payment(value);
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Remarks', style: TextStyle(fontSize: 18)),
-                                ListTile(
-                                  title: const Text('Cash'),
-                                  leading: Radio<Remarks>(value: Remarks.cash),
-                                ),
-                                ListTile(
-                                  title: const Text('FonePay'),
-                                  leading: Radio<Remarks>(
-                                    value: Remarks.fonepay,
-                                  ),
-                                ),
-                                ListTile(
-                                  title: TextFormField(
-                                    maxLength: 15,
-                                    readOnly:
-                                        _salesOrder.payment.value !=
-                                        Remarks.others,
-                                    controller:
-                                        _salesOrder.remarksController.value,
-                                    onTap: () {
-                                      _salesOrder.remarksController.value
-                                          .clear();
-                                      _salesOrder.payment(Remarks.others);
-                                    },
-                                    keyboardType: TextInputType.text,
-                                    decoration: InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 15,
-                                      ),
-                                      hintText: 'cash 200',
-                                      hintStyle: TextStyle(
-                                        fontStyle: FontStyle.italic,
-                                      ),
-                                    ),
-                                  ),
-                                  leading: Radio<Remarks>(
-                                    value: Remarks.others,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 20),
-              ],
-            ),
+              ),
+            ],
           ),
           if (_credit.creditOrder.value.paid)
             Container(

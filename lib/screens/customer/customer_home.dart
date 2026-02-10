@@ -15,8 +15,6 @@ class CustomerHome extends StatefulWidget {
 
 class _CustomerHomeState extends State<CustomerHome> {
   final searchKey = GlobalKey<FormState>();
-
-  // final sb = SB.instance.supabase.client; // supabase instance
   controller_home.Home home = Get.put(
     controller_home.Home(),
   ); // home controller
