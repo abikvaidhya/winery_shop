@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/models/purchase_order.dart';
 import 'package:winery_shop/screens/components/loading_animations.dart';
@@ -36,6 +37,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
     controller_purchase_order.PurchaseOrder(),
   );
   Inventory inventory = Get.find<Inventory>();
+  Account account = Get.find<Account>();
   controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
 
   bool isWO = false;
@@ -146,219 +148,258 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               spacing: 20,
                               children: [
                                 // vendor
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Colors.brown),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      (widget.purchaseOrder == null)
-                                          ? DropdownButtonHideUnderline(
-                                              child: Obx(
-                                                () => DropdownButton(
-                                                  focusColor:
-                                                      Colors.transparent,
-                                                  value:
-                                                      purchaseOrder
-                                                          .purchaseOrder
-                                                          .value
-                                                          .dealer
-                                                          .isEmpty
-                                                      ? null
-                                                      : purchaseOrder
+                                Row(
+                                  children: [
+                                    // if (account.isMobile.value)
+                                    IconButton(
+                                      onPressed: Get.back,
+                                      icon: Icon(CupertinoIcons.back),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        padding: widget.purchaseOrder == null
+                                            ? null
+                                            : EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                              ),
+                                        decoration: widget.purchaseOrder == null
+                                            ? BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                  color: Colors.brown,
+                                                ),
+                                              )
+                                            : null,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            (widget.purchaseOrder == null)
+                                                ? DropdownButtonHideUnderline(
+                                                    child: Obx(
+                                                      () => DropdownButton(
+                                                        focusColor:
+                                                            Colors.transparent,
+                                                        value:
+                                                            purchaseOrder
+                                                                .purchaseOrder
+                                                                .value
+                                                                .dealer
+                                                                .isEmpty
+                                                            ? null
+                                                            : purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .value
+                                                                  .dealer,
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                              horizontal: 15,
+                                                            ),
+                                                        isExpanded: true,
+                                                        hint: Text(
+                                                          'Select vendor',
+                                                          style: TextStyle(
+                                                            fontStyle: FontStyle
+                                                                .italic,
+                                                          ),
+                                                        ),
+                                                        icon: const Icon(
+                                                          Icons
+                                                              .keyboard_arrow_down,
+                                                        ),
+                                                        items: dealer
+                                                            .filteredDealers
+                                                            .map((
+                                                              Dealer dealer,
+                                                            ) {
+                                                              return DropdownMenuItem(
+                                                                value:
+                                                                    dealer.name,
+                                                                child: Text(
+                                                                  dealer.name,
+                                                                ),
+                                                              );
+                                                            })
+                                                            .toList(),
+                                                        onChanged: (String? newValue) async {
+                                                          purchaseOrder
+                                                              .purchaseOrder
+                                                              .value = model_purchase_order.PurchaseOrder(
+                                                            netTotal: 0.0,
+                                                            grossTotal: 0.0,
+                                                            discount: 0.0,
+                                                            discountAmount: 0.0,
+                                                            vat: 0.0,
+                                                            roundOff: 0.0,
+                                                            billNumber: '',
+                                                            dealer: '',
+                                                            items:
+                                                                <
+                                                                  model_purchase_order.PurchaseOrderProduct
+                                                                >[],
+                                                            cheque: '',
+                                                            createdAt:
+                                                                DateTime.now(),
+                                                            paid: false,
+                                                            paymentDate:
+                                                                DateTime.now(),
+                                                            chequed: false,
+                                                          );
+
+                                                          purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .value
+                                                                  .dealer =
+                                                              newValue!;
+                                                          debugPrint(
+                                                            '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
+                                                          );
+
+                                                          purchaseOrder
+                                                              .purchaseOrder
+                                                              .refresh();
+
+                                                          inventory
+                                                              .selectedDealer = dealer
+                                                              .filteredDealers
+                                                              .firstWhere(
+                                                                (d) =>
+                                                                    d.name
+                                                                        .toLowerCase() ==
+                                                                    purchaseOrder
+                                                                        .purchaseOrder
+                                                                        .value
+                                                                        .dealer
+                                                                        .toLowerCase(),
+                                                              )
+                                                              .obs;
+
+                                                          await inventory
+                                                              .fetchProducts();
+
+                                                          // set WO value for the selected dealer
+                                                          isWO =
+                                                              inventory
+                                                                      .selectedDealer
+                                                                      .value!
+                                                                      .type ==
+                                                                  'pods' ||
+                                                              inventory
+                                                                      .selectedDealer
+                                                                      .value!
+                                                                      .type ==
+                                                                  'snacks';
+                                                        },
+                                                      ),
+                                                    ),
+                                                  )
+                                                : Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        purchaseOrder
                                                             .purchaseOrder
                                                             .value
                                                             .dealer,
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: 15,
-                                                  ),
-                                                  isExpanded: true,
-                                                  hint: Text(
-                                                    'Select vendor',
-                                                    style: TextStyle(
-                                                      fontStyle:
-                                                          FontStyle.italic,
-                                                    ),
-                                                  ),
-                                                  icon: const Icon(
-                                                    Icons.keyboard_arrow_down,
-                                                  ),
-                                                  items: dealer.filteredDealers
-                                                      .map((Dealer dealer) {
-                                                        return DropdownMenuItem(
-                                                          value: dealer.name,
-                                                          child: Text(
-                                                            dealer.name,
-                                                          ),
-                                                        );
-                                                      })
-                                                      .toList(),
-                                                  onChanged: (String? newValue) async {
-                                                    purchaseOrder
-                                                            .purchaseOrder
-                                                            .value =
-                                                        model_purchase_order.PurchaseOrder(
-                                                          netTotal: 0.0,
-                                                          grossTotal: 0.0,
-                                                          discount: 0.0,
-                                                          discountAmount: 0.0,
-                                                          vat: 0.0,
-                                                          roundOff: 0.0,
-                                                          billNumber: '',
-                                                          dealer: '',
-                                                          items:
-                                                              <
-                                                                model_purchase_order.PurchaseOrderProduct
-                                                              >[],
-                                                          cheque: '',
-                                                          createdAt:
-                                                              DateTime.now(),
-                                                          paid: false,
-                                                          paymentDate:
-                                                              DateTime.now(),
-                                                          chequed: false,
-                                                        );
-
-                                                    purchaseOrder
-                                                            .purchaseOrder
-                                                            .value
-                                                            .dealer =
-                                                        newValue!;
-                                                    debugPrint(
-                                                      '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
-                                                    );
-
-                                                    purchaseOrder.purchaseOrder
-                                                        .refresh();
-
-                                                    inventory
-                                                        .selectedDealer = dealer
-                                                        .filteredDealers
-                                                        .firstWhere(
-                                                          (d) =>
-                                                              d.name
-                                                                  .toLowerCase() ==
-                                                              purchaseOrder
-                                                                  .purchaseOrder
-                                                                  .value
-                                                                  .dealer
-                                                                  .toLowerCase(),
-                                                        )
-                                                        .obs;
-
-                                                    await inventory
-                                                        .fetchProducts();
-
-                                                    // set WO value for the selected dealer
-                                                    isWO =
-                                                        inventory
-                                                                .selectedDealer
-                                                                .value!
-                                                                .type ==
-                                                            'pods' ||
-                                                        inventory
-                                                                .selectedDealer
-                                                                .value!
-                                                                .type ==
-                                                            'snacks';
-                                                  },
-                                                ),
-                                              ),
-                                            )
-                                          : Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  purchaseOrder
-                                                      .purchaseOrder
-                                                      .value
-                                                      .dealer,
-                                                  style: TextStyle(
-                                                    fontSize: 22,
-                                                  ),
-                                                ),
-                                                if (!purchaseOrder
-                                                    .purchaseOrder
-                                                    .value
-                                                    .paid)
-                                                  (purchaseOrder
-                                                          .processing
-                                                          .value)
-                                                      ? ReportChipsShimmer()
-                                                      : Row(
+                                                        style: TextStyle(
+                                                          fontSize: 22,
+                                                        ),
+                                                      ),
+                                                      if (!purchaseOrder
+                                                          .purchaseOrder
+                                                          .value
+                                                          .paid)
+                                                        (purchaseOrder
+                                                                .processing
+                                                                .value)
+                                                            ? ReportChipsShimmer()
+                                                            : Row(
+                                                                children: [
+                                                                  Checkbox(
+                                                                    value: purchaseOrder
+                                                                        .purchaseOrder
+                                                                        .value
+                                                                        .chequed,
+                                                                    onChanged:
+                                                                        (
+                                                                          bool?
+                                                                          value,
+                                                                        ) async {
+                                                                          debugPrint(
+                                                                            '>> changing purchase order chequed status to $value ',
+                                                                          );
+                                                                          await purchaseOrder
+                                                                              .updatePurchaseOrderStatus(
+                                                                                status:
+                                                                                    value ??
+                                                                                    false,
+                                                                              )
+                                                                              .then(
+                                                                                (
+                                                                                  e,
+                                                                                ) {
+                                                                                  ScaffoldMessenger.of(
+                                                                                    context,
+                                                                                  ).showSnackBar(
+                                                                                    SnackBar(
+                                                                                      content: Text(
+                                                                                        'Order summary updated!',
+                                                                                      ),
+                                                                                    ),
+                                                                                  );
+                                                                                },
+                                                                              )
+                                                                              .catchError((
+                                                                                e,
+                                                                              ) {
+                                                                                ScaffoldMessenger.of(
+                                                                                  context,
+                                                                                ).showSnackBar(
+                                                                                  SnackBar(
+                                                                                    content: const Text(
+                                                                                      'Error updating summary!',
+                                                                                    ),
+                                                                                  ),
+                                                                                );
+                                                                              });
+                                                                        },
+                                                                  ),
+                                                                  Text(
+                                                                    'Cheque submitted',
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                      if (widget
+                                                          .purchaseOrder!
+                                                          .paid)
+                                                        Row(
+                                                          spacing: 10,
                                                           children: [
-                                                            Checkbox(
-                                                              value: purchaseOrder
-                                                                  .purchaseOrder
-                                                                  .value
-                                                                  .chequed,
-                                                              onChanged: (bool? value) async {
-                                                                debugPrint(
-                                                                  '>> changing purchase order chequed status to $value ',
-                                                                );
-                                                                await purchaseOrder
-                                                                    .updatePurchaseOrderStatus(
-                                                                      status:
-                                                                          value ??
-                                                                          false,
-                                                                    )
-                                                                    .then((e) {
-                                                                      ScaffoldMessenger.of(
-                                                                        context,
-                                                                      ).showSnackBar(
-                                                                        SnackBar(
-                                                                          content: Text(
-                                                                            'Order summary updated!',
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    })
-                                                                    .catchError((
-                                                                      e,
-                                                                    ) {
-                                                                      ScaffoldMessenger.of(
-                                                                        context,
-                                                                      ).showSnackBar(
-                                                                        SnackBar(
-                                                                          content: const Text(
-                                                                            'Error updating summary!',
-                                                                          ),
-                                                                        ),
-                                                                      );
-                                                                    });
-                                                              },
+                                                            Icon(
+                                                              Icons.done_all,
+                                                              color:
+                                                                  Colors.green,
                                                             ),
                                                             Text(
-                                                              'Cheque submitted',
+                                                              'Paid',
+                                                              style: TextStyle(
+                                                                fontSize: 22,
+                                                                color: Colors
+                                                                    .green,
+                                                              ),
                                                             ),
                                                           ],
                                                         ),
-                                                if (widget.purchaseOrder!.paid)
-                                                  Row(
-                                                    spacing: 10,
-                                                    children: [
-                                                      Icon(
-                                                        Icons.done_all,
-                                                        color: Colors.green,
-                                                      ),
-                                                      Text(
-                                                        'Paid',
-                                                        style: TextStyle(
-                                                          fontSize: 22,
-                                                          color: Colors.green,
-                                                        ),
-                                                      ),
                                                     ],
                                                   ),
-                                              ],
-                                            ),
-                                    ],
-                                  ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
 
                                 // product detail labels
@@ -749,8 +790,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 purchaseOrder.cheque.value,
                                             textInputAction:
                                                 TextInputAction.next,
-                                            readOnly:
-                                                widget.purchaseOrder != null,
+                                            readOnly: purchaseOrder
+                                                .purchaseOrder
+                                                .value
+                                                .chequed,
                                             decoration: InputDecoration(
                                               labelText: 'Cheque Number',
                                               hintText: '0189',

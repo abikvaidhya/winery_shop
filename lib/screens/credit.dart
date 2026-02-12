@@ -2,12 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/models/cart.dart';
+import '../controllers/account.dart' as controller_account;
 import '../controllers/inventory.dart';
 import '../misc/enums.dart';
 import '../models/sales_order.dart';
 import '../models/product.dart' as model_product;
 import '../controllers/credit.dart' as controller_credit;
 import '../controllers/sales_order.dart' as controller_sales_order;
+import 'components/pop_up_components.dart';
 
 class Credit extends StatefulWidget {
   const Credit({super.key, required this.creditOrder});
@@ -19,6 +21,7 @@ class Credit extends StatefulWidget {
 }
 
 class _CreditState extends State<Credit> {
+  controller_account.Account account = Get.find<controller_account.Account>();
   final controller_credit.Credit _credit = Get.put(controller_credit.Credit());
   final Inventory inventory = Get.find<Inventory>();
   final controller_sales_order.SalesOrder _salesOrder =
@@ -186,9 +189,21 @@ class _CreditState extends State<Credit> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Total amount',
-                            style: TextStyle(fontSize: 18),
+
+                          Row(
+                            spacing: 20,
+                            children: [
+                              // QR
+                              if (!account.userRole.value.customer)
+                                IconButton(
+                                  onPressed: PopUpComponents().showQR,
+                                  icon: Icon(Icons.qr_code),
+                                ),
+                              Text(
+                                'Total amount',
+                                style: TextStyle(fontSize: 18),
+                              ),
+                            ],
                           ),
                           Obx(
                             () => Text(

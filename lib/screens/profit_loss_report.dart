@@ -76,6 +76,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
             children: [
               // header
               Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Obx(
                     () => Row(
@@ -136,6 +137,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                       ],
                     ),
                   ),
+
                   Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 20,runSpacing: 20,

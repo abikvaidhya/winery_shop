@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/screens/components/category_chips.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
@@ -19,6 +20,7 @@ class InventoryReport extends StatefulWidget {
 
 class _InventoryReportState extends State<InventoryReport> {
   Inventory inventory = Get.find<Inventory>();
+  Account account = Get.find<Account>();
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
   Categories categories = Get.find<Categories>();
 
@@ -171,11 +173,24 @@ class _InventoryReportState extends State<InventoryReport> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Obx(
-                  () => Text(
-                    'Inventory Report (${inventory.filteredList.length})',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-                  ),
+                Row(
+                  spacing: 20,
+                  children: [
+                    if(account.isMobile.value)
+                    IconButton(
+                      onPressed: Get.back,
+                      icon: Icon(CupertinoIcons.back),
+                    ),
+                    Obx(
+                      () => Text(
+                        'Inventory Report (${inventory.filteredList.length})',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 IconButton(
                   onPressed: () => productDetail(),
