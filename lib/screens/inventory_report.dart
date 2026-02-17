@@ -38,126 +38,6 @@ class _InventoryReportState extends State<InventoryReport> {
     Get.delete<controller_dealer.Dealer>();
   }
 
-  // _showSortSheet() {
-  //   Get.bottomSheet(
-  //     backgroundColor: CupertinoColors.white,
-  //     SizedBox(
-  //       height: 300,
-  //       child: Column(
-  //         spacing: 10,
-  //         children: [
-  //           SizedBox.shrink(),
-  //           Text('Sort by', style: TextStyle(fontSize: 18)),
-  //           Expanded(
-  //             child: ListView(
-  //               padding: EdgeInsets.symmetric(horizontal: 15),
-  //               children: [
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.stockAsc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.stockAsc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('QTY ascendant'),
-  //                     trailing: Icon(CupertinoIcons.down_arrow),
-  //                   ),
-  //                 ),
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.stockDesc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.stockDesc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('QTY descendant'),
-  //                     trailing: Icon(CupertinoIcons.up_arrow),
-  //                   ),
-  //                 ),
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.mrpAsc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.mrpAsc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('MRP ascendant'),
-  //                     trailing: Icon(CupertinoIcons.down_arrow),
-  //                   ),
-  //                 ),
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.mrpDesc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.mrpDesc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('MRP descendant'),
-  //                     trailing: Icon(CupertinoIcons.up_arrow),
-  //                   ),
-  //                 ),
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.retailAsc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.retailAsc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('Retail ascendant'),
-  //                     trailing: Icon(CupertinoIcons.down_arrow),
-  //                   ),
-  //                 ),
-  //                 Obx(
-  //                   () => ListTile(
-  //                     onTap: () {
-  //                       inventory.filterBy(Filter.retailDesc);
-  //                       inventory.sortList();
-  //                     },
-  //                     leading: Icon(
-  //                       (inventory.filterBy.value != Filter.retailDesc)
-  //                           ? CupertinoIcons.square
-  //                           : CupertinoIcons.checkmark_square,
-  //                     ),
-  //                     title: Text('Retail descendant'),
-  //                     trailing: Icon(CupertinoIcons.up_arrow),
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //     isDismissible: true,
-  //     shape: RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.only(
-  //         topLeft: Radius.circular(20),
-  //         topRight: Radius.circular(20),
-  //       ),
-  //     ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -176,11 +56,11 @@ class _InventoryReportState extends State<InventoryReport> {
                 Row(
                   spacing: 20,
                   children: [
-                    if(account.isMobile.value)
-                    IconButton(
-                      onPressed: Get.back,
-                      icon: Icon(CupertinoIcons.back),
-                    ),
+                    if (account.isMobile.value)
+                      IconButton(
+                        onPressed: Get.back,
+                        icon: Icon(CupertinoIcons.back),
+                      ),
                     Obx(
                       () => Text(
                         'Inventory Report (${inventory.filteredList.length})',
@@ -864,6 +744,7 @@ class _InventoryReportState extends State<InventoryReport> {
                                               inventory.mrp.value.text,
                                             ),
                                             includeVat: includeVat.value,
+                                            unitConversion:1,
                                           ),
                                         )
                                         .then((e) {
@@ -950,7 +831,7 @@ class _InventoryReportState extends State<InventoryReport> {
                                 child: Text(
                                   (product == null) ? 'Save' : 'Update',
                                   style: const TextStyle(
-                                    color: Colors.brown,
+                                    color: Colors.white,
                                     fontSize: 22,
                                   ),
                                 ),

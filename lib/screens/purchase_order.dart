@@ -150,11 +150,11 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 // vendor
                                 Row(
                                   children: [
-                                    // if (account.isMobile.value)
-                                    IconButton(
-                                      onPressed: Get.back,
-                                      icon: Icon(CupertinoIcons.back),
-                                    ),
+                                    if (account.isMobile.value)
+                                      IconButton(
+                                        onPressed: Get.back,
+                                        icon: Icon(CupertinoIcons.back),
+                                      ),
                                     Expanded(
                                       child: Container(
                                         padding: widget.purchaseOrder == null
@@ -413,7 +413,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                     children: [
                                       Row(
                                         children: [
-                                          SizedBox(width: 40),
+                                          // SizedBox(width: 40),
                                           Expanded(
                                             flex: 2,
                                             child: Text(
@@ -431,7 +431,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 18,
                                               ),
-                                              textAlign: TextAlign.center,
+                                              textAlign: TextAlign.start,
                                             ),
                                           ),
                                           Expanded(
@@ -446,7 +446,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           ),
                                           Expanded(
                                             child: Text(
-                                              'TOTAL',
+                                              'BULK',
                                               style: TextStyle(
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 18,
@@ -454,7 +454,17 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               textAlign: TextAlign.center,
                                             ),
                                           ),
-                                          SizedBox(width: 40),
+                                          Expanded(
+                                            child: Text(
+                                              'TOTAL',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 18,
+                                              ),
+                                              textAlign: TextAlign.end,
+                                            ),
+                                          ),
+                                          // SizedBox(width: 40),
                                         ],
                                       ),
                                       Divider(thickness: 1),
@@ -497,62 +507,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                             return Obx(
                                               () => Row(
                                                 children: [
-                                                  IconButton(
-                                                    onPressed: () {
-                                                      if (idx == -1) {
-                                                        PurchaseOrderProduct
-                                                        product = PurchaseOrderProduct(
-                                                          name: inventory
-                                                              .filteredList[index]
-                                                              .name
-                                                              .obs,
-                                                          qty: 1.obs,
-                                                          stock: inventory
-                                                              .filteredList[index]
-                                                              .stock
-                                                              .obs,
-                                                          rate: inventory
-                                                              .filteredList[index]
-                                                              .retailPrice
-                                                              .obs,
-                                                          discount: 0.0.obs,
-                                                          total:
-                                                              (inventory
-                                                                          .filteredList[index]
-                                                                          .retailPrice *
-                                                                      inventory
-                                                                          .filteredList[index]
-                                                                          .qty)
-                                                                  .obs,
-                                                        );
-
-                                                        purchaseOrder
-                                                            .purchaseOrder
-                                                            .value
-                                                            .items
-                                                            .add(product);
-                                                      } else {
-                                                        purchaseOrder
-                                                            .purchaseOrder
-                                                            .value
-                                                            .items[idx]
-                                                            .qty++;
-                                                      }
-
-                                                      purchaseOrder
-                                                          .purchaseOrder
-                                                          .refresh();
-
-                                                      purchaseOrder
-                                                          .calculateSummary(
-                                                            wo: isWO,
-                                                          );
-                                                    },
-                                                    icon: Icon(
-                                                      CupertinoIcons
-                                                          .add_circled,
-                                                    ),
-                                                  ),
+                                                  // item name
                                                   Expanded(
                                                     flex: 2,
                                                     child: Text(
@@ -566,44 +521,322 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       ),
                                                     ),
                                                   ),
+
+                                                  // rate
                                                   Expanded(
                                                     child: Text(
-                                                      idx >= 0
-                                                          ? purchaseOrder
-                                                                .purchaseOrder
-                                                                .value
-                                                                .items[idx]
-                                                                .rate
-                                                                .value
-                                                                .toStringAsFixed(
-                                                                  2,
-                                                                )
-                                                          : '0',
+                                                      inventory
+                                                          .filteredList[index]
+                                                          .retailPrice
+                                                          .toStringAsFixed(2),
                                                       textAlign:
-                                                          TextAlign.center,
+                                                          TextAlign.start,
                                                       style: TextStyle(
                                                         fontSize: 18,
                                                       ),
                                                     ),
                                                   ),
+
+                                                  // qty section
                                                   Expanded(
-                                                    child: Text(
-                                                      idx >= 0
-                                                          ? purchaseOrder
+                                                    child: Row(
+                                                      children: [
+                                                        // add qty
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            if (idx == -1) {
+                                                              PurchaseOrderProduct
+                                                              product = PurchaseOrderProduct(
+                                                                name: inventory
+                                                                    .filteredList[index]
+                                                                    .name
+                                                                    .obs,
+                                                                qty: 1.obs,
+                                                                stock: inventory
+                                                                    .filteredList[index]
+                                                                    .stock
+                                                                    .obs,
+                                                                rate: inventory
+                                                                    .filteredList[index]
+                                                                    .retailPrice
+                                                                    .obs,
+                                                                discount:
+                                                                    0.0.obs,
+                                                                total:
+                                                                    (inventory.filteredList[index].retailPrice *
+                                                                            inventory.filteredList[index].qty)
+                                                                        .obs,
+                                                                bulk: inventory
+                                                                    .filteredList[index]
+                                                                    .unitConversion
+                                                                    .obs,
+                                                              );
+
+                                                              purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .value
+                                                                  .items
+                                                                  .add(product);
+                                                            } else {
+                                                              purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .value
+                                                                  .items[idx]
+                                                                  .qty++;
+                                                            }
+
+                                                            purchaseOrder
                                                                 .purchaseOrder
-                                                                .value
-                                                                .items[idx]
-                                                                .qty
-                                                                .value
-                                                                .toString()
-                                                          : '0',
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                      ),
+                                                                .refresh();
+
+                                                            purchaseOrder
+                                                                .calculateSummary(
+                                                                  wo: isWO,
+                                                                );
+                                                          },
+                                                          icon: Icon(
+                                                            CupertinoIcons
+                                                                .add_circled,
+                                                          ),
+                                                        ),
+
+                                                        // qty
+                                                        Expanded(
+                                                          child: Text(
+                                                            idx >= 0
+                                                                ? purchaseOrder
+                                                                      .purchaseOrder
+                                                                      .value
+                                                                      .items[idx]
+                                                                      .qty
+                                                                      .value
+                                                                      .toString()
+                                                                : '0',
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                            style: TextStyle(
+                                                              fontSize: 18,
+                                                            ),
+                                                          ),
+                                                        ),
+
+                                                        // decrease qty
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            if (idx > -1) {
+                                                              if (purchaseOrder
+                                                                      .purchaseOrder
+                                                                      .value
+                                                                      .items[idx]
+                                                                      .qty
+                                                                      .value >
+                                                                  1) {
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .value
+                                                                    .items[idx]
+                                                                    .qty--;
+                                                              } else {
+                                                                purchaseOrder
+                                                                    .totalQuantity
+                                                                    .value--;
+
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .value
+                                                                    .items
+                                                                    .remove(
+                                                                      purchaseOrder
+                                                                          .purchaseOrder
+                                                                          .value
+                                                                          .items[idx],
+                                                                    );
+                                                              }
+
+                                                              purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .refresh();
+
+                                                              purchaseOrder
+                                                                  .calculateSummary(
+                                                                    wo: isWO,
+                                                                  );
+                                                            }
+                                                          },
+                                                          icon: Icon(
+                                                            CupertinoIcons
+                                                                .minus_circle,
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
+
+                                                  // bulk qty section
+                                                  Expanded(
+                                                    child: Row(
+                                                      children: [
+                                                        // increase bulk qty
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            debugPrint(
+                                                              inventory
+                                                                  .filteredList[index]
+                                                                  .unitConversion
+                                                                  .toString(),
+                                                            );
+                                                            if (inventory
+                                                                    .filteredList[index]
+                                                                    .unitConversion >
+                                                                1) {
+                                                              if (idx == -1) {
+                                                                PurchaseOrderProduct
+                                                                product = PurchaseOrderProduct(
+                                                                  name: inventory
+                                                                      .filteredList[index]
+                                                                      .name
+                                                                      .obs,
+                                                                  qty: inventory
+                                                                      .filteredList[index]
+                                                                      .unitConversion
+                                                                      .toInt()
+                                                                      .obs,
+                                                                  stock: inventory
+                                                                      .filteredList[index]
+                                                                      .stock
+                                                                      .obs,
+                                                                  rate: inventory
+                                                                      .filteredList[index]
+                                                                      .retailPrice
+                                                                      .obs,
+                                                                  discount:
+                                                                      0.0.obs,
+                                                                  total:
+                                                                      (inventory.filteredList[index].retailPrice *
+                                                                              inventory.filteredList[index].qty)
+                                                                          .obs,
+                                                                  bulk: inventory
+                                                                      .filteredList[index]
+                                                                      .unitConversion
+                                                                      .obs,
+                                                                );
+
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .value
+                                                                    .items
+                                                                    .add(
+                                                                      product,
+                                                                    );
+                                                              } else {
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .value
+                                                                    .items[idx]
+                                                                    .qty += inventory
+                                                                    .filteredList[index]
+                                                                    .unitConversion;
+                                                              }
+                                                              purchaseOrder
+                                                                  .purchaseOrder
+                                                                  .refresh();
+
+                                                              purchaseOrder
+                                                                  .calculateSummary(
+                                                                    wo: isWO,
+                                                                  );
+                                                            }
+                                                          },
+                                                          icon: Icon(
+                                                            CupertinoIcons
+                                                                .add_circled,
+                                                          ),
+                                                        ),
+
+                                                        // bulk qty
+                                                        Expanded(
+                                                          child: Text(
+                                                            inventory
+                                                                .filteredList[index]
+                                                                .unitConversion
+                                                                .toString(),
+                                                            textAlign: TextAlign
+                                                                .center,
+                                                            style: TextStyle(
+                                                              fontSize: 18,
+                                                            ),
+                                                          ),
+                                                        ),
+
+                                                        // decrease qty
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            if (inventory
+                                                                    .filteredList[index]
+                                                                    .unitConversion >
+                                                                1) {
+                                                              if (idx > -1) {
+                                                                if (purchaseOrder
+                                                                        .purchaseOrder
+                                                                        .value
+                                                                        .items[idx]
+                                                                        .qty
+                                                                        .value >=
+                                                                    inventory
+                                                                        .filteredList[index]
+                                                                        .unitConversion) {
+                                                                  purchaseOrder
+                                                                      .purchaseOrder
+                                                                      .value
+                                                                      .items[idx]
+                                                                      .qty -= inventory
+                                                                      .filteredList[index]
+                                                                      .unitConversion;
+                                                                } else {
+                                                                  purchaseOrder
+                                                                      .totalQuantity
+                                                                      .value -= inventory
+                                                                      .filteredList[index]
+                                                                      .unitConversion;
+
+                                                                  if (purchaseOrder
+                                                                          .totalQuantity
+                                                                          .value ==
+                                                                      0) {
+                                                                    purchaseOrder
+                                                                        .purchaseOrder
+                                                                        .value
+                                                                        .items
+                                                                        .remove(
+                                                                          purchaseOrder
+                                                                              .purchaseOrder
+                                                                              .value
+                                                                              .items[idx],
+                                                                        );
+                                                                  }
+                                                                }
+
+                                                                purchaseOrder
+                                                                    .purchaseOrder
+                                                                    .refresh();
+
+                                                                purchaseOrder
+                                                                    .calculateSummary(
+                                                                      wo: isWO,
+                                                                    );
+                                                              }
+                                                            }
+                                                          },
+                                                          icon: Icon(
+                                                            CupertinoIcons
+                                                                .minus_circle,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+
+                                                  // item total
                                                   Expanded(
                                                     child: Text(
                                                       idx >= 0
@@ -623,58 +856,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                   2,
                                                                 )
                                                           : '0',
-                                                      textAlign:
-                                                          TextAlign.center,
+                                                      textAlign: TextAlign.end,
                                                       style: TextStyle(
                                                         fontSize: 18,
                                                       ),
-                                                    ),
-                                                  ),
-                                                  IconButton(
-                                                    onPressed: () {
-                                                      if (idx > -1) {
-                                                        if (purchaseOrder
-                                                                .purchaseOrder
-                                                                .value
-                                                                .items[idx]
-                                                                .qty
-                                                                .value >
-                                                            1) {
-                                                          purchaseOrder
-                                                              .purchaseOrder
-                                                              .value
-                                                              .items[idx]
-                                                              .qty--;
-                                                        } else {
-                                                          purchaseOrder
-                                                              .totalQuantity
-                                                              .value--;
-
-                                                          purchaseOrder
-                                                              .purchaseOrder
-                                                              .value
-                                                              .items
-                                                              .remove(
-                                                                purchaseOrder
-                                                                    .purchaseOrder
-                                                                    .value
-                                                                    .items[idx],
-                                                              );
-                                                        }
-
-                                                        purchaseOrder
-                                                            .purchaseOrder
-                                                            .refresh();
-
-                                                        purchaseOrder
-                                                            .calculateSummary(
-                                                              wo: isWO,
-                                                            );
-                                                      }
-                                                    },
-                                                    icon: Icon(
-                                                      CupertinoIcons
-                                                          .minus_circle,
                                                     ),
                                                   ),
                                                 ],

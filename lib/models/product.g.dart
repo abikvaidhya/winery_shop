@@ -18,40 +18,43 @@ class ProductAdapter extends TypeAdapter<Product> {
     };
     return Product(
       id: fields[0] as int,
-      qty: fields[1] as int,
-      stock: fields[2] as int,
-      name: fields[3] as String,
-      dealer: fields[4] as String,
-      category: fields[5] as String,
-      retailPrice: fields[6] as double,
-      mrp: fields[7] as double,
-      includeVat: fields[9] as bool,
-    )..restocked = fields[8] as DateTime;
+      qty: fields[4] as int,
+      unitConversion: fields[5] as int,
+      stock: fields[6] as int,
+      name: fields[1] as String,
+      dealer: fields[7] as String,
+      category: fields[8] as String,
+      retailPrice: fields[2] as double,
+      mrp: fields[3] as double,
+      includeVat: fields[10] as bool,
+    )..restocked = fields[9] as DateTime;
   }
 
   @override
   void write(BinaryWriter writer, Product obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.qty)
-      ..writeByte(2)
-      ..write(obj.stock)
-      ..writeByte(3)
       ..write(obj.name)
-      ..writeByte(4)
-      ..write(obj.dealer)
-      ..writeByte(5)
-      ..write(obj.category)
-      ..writeByte(6)
+      ..writeByte(2)
       ..write(obj.retailPrice)
-      ..writeByte(7)
+      ..writeByte(3)
       ..write(obj.mrp)
+      ..writeByte(4)
+      ..write(obj.qty)
+      ..writeByte(5)
+      ..write(obj.unitConversion)
+      ..writeByte(6)
+      ..write(obj.stock)
+      ..writeByte(7)
+      ..write(obj.dealer)
       ..writeByte(8)
-      ..write(obj.restocked)
+      ..write(obj.category)
       ..writeByte(9)
+      ..write(obj.restocked)
+      ..writeByte(10)
       ..write(obj.includeVat);
   }
 

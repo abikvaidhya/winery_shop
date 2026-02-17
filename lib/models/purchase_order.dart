@@ -7,6 +7,9 @@ PurchaseOrder getPurchaseOrderFromJson(Map<String, dynamic> str) =>
 Map<String, dynamic> purchaseOrderToJson(PurchaseOrder data) =>
     data.toJson(); // normal purchase order
 
+Map<String, dynamic> snacksPurchaseOrderToJson(PurchaseOrder data) =>
+    data.toSnacksJson(); // snacks purchase order
+
 Map<String, dynamic> podPurchaseOrderToJson(PurchaseOrder data) =>
     data.toPODsJson(); // purchase order for pods
 
@@ -85,6 +88,35 @@ class PurchaseOrder {
         .toString();
     purchaseOrder['chequed'] = chequed;
     purchaseOrder['paid'] = paid;
+    return purchaseOrder;
+  }
+
+  Map<String, dynamic> toSnacksJson() {
+    final purchaseOrder = <String, dynamic>{};
+    purchaseOrder['items'] = {
+      for (var v in items)
+        {
+          'name': v.name.toString(),
+          'qty': v.qty.toString(),
+          'rate': v.rate.toString(),
+          'discount': v.discount.toString(),
+          'total': v.total.toString(),
+        },
+    }.toString().replaceAll('[', '{').replaceAll(']', '}');
+    purchaseOrder['cheque_number'] = cheque.toString();
+    purchaseOrder['net_total'] = netTotal.toString();
+    purchaseOrder['gross_total'] = grossTotal.toString();
+    purchaseOrder['discount'] = discount.toString();
+    purchaseOrder['discount_amount'] = discountAmount.toString();
+    purchaseOrder['vat'] = vat.toString();
+    purchaseOrder['round_off'] = roundOff.toString();
+    purchaseOrder['bill_number'] = billNumber.toString();
+    purchaseOrder['dealer'] = dealer.toString();
+    purchaseOrder['payment_date'] = DateTime.now()
+        .add(Duration(days: 21))
+        .toString();
+    // purchaseOrder['chequed'] = chequed;
+    // purchaseOrder['paid'] = paid;
     return purchaseOrder;
   }
 
@@ -188,14 +220,15 @@ Map<String, dynamic> purchaseOrderProductToJson(PurchaseOrderProduct data) =>
 
 class PurchaseOrderProduct {
   RxString name = ''.obs;
-  RxInt qty = 0.obs, stock = 0.obs;
-  RxDouble rate = 0.0.obs, discount = 0.0.obs, total = 0.0.obs;
+  RxInt qty = 0.obs,bulk = 0.obs, stock = 0.obs;
+  RxDouble  rate = 0.0.obs, discount = 0.0.obs, total = 0.0.obs;
 
   PurchaseOrderProduct({
     required this.name,
     required this.qty,
     required this.stock,
     required this.rate,
+    required this.bulk,
     required this.discount,
     required this.total,
   });
@@ -205,6 +238,7 @@ class PurchaseOrderProduct {
     qty = int.parse(json['qty'].toString()).obs;
     stock = 0.obs;
     rate = double.parse(json['rate'].toString()).obs;
+    bulk = int.parse(json['conversion'].toString()).obs;
     discount = double.parse(json['discount'].toString()).obs;
     total = double.parse(json['total'].toString()).obs;
   }
@@ -214,6 +248,7 @@ class PurchaseOrderProduct {
     purchaseOrder['name'] = name.toString();
     purchaseOrder['qty'] = qty.toString();
     purchaseOrder['rate'] = rate.toString();
+    purchaseOrder['conversion'] = bulk.toString();
     purchaseOrder['discount'] = discount.toString();
     purchaseOrder['total'] = total.toString();
     return purchaseOrder;

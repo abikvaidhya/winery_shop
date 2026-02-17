@@ -437,7 +437,7 @@ class _HomeState extends State<Home> {
                   (account.userRole.value.customer)
                       // category tiles
                       ? Expanded(
-                        child: GridView.builder(
+                          child: GridView.builder(
                             shrinkWrap: true,
                             itemCount: categories.categories
                                 .where((cat) => cat.show)
@@ -462,7 +462,7 @@ class _HomeState extends State<Home> {
                               return CategoryTile(category: cat);
                             },
                           ),
-                      )
+                        )
                       // category chips
                       : SizedBox(
                           height: 50,
@@ -646,7 +646,7 @@ class _HomeState extends State<Home> {
             ),
             child: Center(
               child: account.processing.value
-                  ? CircularProgressIndicator()
+                  ? CircularProgressIndicator(color: CupertinoColors.white)
                   : Text(
                       'Login',
                       style: TextStyle(

@@ -345,6 +345,10 @@ class PurchaseOrder extends GetxController {
                 ? model_purchase_order.podPurchaseOrderToJson(
                     purchaseOrder.value,
                   )
+                : (isSnacks)
+                ? model_purchase_order.snacksPurchaseOrderToJson(
+                    purchaseOrder.value,
+                  )
                 : model_purchase_order.purchaseOrderToJson(purchaseOrder.value),
           )
           .catchError((e) => throw e);

@@ -155,38 +155,74 @@ class _SalesOrderState extends State<SalesOrder> {
                                   ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
-                                    spacing: 5,
+                                    spacing: 20,
                                     children: [
-                                      GestureDetector(
-                                        onTap: () => cart.updateCart(
-                                          product:
-                                              cart.cart.value.products[index],
-                                        ),
-                                        child: Icon(Icons.add_circle_outline),
-                                      ),
-                                      Text(
-                                        '${cart.cart.value.products[index].qty}',
-                                        style: TextStyle(fontSize: 20),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () => cart.updateCart(
-                                          product:
-                                              cart.cart.value.products[index],
-                                          add: false,
-                                        ),
-                                        child: Icon(
-                                          Icons.remove_circle_outline,
-                                        ),
-                                      ),
-                                      IconButton(
-                                        onPressed: () => cart.removeItem(
-                                          product:
-                                              cart.cart.value.products[index],
-                                        ),
-                                        icon: Icon(
-                                          Icons.delete,
-                                          color: Colors.red,
-                                        ),
+                                      // bulk section
+                                      // Row(
+                                      //   // mainAxisAlignment: MainAxisAlignment.end,
+                                      //   spacing: 5,
+                                      //   children: [
+                                      //     GestureDetector(
+                                      //       onTap: () => cart.updateCart(
+                                      //         product:
+                                      //         cart.cart.value.products[index],
+                                      //       ),
+                                      //       child: Icon(Icons.add_circle_outline),
+                                      //     ),
+                                      //     Text(
+                                      //       '${cart.cart.value.products[index].qty}',
+                                      //       style: TextStyle(fontSize: 20),
+                                      //     ),
+                                      //     GestureDetector(
+                                      //       onTap: () => cart.updateCart(
+                                      //         product:
+                                      //         cart.cart.value.products[index],
+                                      //         add: false,
+                                      //       ),
+                                      //       child: Icon(
+                                      //         Icons.remove_circle_outline,
+                                      //       ),
+                                      //     ),
+                                      //   ],
+                                      // ),
+
+                                      // per unit qty section
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        spacing: 5,
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () => cart.updateCart(
+                                              product:
+                                                  cart.cart.value.products[index],
+                                            ),
+                                            child: Icon(Icons.add_circle_outline),
+                                          ),
+                                          Text(
+                                            '${cart.cart.value.products[index].qty}',
+                                            style: TextStyle(fontSize: 20),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () => cart.updateCart(
+                                              product:
+                                                  cart.cart.value.products[index],
+                                              add: false,
+                                            ),
+                                            child: Icon(
+                                              Icons.remove_circle_outline,
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: () => cart.removeItem(
+                                              product:
+                                                  cart.cart.value.products[index],
+                                            ),
+                                            icon: Icon(
+                                              Icons.delete,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
