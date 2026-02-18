@@ -17,7 +17,7 @@ initializeDependencies() async {
     ProductAdapter(),
   ); // register hive box adapter for product
 
-  // await Hive.deleteBoxFromDisk(products); // delete box instance, TO BE DONE ONCE CHANGES ARE MADE TO THE BOX
+  await Hive.deleteBoxFromDisk(products); // delete box instance, TO BE DONE ONCE CHANGES ARE MADE TO THE BOX
 
   await Hive.openBox<Product>(products); // initialize box for hive
 

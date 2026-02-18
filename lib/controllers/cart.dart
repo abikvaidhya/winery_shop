@@ -5,6 +5,9 @@ import '../models/product.dart';
 import '../screens/home.dart';
 
 class Cart extends GetxController {
+  Rx<TextEditingController> customerAmount =
+      TextEditingController().obs; // customer provided cash amount
+  RxInt returnAmount = 0.obs; // return amount for cash
   Rx<cart_model.Cart> cart = cart_model.Cart(
     products: <Product>[].obs,
     total: 0.0.obs,
@@ -102,6 +105,9 @@ class Cart extends GetxController {
       discountAmount: 0.0.obs,
       vatAmount: 0.0.obs,
     ).obs;
+
+    returnAmount(0); // reset return amount
+    customerAmount.value.text = '0'; // reset customer amount
 
     if (home) {
       cart.refresh();

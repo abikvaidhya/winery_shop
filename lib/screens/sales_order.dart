@@ -188,15 +188,20 @@ class _SalesOrderState extends State<SalesOrder> {
 
                                       // per unit qty section
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
                                         spacing: 5,
                                         children: [
                                           GestureDetector(
                                             onTap: () => cart.updateCart(
-                                              product:
-                                                  cart.cart.value.products[index],
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
                                             ),
-                                            child: Icon(Icons.add_circle_outline),
+                                            child: Icon(
+                                              Icons.add_circle_outline,
+                                            ),
                                           ),
                                           Text(
                                             '${cart.cart.value.products[index].qty}',
@@ -204,8 +209,10 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           GestureDetector(
                                             onTap: () => cart.updateCart(
-                                              product:
-                                                  cart.cart.value.products[index],
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
                                               add: false,
                                             ),
                                             child: Icon(
@@ -214,8 +221,10 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           IconButton(
                                             onPressed: () => cart.removeItem(
-                                              product:
-                                                  cart.cart.value.products[index],
+                                              product: cart
+                                                  .cart
+                                                  .value
+                                                  .products[index],
                                             ),
                                             icon: Icon(
                                               Icons.delete,
@@ -893,65 +902,144 @@ class _SalesOrderState extends State<SalesOrder> {
                                 ),
 
                               // location
-                              if (!account.userRole.value.customer)
-                                Card(
-                                  child: Container(
-                                    padding: EdgeInsets.all(10),
-                                    width: 300,
-                                    child: RadioGroup<Type>(
-                                      groupValue: salesOrder.type.value,
-                                      onChanged: (Type? value) {
-                                        salesOrder.type(value);
-                                        switch (value) {
-                                          case Type.lc:
-                                            salesOrder
-                                                    .typeController
-                                                    .value
-                                                    .text =
-                                                'lc';
-                                          case Type.delivery:
-                                            salesOrder
-                                                    .typeController
-                                                    .value
-                                                    .text =
-                                                'delivery';
-                                          default:
-                                            salesOrder
-                                                    .typeController
-                                                    .value
-                                                    .text =
-                                                'store';
-                                        }
-                                      },
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'LOCATION',
+                              // if (!account.userRole.value.customer)
+                              //   Card(
+                              //     child: Container(
+                              //       padding: EdgeInsets.all(10),
+                              //       width: 300,
+                              //       child: RadioGroup<Type>(
+                              //         groupValue: salesOrder.type.value,
+                              //         onChanged: (Type? value) {
+                              //           salesOrder.type(value);
+                              //           switch (value) {
+                              //             case Type.lc:
+                              //               salesOrder
+                              //                       .typeController
+                              //                       .value
+                              //                       .text =
+                              //                   'lc';
+                              //             case Type.delivery:
+                              //               salesOrder
+                              //                       .typeController
+                              //                       .value
+                              //                       .text =
+                              //                   'delivery';
+                              //             default:
+                              //               salesOrder
+                              //                       .typeController
+                              //                       .value
+                              //                       .text =
+                              //                   'store';
+                              //           }
+                              //         },
+                              //         child: Column(
+                              //           crossAxisAlignment:
+                              //               CrossAxisAlignment.start,
+                              //           children: [
+                              //             Text(
+                              //               'LOCATION',
+                              //               style: TextStyle(
+                              //                 fontSize: 18,
+                              //                 fontWeight: FontWeight.w500,
+                              //               ),
+                              //             ),
+                              //             ListTile(
+                              //               title: const Text('STORE'),
+                              //               leading: Radio<Type>(
+                              //                 value: Type.store,
+                              //               ),
+                              //             ),
+                              //             if (account.userRole.value.admin ||
+                              //                 account.userRole.value.staff)
+                              //               ListTile(
+                              //                 title: const Text('DELIVERY'),
+                              //                 leading: Radio<Type>(
+                              //                   value: Type.delivery,
+                              //                 ),
+                              //               ),
+                              //           ],
+                              //         ),
+                              //       ),
+                              //     ),
+                              //   ),
+
+                              // cash return
+                              if (salesOrder.payment.value == Remarks.cash)
+                                Column(
+                                  spacing: 10,
+                                  children: [
+                                    Row(
+                                      // mainAxisAlignment: MainAxisAlignment.end,
+                                      spacing: 10,
+                                      children: [
+                                        Text(
+                                          'Customer Amount:',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: TextFormField(
+                                            controller:
+                                                cart.customerAmount.value,
+
+                                            keyboardType: TextInputType.number,
+                                            textInputAction:
+                                                TextInputAction.done,
+                                            textAlign: TextAlign.end,
                                             style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w500,
+                                              decoration: TextDecoration.none,
+                                              // decorationThickness: 0,
                                             ),
+                                            decoration: InputDecoration(
+                                              // labelText: 'Customer Amount',
+                                            ),
+                                            onChanged: (value) {
+                                              double val = double.parse(value);
+
+                                              cart.returnAmount(
+                                                (val -
+                                                        (cart
+                                                                .cart
+                                                                .value
+                                                                .netTotal
+                                                                .value -
+                                                            cart
+                                                                .cart
+                                                                .value
+                                                                .discountAmount
+                                                                .value))
+                                                    .toInt(),
+                                              );
+                                            },
                                           ),
-                                          ListTile(
-                                            title: const Text('STORE'),
-                                            leading: Radio<Type>(
-                                              value: Type.store,
-                                            ),
-                                          ),
-                                          if (account.userRole.value.admin ||
-                                              account.userRole.value.staff)
-                                            ListTile(
-                                              title: const Text('DELIVERY'),
-                                              leading: Radio<Type>(
-                                                value: Type.delivery,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
+
+                                    Row(
+                                      spacing: 10,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Return Amount:',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        Text(
+                                          cart.returnAmount.value.toString(),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
 
                               // action buttons
