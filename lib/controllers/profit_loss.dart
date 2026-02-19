@@ -50,7 +50,7 @@ class ProfitLoss extends GetxController {
     grossPurchase(0.0);
     purchaseOrders.clear();
 
-    debugPrint('>> fetching purchase order: $isPods');
+    // debugPrint('>> fetching purchase order: $isPods');
     try {
       // show all
       if (showAll) {

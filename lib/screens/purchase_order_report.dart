@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -84,356 +85,378 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
         },
         child: Icon(Icons.refresh),
       ),
-      appBar: AppBar(
-        title: Text(
-          (widget.isLamachour)
-              ? "Supply Order Report"
-              : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
-        ),
-        centerTitle: true,
-        actions: (widget.dealer == null)
-            ? [
-                MenuAnchor(
-                  builder:
-                      (
-                        BuildContext context,
-                        MenuController controller,
-                        Widget? child,
-                      ) {
-                        return IconButton(
-                          onPressed: () {
-                            if (controller.isOpen) {
-                              controller.close();
-                            } else {
-                              controller.open();
-                            }
-                          },
-                          icon: const Icon(Icons.more_horiz),
-                          tooltip: 'Show menu',
-                        );
-                      },
-                  menuChildren: [
-                    ListTile(
-                      title: Text(' Show All '),
-                      onTap: () => purchaseOrder.fetchSummary(
-                        isPods: widget.isPods,
-                        isSnacks: widget.isSnacks,
-                        isLamachour: widget.isLamachour,
-                        showAll: true,
-                      ),
-                    ),
-                    ListTile(onTap: show, title: Text(' Pick date ')),
-                  ],
-                ),
-              ]
-            : [],
-      ),
-      body: ResponsiveBuilder(
-        builder: (context, screen) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Obx(
-              () => SingleChildScrollView(
-                child: Column(
-                  spacing: 20,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      spacing: 10,
-                      children: [
-                        // header
-                        Obx(
-                          () => Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+      body: Card(
+        elevation: 10,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        margin: EdgeInsets.all(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: ResponsiveBuilder(
+            builder: (context, screen) {
+              return Obx(
+                () => SingleChildScrollView(
+                  child: Column(
+                    spacing: 20,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            spacing: 10,
                             children: [
-                              purchaseOrder.dateSelected.value
-                                  ? Expanded(
-                                      child: Text(
-                                        (purchaseOrder
-                                                .selectedDateRange
-                                                .value
-                                                .start
-                                                .isAtSameMomentAs(
-                                                  purchaseOrder
-                                                      .selectedDateRange
-                                                      .value
-                                                      .end,
-                                                ))
-                                            ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
-                                            : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
-                                        style: TextStyle(fontSize: 18),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
+                              IconButton(
+                                onPressed: Get.back,
+                                icon: Icon(CupertinoIcons.back),
+                              ),
+                              Text(
+                                (widget.isLamachour)
+                                    ? "Supply Order Report"
+                                    : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                          (widget.dealer == null)
+                              ? MenuAnchor(
+                                  builder:
+                                      (
+                                        BuildContext context,
+                                        MenuController controller,
+                                        Widget? child,
+                                      ) {
+                                        return IconButton(
+                                          onPressed: () {
+                                            if (controller.isOpen) {
+                                              controller.close();
+                                            } else {
+                                              controller.open();
+                                            }
+                                          },
+                                          icon: const Icon(Icons.more_horiz),
+                                          tooltip: 'Show menu',
+                                        );
+                                      },
+                                  menuChildren: [
+                                    ListTile(
+                                      title: Text(' Show All '),
+                                      onTap: () => purchaseOrder.fetchSummary(
+                                        isPods: widget.isPods,
+                                        isSnacks: widget.isSnacks,
+                                        isLamachour: widget.isLamachour,
+                                        showAll: true,
                                       ),
-                                    )
-                                  : Text(
-                                      'Summary',
-                                      style: TextStyle(fontSize: 18),
+                                    ),
+                                    ListTile(
+                                      onTap: show,
+                                      title: Text(' Pick date '),
+                                    ),
+                                  ],
+                                )
+                              : Spacer(),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        spacing: 10,
+                        children: [
+                          // header
+                          Obx(
+                            () => Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                purchaseOrder.dateSelected.value
+                                    ? Expanded(
+                                        child: Text(
+                                          (purchaseOrder
+                                                  .selectedDateRange
+                                                  .value
+                                                  .start
+                                                  .isAtSameMomentAs(
+                                                    purchaseOrder
+                                                        .selectedDateRange
+                                                        .value
+                                                        .end,
+                                                  ))
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+                                          style: TextStyle(fontSize: 18),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      )
+                                    : Text(
+                                        'Summary',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
+                              ],
+                            ),
+                          ),
+
+                          // purchase report summary
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 20,
+                            runSpacing: 20,
+                            children: [
+                              purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Day(s)'),
+                                            Text(
+                                              (purchaseOrder.dateSelected.value)
+                                                  ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
+                                                  : '1',
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Net Purchase'),
+                                            Text(
+                                              'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Total Items Bought'),
+                                            Text(
+                                              '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
+
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                              purchaseOrder.loading.value
+                                  ? ReportHeaderTileShimmer()
+                                  : Card(
+                                      color: Colors.brown.shade100,
+                                      child: SizedBox(
+                                        height: 100,
+                                        width: 200,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          spacing: 10,
+                                          children: [
+                                            Text('Total Purchase Count'),
+                                            Text(
+                                              purchaseOrder
+                                                  .filteredPurchaseOrders
+                                                  .length
+                                                  .toString(),
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                             ],
                           ),
-                        ),
-
-                        // purchase report summary
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 20,
-                          runSpacing: 20,
-                          children: [
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Day(s)'),
-                                          Text(
-                                            (purchaseOrder.dateSelected.value)
-                                                ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
-                                                : '1',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Net Purchase'),
-                                          Text(
-                                            'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Total Items Bought'),
-                                          Text(
-                                            '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
-
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                            purchaseOrder.loading.value
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('Total Purchase Count'),
-                                          Text(
-                                            purchaseOrder
-                                                .filteredPurchaseOrders
-                                                .length
-                                                .toString(),
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    // purchase order list
-                    if (screen.isDesktop || screen.isLarge || screen.isTablet)
-                      Column(
-                        spacing: 10,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Divider(endIndent: 10, indent: 10),
-                          Text(
-                            ' Purchase Orders',
-                            style: TextStyle(fontSize: 18),
-                          ),
-
-                          // vendor chips
-                          if (!widget.isLamachour &&
-                              !widget.isPods &&
-                              widget.dealer == null)
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 5,
-                              children: [
-                                for (var vendor in purchaseOrder.vendorList)
-                                  Obx(
-                                    () => purchaseOrder.loading.value
-                                        ? ReportChipsShimmer()
-                                        : ChoiceChip(
-                                            label: Text(vendor),
-                                            selected:
-                                                vendor ==
-                                                purchaseOrder
-                                                    .selectedVendor
-                                                    .value,
-                                            onSelected: (v) {
-                                              purchaseOrder.selectedVendor(
-                                                vendor,
-                                              );
-                                              purchaseOrder
-                                                  .filterPurchaseOrderList(
-                                                    add: v,
-                                                  );
-                                            },
-                                          ),
-                                  ),
-                              ],
-                            ),
-
-                          // purchase list
-                          purchaseOrder.loading.value
-                              ? ListView.separated(
-                                  physics: NeverScrollableScrollPhysics(),
-                                  padding: EdgeInsets.only(bottom: 20),
-                                  shrinkWrap: true,
-                                  separatorBuilder:
-                                      (BuildContext context, int index) {
-                                        return Divider(
-                                          indent: 20,
-                                          endIndent: 30,
-                                        );
-                                      },
-                                  itemCount: 7,
-                                  itemBuilder:
-                                      (BuildContext context, int index) =>
-                                          ListTileShimmer(),
-                                )
-                              : ListView.separated(
-                                  physics: NeverScrollableScrollPhysics(),
-                                  padding: EdgeInsets.only(bottom: 20),
-                                  itemCount: purchaseOrder
-                                      .filteredPurchaseOrders
-                                      .length,
-                                  shrinkWrap: true,
-                                  itemBuilder: (BuildContext context, int index) {
-                                    return ListTile(
-                                      onTap: () => Get.to(
-                                        () =>
-                                            screen_purchase_order.PurchaseOrder(
-                                              purchaseOrder: purchaseOrder
-                                                  .filteredPurchaseOrders[index],
-                                              isLamachour: widget.isLamachour,
-                                            ),
-                                      ),
-                                      leading:
-                                          (widget.isLamachour || widget.isPods)
-                                          ? null
-                                          : (purchaseOrder
-                                                .filteredPurchaseOrders[index]
-                                                .paid)
-                                          ? Icon(
-                                              Icons.done_all,
-                                              color: Colors.green,
-                                            )
-                                          : Icon(
-                                              Icons.error_outline,
-                                              color: Colors.red,
-                                            ),
-                                      title: Text(
-                                        'Bill number: ${purchaseOrder.filteredPurchaseOrders[index].billNumber}',
-                                        style: TextStyle(fontSize: 18),
-                                      ),
-                                      trailing: Text(
-                                        (widget.isLamachour || widget.isPods)
-                                            ? "Supply date\n${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
-                                            : "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
-                                        style: TextStyle(
-                                          // fontSize: 16,
-                                          fontWeight: FontWeight.normal,
-                                        ),
-                                      ),
-                                      subtitle: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        spacing: 10,
-                                        children: [
-                                          if (!widget.isLamachour)
-                                            Text(
-                                              purchaseOrder
-                                                  .filteredPurchaseOrders[index]
-                                                  .dealer,
-                                            ),
-                                          Text(
-                                            '${purchaseOrder.filteredPurchaseOrders[index].items.length} item(s)',
-                                          ),
-                                          Text(
-                                            'Net Total: Rs ${purchaseOrder.filteredPurchaseOrders[index].netTotal}/-',
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                  separatorBuilder:
-                                      (BuildContext context, int index) {
-                                        return Divider(
-                                          indent: 20,
-                                          endIndent: 30,
-                                        );
-                                      },
-                                ),
                         ],
                       ),
 
-                    SizedBox(height: 40),
-                  ],
+                      // purchase order list
+                      if (screen.isDesktop || screen.isLarge || screen.isTablet)
+                        Column(
+                          spacing: 10,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Divider(endIndent: 10, indent: 10),
+                            Text(
+                              ' Purchase Orders',
+                              style: TextStyle(fontSize: 18),
+                            ),
+
+                            // vendor chips
+                            if (!widget.isLamachour &&
+                                !widget.isPods &&
+                                widget.dealer == null)
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 5,
+                                children: [
+                                  for (var vendor in purchaseOrder.vendorList)
+                                    Obx(
+                                      () => purchaseOrder.loading.value
+                                          ? ReportChipsShimmer()
+                                          : ChoiceChip(
+                                              label: Text(vendor),
+                                              selected:
+                                                  vendor ==
+                                                  purchaseOrder
+                                                      .selectedVendor
+                                                      .value,
+                                              onSelected: (v) {
+                                                purchaseOrder.selectedVendor(
+                                                  vendor,
+                                                );
+                                                purchaseOrder
+                                                    .filterPurchaseOrderList(
+                                                      add: v,
+                                                    );
+                                              },
+                                            ),
+                                    ),
+                                ],
+                              ),
+
+                            // purchase list
+                            purchaseOrder.loading.value
+                                ? ListView.separated(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    padding: EdgeInsets.only(bottom: 20),
+                                    shrinkWrap: true,
+                                    separatorBuilder:
+                                        (BuildContext context, int index) {
+                                          return Divider(
+                                            indent: 20,
+                                            endIndent: 30,
+                                          );
+                                        },
+                                    itemCount: 7,
+                                    itemBuilder:
+                                        (BuildContext context, int index) =>
+                                            ListTileShimmer(),
+                                  )
+                                : ListView.separated(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    padding: EdgeInsets.only(bottom: 20),
+                                    itemCount: purchaseOrder
+                                        .filteredPurchaseOrders
+                                        .length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      return ListTile(
+                                        onTap: () => Get.to(
+                                          () => screen_purchase_order.PurchaseOrder(
+                                            purchaseOrder: purchaseOrder
+                                                .filteredPurchaseOrders[index],
+                                            isLamachour: widget.isLamachour,
+                                          ),
+                                        ),
+                                        leading:
+                                            (widget.isLamachour ||
+                                                widget.isPods)
+                                            ? null
+                                            : (purchaseOrder
+                                                  .filteredPurchaseOrders[index]
+                                                  .paid)
+                                            ? Icon(
+                                                Icons.done_all,
+                                                color: Colors.green,
+                                              )
+                                            : Icon(
+                                                Icons.error_outline,
+                                                color: Colors.red,
+                                              ),
+                                        title: Text(
+                                          'Bill number: ${purchaseOrder.filteredPurchaseOrders[index].billNumber}',
+                                          style: TextStyle(fontSize: 18),
+                                        ),
+                                        trailing: Text(
+                                          (widget.isLamachour || widget.isPods)
+                                              ? "Supply date\n${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
+                                              : "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
+                                          style: TextStyle(
+                                            // fontSize: 16,
+                                            fontWeight: FontWeight.normal,
+                                          ),
+                                        ),
+                                        subtitle: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 10,
+                                          children: [
+                                            if (!widget.isLamachour)
+                                              Text(
+                                                purchaseOrder
+                                                    .filteredPurchaseOrders[index]
+                                                    .dealer,
+                                              ),
+                                            Text(
+                                              '${purchaseOrder.filteredPurchaseOrders[index].items.length} item(s)',
+                                            ),
+                                            Text(
+                                              'Net Total: Rs ${purchaseOrder.filteredPurchaseOrders[index].netTotal}/-',
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                    separatorBuilder:
+                                        (BuildContext context, int index) {
+                                          return Divider(
+                                            indent: 20,
+                                            endIndent: 30,
+                                          );
+                                        },
+                                  ),
+                          ],
+                        ),
+
+                      SizedBox(height: 40),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }

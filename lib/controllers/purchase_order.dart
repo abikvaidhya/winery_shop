@@ -82,8 +82,8 @@ class PurchaseOrder extends GetxController {
                     ? constants.purchaseOrdersPods
                     : (isSnacks)
                     ? constants.purchaseOrdersSnacks
-                    : (isLamachour)
-                    ? constants.purchaseOrdersLamachour
+                    // : (isLamachour)
+                    // ? constants.purchaseOrdersLamachour
                     : constants.purchaseOrders,
               )
               .select()
@@ -106,8 +106,8 @@ class PurchaseOrder extends GetxController {
                     ? constants.purchaseOrdersPods
                     : (isSnacks)
                     ? constants.purchaseOrdersSnacks
-                    : (isLamachour)
-                    ? constants.purchaseOrdersLamachour
+                    // : (isLamachour)
+                    // ? constants.purchaseOrdersLamachour
                     : constants.purchaseOrders,
               )
               .select()
@@ -140,8 +140,8 @@ class PurchaseOrder extends GetxController {
                     ? constants.purchaseOrdersPods
                     : (isSnacks)
                     ? constants.purchaseOrdersSnacks
-                    : (isLamachour)
-                    ? constants.purchaseOrdersLamachour
+                    // : (isLamachour)
+                    // ? constants.purchaseOrdersLamachour
                     : constants.purchaseOrders,
               )
               .select()
@@ -156,6 +156,7 @@ class PurchaseOrder extends GetxController {
               )
               .order('created_at', ascending: true)
               .then((val) {
+                // debugPrint('>> here\n$val');
                 allPurchaseOrders(
                   val
                       .map(
