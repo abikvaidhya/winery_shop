@@ -18,6 +18,11 @@ class Cart extends GetxController {
     vatAmount: 0.0.obs,
   ).obs;
 
+  removeItem({required Product product}) {
+    cart.value.products.remove(product);
+    updateTotal();
+  }
+
   updateCart({required Product product, bool add = true}) {
     try {
       if (add) {
@@ -89,10 +94,6 @@ class Cart extends GetxController {
     } else {
       return perc <= 1.5;
     }
-  }
-
-  removeItem({required Product product}) {
-    cart.value.products.remove(product);
   }
 
   clearCart({bool home = false}) {

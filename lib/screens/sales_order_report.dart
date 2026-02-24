@@ -103,206 +103,219 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               child: Obx(
                 () => Column(
                   spacing: 20,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Row(
-                      spacing: 20,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton(
-                          onPressed: Get.back,
-                          icon: Icon(CupertinoIcons.back),
+                        Row(
+                          spacing: 10,
+                          children: [
+                            IconButton(
+                              onPressed: Get.back,
+                              icon: Icon(CupertinoIcons.back),
+                            ),
+                            Text(
+                              widget.isCredit
+                                  ? 'CREDIT SALES ORDERS'
+                                  : 'SALES ORDERS${widget.isPods
+                                        ? " (PODs)"
+                                        : widget.isSnacks
+                                        ? " (Snacks)"
+                                        : ""}',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          widget.isCredit
-                              ? 'CREDIT SALES ORDERS'
-                              : 'SALES ORDERS${widget.isPods
-                                    ? " (PODs)"
-                                    : widget.isSnacks
-                                    ? " (Snacks)"
-                                    : ""}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        Row(
+                          spacing: 10,
+                          children: [
+                            GestureDetector(
+                              onTap: () => salesOrder.fetchSummary(
+                                isPods: widget.isPods,
+                                isSnacks: widget.isSnacks,
+                                isCredit: widget.isCredit,
+                                showAll: true,
+                              ),
+                              child: Text('Show All'),
+                            ),
+                            IconButton(
+                              icon: Icon(CupertinoIcons.calendar),
+                              onPressed: show,
+                            ),
+                          ],
                         ),
                       ],
                     ),
 
-                    // header
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      spacing: 10,
+                    // sales order summary
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      runSpacing: 20,
+                      spacing: 20,
                       children: [
-                        // sales order summary
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          runSpacing: 20,
-                          spacing: 20,
-                          children: [
-                            if (!widget.isCredit)
-                              (salesOrder.loading.value)
-                                  ? ReportHeaderTileShimmer()
-                                  : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('DAY(S)'),
-                                          Text(
-                                            (salesOrder.dateSelected.value)
-                                                ? '${salesOrder.selectedDateRange.value!.duration.inDays + 1}'
-                                                : '1',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                        if (!widget.isCredit)
+                          (salesOrder.loading.value)
+                              ? ReportHeaderTileShimmer()
+                              : Card(
+                                  margin: EdgeInsets.zero,
+                                  color: Colors.brown.shade100,
+                                  child: SizedBox(
+                                    height: 100,
+                                    width: 200,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      spacing: 10,
+                                      children: [
+                                        Text('DAY(S)'),
+                                        Text(
+                                          "${salesOrder.selectedDateRange.value.end.difference(salesOrder.selectedDateRange.value.start).inDays}",
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                            (salesOrder.loading.value)
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text(
-                                            (widget.isCredit)
-                                                ? 'GROSS CREDIT'
-                                                : 'GROSS SALES',
-                                          ),
-                                          Text(
-                                            'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                ),
+                        (salesOrder.loading.value)
+                            ? ReportHeaderTileShimmer()
+                            : Card(
+                                margin: EdgeInsets.zero,
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        (widget.isCredit)
+                                            ? 'GROSS CREDIT'
+                                            : 'GROSS SALES',
                                       ),
-                                    ),
-                                  ),
-                            (salesOrder.loading.value)
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text(
-                                            (widget.isCredit)
-                                                ? 'NET CREDIT'
-                                                : 'NET SALES',
-                                          ),
-                                          Text(
-                                            'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                      Text(
+                                        'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                            (salesOrder.loading.value)
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('PROFIT'),
-                                          Text(
-                                            'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                ),
+                              ),
+                        (salesOrder.loading.value)
+                            ? ReportHeaderTileShimmer()
+                            : Card(
+                                margin: EdgeInsets.zero,
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        (widget.isCredit)
+                                            ? 'NET CREDIT'
+                                            : 'NET SALES',
                                       ),
-                                    ),
-                                  ),
-                            (salesOrder.loading.value)
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text('ITEMS SOLD'),
-                                          Text(
-                                            '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                      Text(
+                                        'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                            (salesOrder.loading.value)
-                                ? ReportHeaderTileShimmer()
-                                : Card(
-                                    color: Colors.brown.shade100,
-                                    child: SizedBox(
-                                      height: 100,
-                                      width: 200,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        spacing: 10,
-                                        children: [
-                                          Text(
-                                            (widget.isCredit)
-                                                ? 'TOTAL CREDIT'
-                                                : 'TOTAL SALES',
-                                          ),
-                                          Text(
-                                            salesOrder
-                                                .filteredSalesOrders
-                                                .length
-                                                .toString(),
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                ),
+                              ),
+                        (salesOrder.loading.value)
+                            ? ReportHeaderTileShimmer()
+                            : Card(
+                                margin: EdgeInsets.zero,
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text('PROFIT'),
+                                      Text(
+                                        'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                          ],
-                        ),
+                                ),
+                              ),
+                        (salesOrder.loading.value)
+                            ? ReportHeaderTileShimmer()
+                            : Card(
+                                margin: EdgeInsets.zero,
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text('ITEMS SOLD'),
+                                      Text(
+                                        '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                        (salesOrder.loading.value)
+                            ? ReportHeaderTileShimmer()
+                            : Card(
+                                margin: EdgeInsets.zero,
+                                color: Colors.brown.shade100,
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 10,
+                                    children: [
+                                      Text(
+                                        (widget.isCredit)
+                                            ? 'TOTAL CREDIT'
+                                            : 'TOTAL SALES',
+                                      ),
+                                      Text(
+                                        salesOrder.filteredSalesOrders.length
+                                            .toString(),
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                       ],
                     ),
 

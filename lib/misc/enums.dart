@@ -19,6 +19,8 @@ enum HomeState {
   home,
   inventoryReport,
   history,
+  expenses,
+  expenseReport,
   salesOrders,
   creditSalesOrders,
   purchaseOrders,

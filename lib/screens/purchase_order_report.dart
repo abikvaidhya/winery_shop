@@ -90,7 +90,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         margin: EdgeInsets.all(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          padding: const EdgeInsets.all(20.0),
           child: ResponsiveBuilder(
             builder: (context, screen) {
               return Obx(
@@ -206,6 +206,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               purchaseOrder.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
+                                      margin: EdgeInsets.zero,
                                       color: Colors.brown.shade100,
                                       child: SizedBox(
                                         height: 100,
@@ -217,9 +218,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           children: [
                                             Text('Day(s)'),
                                             Text(
-                                              (purchaseOrder.dateSelected.value)
-                                                  ? '${purchaseOrder.selectedDateRange.value.duration.inDays + 1}'
-                                                  : '1',
+                                              "${purchaseOrder.selectedDateRange.value.end.difference(purchaseOrder.selectedDateRange.value.start).inDays}",
                                               style: TextStyle(
                                                 fontSize: 20,
                                                 fontWeight: FontWeight.w500,
@@ -232,6 +231,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               purchaseOrder.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
+                                      margin: EdgeInsets.zero,
                                       color: Colors.brown.shade100,
                                       child: SizedBox(
                                         height: 100,
@@ -256,6 +256,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               purchaseOrder.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
+                                      margin: EdgeInsets.zero,
                                       color: Colors.brown.shade100,
                                       child: SizedBox(
                                         height: 100,
@@ -281,6 +282,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               purchaseOrder.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
+                                      margin: EdgeInsets.zero,
                                       color: Colors.brown.shade100,
                                       child: SizedBox(
                                         height: 100,

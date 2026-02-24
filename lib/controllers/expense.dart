@@ -34,7 +34,7 @@ class Expense extends GetxController {
     createdAt: DateTime.now(),
   );
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:winery_shop/screens/expense_report.dart';
 import 'package:winery_shop/screens/purchase_order_report.dart';
 import 'package:winery_shop/screens/sales_order_report.dart';
 import '../controllers/profit_loss.dart' as controller_pl;
@@ -63,8 +64,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
   @override
   Widget build(BuildContext context) {
     return ResponsiveBuilder(
-      builder: (BuildContext context, SizingInformation screen) =>
-       Card(
+      builder: (BuildContext context, SizingInformation screen) => Card(
         elevation: 10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         margin: EdgeInsets.all(10),
@@ -76,75 +76,85 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
             children: [
               // header
               Column(
+                spacing: 10,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Obx(
-                    () => Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        profitLossReport.dateSelected.value
-                            ? Expanded(
-                                child: Text(
-                                  (profitLossReport.selectedDateRange.value.start
-                                          .isAtSameMomentAs(
-                                            profitLossReport
-                                                .selectedDateRange
-                                                .value
-                                                .end,
-                                          ))
-                                      ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)}'
-                                      : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.end)}',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                              )
-                            : Text(
-                                'Summary for ${DateTime.now().month}/${DateTime.now().year}',
-                                style: TextStyle(fontSize: 18),
-                              ),
-
-                        // option menu pop-up
-                        MenuAnchor(
-                          builder:
-                              (
-                                BuildContext context,
-                                MenuController controller,
-                                Widget? child,
-                              ) {
-                                return IconButton(
-                                  onPressed: () {
-                                    if (controller.isOpen) {
-                                      controller.close();
-                                    } else {
-                                      controller.open();
-                                    }
-                                  },
-                                  icon: const Icon(Icons.more_horiz),
-                                  tooltip: 'Show menu',
-                                );
-                              },
-                          menuChildren: [
-                            ListTile(
-                              title: Text(' Show All '),
-                              onTap: () => profitLossReport.createSummary(
-                                isPods: widget.isPods,
-                                showAll: true,
-                              ),
-                            ),
-
-                            ListTile(onTap: show, title: Text(' Pick date ')),
-                          ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'ANALYTICS',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
+                      ),
+
+                      Row(
+                        spacing: 10,
+                        children: [
+                          IconButton(
+                            icon: Icon(CupertinoIcons.calendar),
+                            onPressed: show,
+                          ),
+                          // option menu pop-up
+                          MenuAnchor(
+                            builder:
+                                (
+                                  BuildContext context,
+                                  MenuController controller,
+                                  Widget? child,
+                                ) {
+                                  return IconButton(
+                                    onPressed: () {
+                                      if (controller.isOpen) {
+                                        controller.close();
+                                      } else {
+                                        controller.open();
+                                      }
+                                    },
+                                    icon: const Icon(Icons.more_horiz),
+                                    tooltip: 'Show more options',
+                                  );
+                                },
+                            menuChildren: [
+                              ListTile(
+                                title: Text(' Show for today '),
+                                // onTap: () => profitLossReport.createSummary(
+                                //   isPods: widget.isPods,
+                                //   showAll: true,
+                                // ),
+                              ),
+                              ListTile(
+                                title: Text(' Show for this week '),
+                                // onTap: () => profitLossReport.createSummary(
+                                //   isPods: widget.isPods,
+                                //   showAll: true,
+                                // ),
+                              ),
+                              ListTile(
+                                title: Text(' Show All '),
+                                onTap: () => profitLossReport.createSummary(
+                                  isPods: widget.isPods,
+                                  showAll: true,
+                                ),
+                              ),
+                              // ListTile(onTap: show, title: Text(' Pick date ')),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
 
                   Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: 20,runSpacing: 20,
+                    spacing: 20,
+                    runSpacing: 20,
                     children: [
                       if (screen.isDesktop || screen.isLarge || screen.isTablet)
                         Card(
-                          margin: EdgeInsets.symmetric(horizontal: 5),
+                          margin: EdgeInsets.zero,
                           color: Colors.brown.shade100,
                           child: SizedBox(
                             height: 100,
@@ -156,9 +166,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                 Text('DAYS', style: TextStyle(fontSize: 12)),
                                 Obx(
                                   () => Text(
-                                    (profitLossReport.dateSelected.value)
-                                        ? '${profitLossReport.selectedDateRange.value.duration.inDays + 1}'
-                                        : '1',
+                                    '${profitLossReport.selectedDateRange.value.end.difference(profitLossReport.selectedDateRange.value.start).inDays}',
                                     style: TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w500,
@@ -173,7 +181,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                         () => (profitLossReport.loadingPurchase.value)
                             ? TileShimmer()
                             : Card(
-                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                margin: EdgeInsets.zero,
                                 color: Colors.brown.shade100,
                                 child: SizedBox(
                                   height: 100,
@@ -182,7 +190,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     spacing: 5,
                                     children: [
-                                      Text('NET PURCHASE', style: TextStyle(fontSize: 12)),
+                                      Text(
+                                        'NET PURCHASE',
+                                        style: TextStyle(fontSize: 12),
+                                      ),
                                       Text(
                                         'Rs. ${profitLossReport.netPurchase.toStringAsFixed(2)}',
                                         style: TextStyle(
@@ -200,16 +211,20 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                           () => (profitLossReport.loadingExpenses.value)
                               ? TileShimmer()
                               : Card(
-                                  margin: EdgeInsets.symmetric(horizontal: 5),
+                                  margin: EdgeInsets.zero,
                                   color: Colors.brown.shade100,
                                   child: SizedBox(
                                     height: 100,
                                     width: 200,
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       spacing: 5,
                                       children: [
-                                        Text('NET EXPENSES', style: TextStyle(fontSize: 12)),
+                                        Text(
+                                          'NET EXPENSES',
+                                          style: TextStyle(fontSize: 12),
+                                        ),
                                         Text(
                                           'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
                                           style: TextStyle(
@@ -226,7 +241,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                         () => (profitLossReport.loadingSales.value)
                             ? TileShimmer()
                             : Card(
-                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                margin: EdgeInsets.zero,
                                 color: Colors.brown.shade100,
                                 child: SizedBox(
                                   height: 100,
@@ -235,7 +250,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     spacing: 5,
                                     children: [
-                                      Text('NET SALES', style: TextStyle(fontSize: 12)),
+                                      Text(
+                                        'NET SALES',
+                                        style: TextStyle(fontSize: 12),
+                                      ),
                                       Text(
                                         'Rs. ${profitLossReport.netSales.value.toStringAsFixed(2)}',
                                         style: TextStyle(
@@ -252,7 +270,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                         () => (profitLossReport.loadingSales.value)
                             ? TileShimmer()
                             : Card(
-                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                margin: EdgeInsets.zero,
                                 color: Colors.brown.shade100,
                                 child: SizedBox(
                                   height: 100,
@@ -261,7 +279,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     spacing: 5,
                                     children: [
-                                      Text('NET PROFIT', style: TextStyle(fontSize: 12)),
+                                      Text(
+                                        'NET PROFIT',
+                                        style: TextStyle(fontSize: 12),
+                                      ),
                                       Obx(
                                         () => Text(
                                           'Rs. ${profitLossReport.netProfit.value.toStringAsFixed(2)}',
@@ -269,7 +290,9 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                             fontSize: 20,
                                             fontWeight: FontWeight.w500,
                                             color:
-                                                (profitLossReport.netProfit.value
+                                                (profitLossReport
+                                                    .netProfit
+                                                    .value
                                                     .isLowerThan(500))
                                                 ? Colors.red
                                                 : Colors.green,
@@ -284,6 +307,35 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                     ],
                   ),
                 ],
+              ),
+
+              Obx(
+                () => Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      profitLossReport.dateSelected.value
+                          ? profitLossReport.selectedDateRange.value.start
+                                        .difference(
+                                          profitLossReport
+                                              .selectedDateRange
+                                              .value
+                                              .end,
+                                        ) <
+                                    Duration(days: 1)
+                                ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)}'
+                                : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.end)}'
+                          : 'Summary for this month',
+                      style: TextStyle(
+                        // fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      textAlign: TextAlign.start,
+                    ),
+                  ],
+                ),
               ),
 
               if (screen.isDesktop || screen.isLarge || screen.isTablet)
@@ -337,7 +389,8 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     ),
                                     IconButton(
                                       icon: Icon(CupertinoIcons.ellipsis),
-                                      onPressed: () {},
+                                      onPressed: () =>
+                                          Get.to(() => ExpensesReport()),
                                     ),
                                   ],
                                 ),
@@ -442,31 +495,43 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               Expanded(
                                 child: Obx(
                                   () => (profitLossReport.loadingExpenses.value)
-                                      ? Center(child: CircularProgressIndicator())
+                                      ? Center(
+                                          child: CircularProgressIndicator(),
+                                        )
                                       : ListView.separated(
                                           // physics: NeverScrollableScrollPhysics(),
                                           itemCount:
                                               profitLossReport.expenses.length,
                                           shrinkWrap: true,
-                                          itemBuilder: (BuildContext context, int index) {
-                                            return ListTile(
-                                              title: Text(
-                                                'Dealer : ${profitLossReport.expenses[index].dealer}',
-                                                style: TextStyle(fontSize: 18),
-                                              ),
-                                              subtitle: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    'Bill number: ${profitLossReport.expenses[index].billNumber}\nNet Total: Rs ${profitLossReport.expenses[index].netTotal}/-',
+                                          itemBuilder:
+                                              (
+                                                BuildContext context,
+                                                int index,
+                                              ) {
+                                                return ListTile(
+                                                  title: Text(
+                                                    'Dealer : ${profitLossReport.expenses[index].dealer}',
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                    ),
                                                   ),
-                                                ],
-                                              ),
-                                            );
-                                          },
+                                                  subtitle: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        'Bill number: ${profitLossReport.expenses[index].billNumber}\nNet Total: Rs ${profitLossReport.expenses[index].netTotal}/-',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              },
                                           separatorBuilder:
-                                              (BuildContext context, int index) {
+                                              (
+                                                BuildContext context,
+                                                int index,
+                                              ) {
                                                 return Divider(
                                                   indent: 20,
                                                   endIndent: 30,

@@ -10,8 +10,8 @@ import '../models/sales_order.dart' as sales_order_model;
 
 class SalesOrder extends GetxController {
   SB sb = SB.instance;
-  Rx<DateTimeRange?> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+  Rx<DateTimeRange> selectedDateRange = DateTimeRange(
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
 
@@ -79,6 +79,7 @@ class SalesOrder extends GetxController {
                   : constants.salesOrders,
             )
             .select()
+            .order('created_at', ascending: false)
             .then((val) {
               _salesOrders(
                 val
@@ -93,6 +94,7 @@ class SalesOrder extends GetxController {
         await sb.supabase.client
             .from(constants.creditSalesOrders)
             .select()
+            .order('created_at', ascending: false)
             .then((val) {
               _salesOrders(
                 val

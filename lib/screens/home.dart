@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/screens/expense.dart';
 import '../screens/components/category_tile.dart';
 import '../screens/sales_order_report.dart';
 import '../misc/enums.dart';
@@ -267,6 +268,36 @@ class _HomeState extends State<Home> {
                                   ],
                                 ),
 
+                                // Expenses
+                                Column(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () =>
+                                          home.homeState(HomeState.expenses),
+                                      child: CircleAvatar(
+                                        child: Icon(
+                                          CupertinoIcons.add,
+                                          fontWeight:
+                                              home.homeState.value ==
+                                                  HomeState.expenses
+                                              ? FontWeight.w600
+                                              : null,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      'Expenses',
+                                      style: TextStyle(
+                                        fontWeight:
+                                            home.homeState.value ==
+                                                HomeState.expenses
+                                            ? FontWeight.w600
+                                            : null,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
                                 // profit/loss report
                                 Column(
                                   children: [
@@ -332,20 +363,23 @@ class _HomeState extends State<Home> {
                               HomeState.purchaseOrders)
                             // purchase order
                             Expanded(child: PurchaseOrder())
-                          else if (home.homeState.value ==
-                              HomeState.creditSalesOrders)
-                            Spacer()
-                          else if (home.homeState.value == HomeState.podHistory)
-                            Spacer()
-                          else if (home.homeState.value ==
-                              HomeState.podPurchaseOrders)
-                            Spacer()
-                          else if (home.homeState.value ==
-                              HomeState.snacksHistory)
-                            Spacer()
-                          else if (home.homeState.value ==
-                              HomeState.snacksPurchaseOrders)
-                            Spacer()
+                          else if (home.homeState.value == HomeState.expenses)
+                            Expanded(child: Expense())
+                          // Spacer()
+                          // else if (home.homeState.value ==
+                          //     HomeState.creditSalesOrders)
+                          //   Spacer()
+                          // else if (home.homeState.value == HomeState.podHistory)
+                          //   Spacer()
+                          // else if (home.homeState.value ==
+                          //     HomeState.podPurchaseOrders)
+                          //   Spacer()
+                          // else if (home.homeState.value ==
+                          //     HomeState.snacksHistory)
+                          //   Spacer()
+                          // else if (home.homeState.value ==
+                          //     HomeState.snacksPurchaseOrders)
+                          //   Spacer()
                           // home
                           else
                             Expanded(child: homeScaffold()),
@@ -536,6 +570,12 @@ class _HomeState extends State<Home> {
                           ),
                         ],
                       ),
+
+                      if (cart.cart.value.products.isNotEmpty)
+                        Text(
+                          cart.cart.value.netTotal.toStringAsFixed(1),
+                          style: TextStyle(fontWeight: FontWeight.w500),
+                        ),
                     ],
                   ),
 

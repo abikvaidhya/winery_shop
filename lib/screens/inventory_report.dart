@@ -63,7 +63,7 @@ class _InventoryReportState extends State<InventoryReport> {
                       ),
                     Obx(
                       () => Text(
-                        'Inventory Report (${inventory.filteredList.length})',
+                        'INVENTORY REPORT (${inventory.filteredList.length})',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w600,

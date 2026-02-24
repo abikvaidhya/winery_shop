@@ -61,6 +61,7 @@ class ProfitLoss extends GetxController {
                   : constants.purchaseOrders,
             )
             .select()
+            .order('created_at', ascending: false)
             .then((val) {
               purchaseOrders(
                 val.map((e) => PurchaseOrder.fromJson(e)).toList(),
@@ -87,6 +88,7 @@ class ProfitLoss extends GetxController {
                 selectedDateRange.value.end.add(Duration(days: 1)).toString(),
               ),
             )
+            .order('created_at', ascending: false)
             .then((val) {
               purchaseOrders(
                 val.map((e) => PurchaseOrder.fromJson(e)).toList(),
@@ -109,7 +111,7 @@ class ProfitLoss extends GetxController {
                 selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
-            .order('created_at', ascending: true)
+            .order('created_at', ascending: false)
             .then((val) {
               purchaseOrders(
                 val.map((e) => PurchaseOrder.fromJson(e)).toList(),
@@ -237,6 +239,7 @@ class ProfitLoss extends GetxController {
                     .toIso8601String(),
               ),
             )
+            .order('created_at', ascending: false)
             .then((val) {
               expenses(val.map((e) => Expense.fromJson(e)).toList());
               // createSummary();
@@ -252,6 +255,7 @@ class ProfitLoss extends GetxController {
                 selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
+            .order('created_at', ascending: false)
             .then((val) {
               expenses(val.map((e) => Expense.fromJson(e)).toList());
               // createSummary();

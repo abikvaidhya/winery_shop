@@ -42,7 +42,7 @@ class PurchaseOrder extends GetxController {
         chequed: false,
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =
@@ -87,6 +87,7 @@ class PurchaseOrder extends GetxController {
                     : constants.purchaseOrders,
               )
               .select()
+              .order('created_at', ascending: false)
               .then((val) {
                 allPurchaseOrders(
                   val
@@ -121,6 +122,7 @@ class PurchaseOrder extends GetxController {
                   selectedDateRange.value.end.add(Duration(days: 1)).toString(),
                 ),
               )
+              .order('created_at', ascending: false)
               .then((val) {
                 allPurchaseOrders(
                   val
@@ -154,7 +156,7 @@ class PurchaseOrder extends GetxController {
                   ).toString(),
                 ).split('T')[0],
               )
-              .order('created_at', ascending: true)
+              .order('created_at', ascending: false)
               .then((val) {
                 // debugPrint('>> here\n$val');
                 allPurchaseOrders(
@@ -183,7 +185,7 @@ class PurchaseOrder extends GetxController {
             )
             .select()
             .ilike('dealer', dealer)
-            .order('created_at', ascending: true)
+            .order('created_at', ascending: false)
             .then((val) {
               allPurchaseOrders(
                 val
