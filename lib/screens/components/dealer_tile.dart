@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/screens/dealer_detail.dart';
+import '../../controllers/inventory.dart';
 import '../../models/dealer.dart' as model_dealer;
+import '../product_list.dart';
+import '../purchase_order_report.dart';
 
 class DealerTile extends StatefulWidget {
   const DealerTile({super.key, required this.dealer});
@@ -13,21 +16,39 @@ class DealerTile extends StatefulWidget {
 }
 
 class _DealerTileState extends State<DealerTile> {
+  Inventory inventory = Get.find<Inventory>();
+
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: () => Get.to(() => DealerDetail(dealer: widget.dealer)),
-      title: SizedBox(
-        height: 100,
-        child: Center(
-          child: Text(
-            widget.dealer.name.capitalizeFirst!,
-            style: TextStyle(fontSize: 24),
-            textAlign: TextAlign.center,
-          ),
-        ),
+    return ExpansionTile(
+      title: Text(
+        widget.dealer.name,
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
       ),
-      trailing: Text('${widget.dealer.stock}'),
+      children: <Widget>[
+        ListTile(
+          onTap: () {
+            inventory.selectedDealer = widget.dealer.obs;
+            Get.to(() => ProductList(productQuery: widget.dealer.name));
+          },
+          leading: Icon(Icons.inventory),
+          title: Text('Total Items'),
+          subtitle: Text('${widget.dealer.stock}'),
+          trailing: Icon(Icons.visibility),
+        ),
+        ListTile(
+          leading: Icon(Icons.call),
+          title: Text('Contact'),
+          subtitle: Text(widget.dealer.contact),
+        ),
+        ListTile(
+          onTap: () =>
+              Get.to(() => PurchaseOrderReport(dealer: widget.dealer.name)),
+          leading: Icon(Icons.history),
+          title: Text('Purchase Orders'),
+          trailing: Icon(Icons.visibility),
+        ),
+      ],
     );
   }
 }

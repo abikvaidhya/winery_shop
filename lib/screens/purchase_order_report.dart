@@ -75,16 +75,16 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: ElevatedButton(
-        onPressed: () {
-          purchaseOrder.fetchSummary(
-            isPods: widget.isPods,
-            isSnacks: widget.isSnacks,
-            isLamachour: widget.isLamachour,
-          );
-        },
-        child: Icon(Icons.refresh),
-      ),
+      // floatingActionButton: ElevatedButton(
+      //   onPressed: () {
+      //     purchaseOrder.fetchSummary(
+      //       isPods: widget.isPods,
+      //       isSnacks: widget.isSnacks,
+      //       isLamachour: widget.isLamachour,
+      //     );
+      //   },
+      //   child: Icon(Icons.refresh),
+      // ),
       body: Card(
         elevation: 10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -120,43 +120,33 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               ),
                             ],
                           ),
-                          (widget.dealer == null)
-                              ? MenuAnchor(
-                                  builder:
-                                      (
-                                        BuildContext context,
-                                        MenuController controller,
-                                        Widget? child,
-                                      ) {
-                                        return IconButton(
-                                          onPressed: () {
-                                            if (controller.isOpen) {
-                                              controller.close();
-                                            } else {
-                                              controller.open();
-                                            }
-                                          },
-                                          icon: const Icon(Icons.more_horiz),
-                                          tooltip: 'Show menu',
-                                        );
-                                      },
-                                  menuChildren: [
-                                    ListTile(
-                                      title: Text(' Show All '),
-                                      onTap: () => purchaseOrder.fetchSummary(
-                                        isPods: widget.isPods,
-                                        isSnacks: widget.isSnacks,
-                                        isLamachour: widget.isLamachour,
-                                        showAll: true,
-                                      ),
-                                    ),
-                                    ListTile(
-                                      onTap: show,
-                                      title: Text(' Pick date '),
-                                    ),
-                                  ],
-                                )
-                              : Spacer(),
+                          if (widget.dealer == null)
+                            Row(
+                              spacing: 10,
+                              children: [
+                                GestureDetector(
+                                  child: Text('Show All'),
+                                  onTap: () => purchaseOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isLamachour: widget.isLamachour,
+                                    showAll: true,
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: show,
+                                  icon: Icon(CupertinoIcons.calendar),
+                                ),
+                                IconButton(
+                                  onPressed: () => purchaseOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isLamachour: widget.isLamachour,
+                                  ),
+                                  icon: Icon(CupertinoIcons.refresh),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                       Column(
@@ -203,31 +193,32 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             spacing: 20,
                             runSpacing: 20,
                             children: [
-                              purchaseOrder.loading.value
-                                  ? ReportHeaderTileShimmer()
-                                  : Card(
-                                      margin: EdgeInsets.zero,
-                                      color: Colors.brown.shade100,
-                                      child: SizedBox(
-                                        height: 100,
-                                        width: 200,
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          spacing: 10,
-                                          children: [
-                                            Text('Day(s)'),
-                                            Text(
-                                              "${purchaseOrder.selectedDateRange.value.end.difference(purchaseOrder.selectedDateRange.value.start).inDays}",
-                                              style: TextStyle(
-                                                fontSize: 20,
-                                                fontWeight: FontWeight.w500,
+                              if (widget.dealer == null)
+                                purchaseOrder.loading.value
+                                    ? ReportHeaderTileShimmer()
+                                    : Card(
+                                        margin: EdgeInsets.zero,
+                                        color: Colors.brown.shade100,
+                                        child: SizedBox(
+                                          height: 100,
+                                          width: 200,
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            spacing: 10,
+                                            children: [
+                                              Text('Day(s)'),
+                                              Text(
+                                                "${purchaseOrder.selectedDateRange.value.end.difference(purchaseOrder.selectedDateRange.value.start).inDays}",
+                                                style: TextStyle(
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
                               purchaseOrder.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(

@@ -130,24 +130,35 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             ),
                           ],
                         ),
-                        Row(
-                          spacing: 10,
-                          children: [
-                            GestureDetector(
-                              onTap: () => salesOrder.fetchSummary(
-                                isPods: widget.isPods,
-                                isSnacks: widget.isSnacks,
-                                isCredit: widget.isCredit,
-                                showAll: true,
+                        if (!widget.isCredit)
+                          Row(
+                            spacing: 10,
+                            children: [
+                              GestureDetector(
+                                onTap: () => salesOrder.fetchSummary(
+                                  isPods: widget.isPods,
+                                  isSnacks: widget.isSnacks,
+                                  isCredit: widget.isCredit,
+                                  showAll: true,
+                                ),
+                                child: Text('Show All'),
                               ),
-                              child: Text('Show All'),
-                            ),
-                            IconButton(
-                              icon: Icon(CupertinoIcons.calendar),
-                              onPressed: show,
-                            ),
-                          ],
-                        ),
+                              IconButton(
+                                icon: Icon(CupertinoIcons.calendar),
+                                onPressed: show,
+                              ),
+                              IconButton(
+                                onPressed: () =>
+                                  salesOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isCredit: widget.isCredit,
+                                  ),
+
+                                icon: Icon(CupertinoIcons.refresh),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
 

@@ -119,12 +119,12 @@ class SalesOrder extends GetxController {
             .select()
             .gte(
               'created_at',
-              nepaliToUtcString(selectedDateRange.value!.start.toString()),
+              nepaliToUtcString(selectedDateRange.value.start.toString()),
             )
             .lte(
               'created_at',
               nepaliToUtcString(
-                selectedDateRange.value!.end.add(Duration(days: 1)).toString(),
+                selectedDateRange.value.end.add(Duration(days: 1)).toString(),
               ),
             )
             .order('created_at', ascending: false)
@@ -153,7 +153,7 @@ class SalesOrder extends GetxController {
             .gte(
               'created_at',
               nepaliToUtcString(
-                selectedDateRange.value!.start.toString(),
+                selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
             .order('created_at', ascending: true)

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/screens/dealer_list.dart';
 import 'package:winery_shop/screens/expense.dart';
 import '../screens/components/category_tile.dart';
 import '../screens/sales_order_report.dart';
@@ -194,6 +195,19 @@ class _HomeState extends State<Home> {
                                             : null,
                                       ),
                                     ),
+                                  ],
+                                ),
+
+                                // dealers
+                                Column(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => Get.to(() => DealerList()),
+                                      child: CircleAvatar(
+                                        child: Icon(CupertinoIcons.list_number),
+                                      ),
+                                    ),
+                                    Text('Dealers'),
                                   ],
                                 ),
 

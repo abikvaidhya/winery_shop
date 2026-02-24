@@ -121,6 +121,12 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
 
   @override
   Widget build(BuildContext context) {
+    return (widget.purchaseOrder == null)
+        ? poUI()
+        : Scaffold(backgroundColor: Colors.brown.shade100, body: poUI());
+  }
+
+  Widget poUI() {
     return Column(
       children: [
         Expanded(
@@ -149,7 +155,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               Row(
                                 spacing: 10,
                                 children: [
-                                  if (account.isMobile.value)
+                                  if (account.isMobile.value ||
+                                      widget.purchaseOrder != null)
                                     IconButton(
                                       onPressed: Get.back,
                                       icon: Icon(CupertinoIcons.back),

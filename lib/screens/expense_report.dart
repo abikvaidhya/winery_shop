@@ -97,38 +97,20 @@ class _ExpensesReportState extends State<ExpensesReport> {
                         Row(
                           spacing: 10,
                           children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  expense.fetchExpenseSummary(showAll: true),
+                              child: Text('Show All'),
+                            ),
                             IconButton(
                               onPressed: showCalendar,
                               icon: Icon(CupertinoIcons.calendar),
                             ),
-                            MenuAnchor(
-                              builder:
-                                  (
-                                    BuildContext context,
-                                    MenuController controller,
-                                    Widget? child,
-                                  ) {
-                                    return IconButton(
-                                      onPressed: () {
-                                        if (controller.isOpen) {
-                                          controller.close();
-                                        } else {
-                                          controller.open();
-                                        }
-                                      },
-                                      icon: const Icon(Icons.more_horiz),
-                                      tooltip: 'Show options',
-                                    );
-                                  },
-                              menuChildren: [
-                                ListTile(
-                                  title: Text(' Show All '),
-                                  onTap: () => expense.fetchExpenseSummary(
-                                    showAll: true,
-                                  ),
-                                ),
-                                // ListTile(onTap: show, title: Text(' Pick date ')),
-                              ],
+                            IconButton(
+                              onPressed: () => expense.fetchExpenseSummary(
+                                // showAll: true,
+                              ),
+                              icon: Icon(CupertinoIcons.refresh),
                             ),
                           ],
                         ),
