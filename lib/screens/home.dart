@@ -128,226 +128,239 @@ class _HomeState extends State<Home> {
                         children: [
                           Image.asset(logoNoBg),
                           if (!account.userRole.value.customer)
-                            Column(
-                              spacing: 20,
-                              children: [
-                                Column(
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  spacing: 20,
                                   children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        home.homeState(HomeState.home);
-                                        inventory.filterList();
-                                      },
-                                      child: CircleAvatar(
-                                        child: Icon(
-                                          home.homeState.value == HomeState.home
-                                              ? CupertinoIcons.cart_fill
-                                              : CupertinoIcons.cart,
-                                          fontWeight:
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            home.homeState(HomeState.home);
+                                            inventory.filterList();
+                                          },
+                                          child: CircleAvatar(
+                                            child: Icon(
                                               home.homeState.value ==
-                                                  HomeState.home
-                                              ? FontWeight.w600
-                                              : null,
+                                                      HomeState.home
+                                                  ? CupertinoIcons.cart_fill
+                                                  : CupertinoIcons.cart,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.home
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Text(
+                                          'POS',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.home
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      'POS',
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.home
-                                            ? FontWeight.w600
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
 
-                                // inventory
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () => home.homeState(
-                                        HomeState.inventoryReport,
-                                      ),
-                                      child: CircleAvatar(
-                                        child: Icon(
-                                          home.homeState.value ==
-                                                  HomeState.inventoryReport
-                                              ? CupertinoIcons.cube_box_fill
-                                              : CupertinoIcons.cube_box,
-                                          fontWeight:
+                                    // inventory
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => home.homeState(
+                                            HomeState.inventoryReport,
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Icon(
                                               home.homeState.value ==
-                                                  HomeState.inventoryReport
-                                              ? FontWeight.w600
-                                              : null,
+                                                      HomeState.inventoryReport
+                                                  ? CupertinoIcons.cube_box_fill
+                                                  : CupertinoIcons.cube_box,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.inventoryReport
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Text(
+                                          'Stock',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.inventoryReport
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      'Stock',
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.inventoryReport
-                                            ? FontWeight.w600
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
 
-                                // dealers
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () => Get.to(() => DealerList()),
-                                      child: CircleAvatar(
-                                        child: Icon(CupertinoIcons.list_number),
-                                      ),
+                                    // dealers
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () =>
+                                              Get.to(() => DealerList()),
+                                          child: CircleAvatar(
+                                            child: Icon(
+                                              CupertinoIcons.list_number,
+                                            ),
+                                          ),
+                                        ),
+                                        Text('Dealers'),
+                                      ],
                                     ),
-                                    Text('Dealers'),
-                                  ],
-                                ),
 
-                                // purchase orders
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () => home.homeState(
-                                        HomeState.purchaseOrders,
-                                      ),
-                                      child: CircleAvatar(
-                                        child: Icon(
-                                          home.homeState.value ==
-                                                  HomeState.purchaseOrders
-                                              ? CupertinoIcons
-                                                    .purchased_circle_fill
-                                              : CupertinoIcons.purchased,
-                                          fontWeight:
+                                    // purchase orders
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => home.homeState(
+                                            HomeState.purchaseOrders,
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Icon(
                                               home.homeState.value ==
-                                                  HomeState.purchaseOrders
-                                              ? FontWeight.w600
-                                              : null,
+                                                      HomeState.purchaseOrders
+                                                  ? CupertinoIcons
+                                                        .purchased_circle_fill
+                                                  : CupertinoIcons.purchased,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.purchaseOrders
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        Text(
+                                          'Purchase\nOrders',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.purchaseOrders
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      'Purchase\nOrders',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.purchaseOrders
-                                            ? FontWeight.w600
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
 
-                                // credit sales orders report
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        Get.to(
-                                          () =>
-                                              SalesOrderReport(isCredit: true),
-                                        );
-                                      },
-                                      child: CircleAvatar(
-                                        child: Icon(CupertinoIcons.flag),
-                                      ),
+                                    // credit sales orders report
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            Get.to(
+                                              () => SalesOrderReport(
+                                                isCredit: true,
+                                              ),
+                                            );
+                                          },
+                                          child: CircleAvatar(
+                                            child: Icon(CupertinoIcons.flag),
+                                          ),
+                                        ),
+                                        Text('Credits'),
+                                      ],
                                     ),
-                                    Text('Credits'),
-                                  ],
-                                ),
 
-                                // PODs sales orders report
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        Get.to(
-                                          () => SalesOrderReport(isPods: true),
-                                        );
-                                      },
-                                      child: CircleAvatar(
-                                        child: Icon(CupertinoIcons.flame),
-                                      ),
+                                    // PODs sales orders report
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            Get.to(
+                                              () => SalesOrderReport(
+                                                isPods: true,
+                                              ),
+                                            );
+                                          },
+                                          child: CircleAvatar(
+                                            child: Icon(CupertinoIcons.flame),
+                                          ),
+                                        ),
+                                        Text('PODs'),
+                                      ],
                                     ),
-                                    Text('PODs'),
-                                  ],
-                                ),
 
-                                // Expenses
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () =>
-                                          home.homeState(HomeState.expenses),
-                                      child: CircleAvatar(
-                                        child: Icon(
-                                          CupertinoIcons.add,
-                                          fontWeight:
+                                    // Expenses
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => home.homeState(
+                                            HomeState.expenses,
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Icon(
+                                              CupertinoIcons.add,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.expenses
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          'Expenses',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.expenses
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    // profit/loss report
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => home.homeState(
+                                            HomeState.analytics,
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Icon(
                                               home.homeState.value ==
-                                                  HomeState.expenses
-                                              ? FontWeight.w600
-                                              : null,
+                                                      HomeState.analytics
+                                                  ? CupertinoIcons
+                                                        .chart_bar_fill
+                                                  : CupertinoIcons.chart_bar,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.analytics
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    Text(
-                                      'Expenses',
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.expenses
-                                            ? FontWeight.w600
-                                            : null,
-                                      ),
+                                        Text(
+                                          'Analytics',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.analytics
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-
-                                // profit/loss report
-                                Column(
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () =>
-                                          home.homeState(HomeState.analytics),
-                                      child: CircleAvatar(
-                                        child: Icon(
-                                          home.homeState.value ==
-                                                  HomeState.analytics
-                                              ? CupertinoIcons.chart_bar_fill
-                                              : CupertinoIcons.chart_bar,
-                                          fontWeight:
-                                              home.homeState.value ==
-                                                  HomeState.analytics
-                                              ? FontWeight.w600
-                                              : null,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      'Analytics',
-                                      style: TextStyle(
-                                        fontWeight:
-                                            home.homeState.value ==
-                                                HomeState.analytics
-                                            ? FontWeight.w600
-                                            : null,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                              ),
                             ),
 
-                          Spacer(),
                           IconButton(
                             icon: Icon(CupertinoIcons.person_alt),
                             onPressed: () {
