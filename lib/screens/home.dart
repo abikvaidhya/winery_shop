@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/screens/dealer_list.dart';
 import 'package:winery_shop/screens/expense.dart';
+import 'package:winery_shop/screens/saving.dart';
 import '../screens/components/category_tile.dart';
 import '../screens/sales_order_report.dart';
 import '../misc/enums.dart';
@@ -133,6 +134,7 @@ class _HomeState extends State<Home> {
                                 child: Column(
                                   spacing: 20,
                                   children: [
+                                    // POS
                                     Column(
                                       children: [
                                         GestureDetector(
@@ -201,6 +203,105 @@ class _HomeState extends State<Home> {
                                       ],
                                     ),
 
+                                    // credit sales orders report
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            Get.to(
+                                              () => SalesOrderReport(
+                                                isCredit: true,
+                                              ),
+                                            );
+                                          },
+                                          child: CircleAvatar(
+                                            child: Icon(CupertinoIcons.flag),
+                                          ),
+                                        ),
+                                        Text('Credits'),
+                                      ],
+                                    ),
+
+                                    // PODs sales orders report
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            Get.to(
+                                              () => SalesOrderReport(
+                                                isPods: true,
+                                              ),
+                                            );
+                                          },
+                                          child: CircleAvatar(
+                                            child: Icon(CupertinoIcons.flame),
+                                          ),
+                                        ),
+                                        Text('PODs'),
+                                      ],
+                                    ),
+
+                                    // expenses
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () => home.homeState(
+                                            HomeState.expenses,
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Icon(
+                                              CupertinoIcons.add,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.expenses
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          'Expenses',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.expenses
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    // savings
+                                    Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () =>
+                                              home.homeState(HomeState.savings),
+                                          child: CircleAvatar(
+                                            child: Icon(
+                                              CupertinoIcons.money_dollar,
+                                              fontWeight:
+                                                  home.homeState.value ==
+                                                      HomeState.savings
+                                                  ? FontWeight.w600
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          'Savings',
+                                          style: TextStyle(
+                                            fontWeight:
+                                                home.homeState.value ==
+                                                    HomeState.savings
+                                                ? FontWeight.w600
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
                                     // dealers
                                     Column(
                                       children: [
@@ -246,75 +347,6 @@ class _HomeState extends State<Home> {
                                             fontWeight:
                                                 home.homeState.value ==
                                                     HomeState.purchaseOrders
-                                                ? FontWeight.w600
-                                                : null,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    // credit sales orders report
-                                    Column(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            Get.to(
-                                              () => SalesOrderReport(
-                                                isCredit: true,
-                                              ),
-                                            );
-                                          },
-                                          child: CircleAvatar(
-                                            child: Icon(CupertinoIcons.flag),
-                                          ),
-                                        ),
-                                        Text('Credits'),
-                                      ],
-                                    ),
-
-                                    // PODs sales orders report
-                                    Column(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            Get.to(
-                                              () => SalesOrderReport(
-                                                isPods: true,
-                                              ),
-                                            );
-                                          },
-                                          child: CircleAvatar(
-                                            child: Icon(CupertinoIcons.flame),
-                                          ),
-                                        ),
-                                        Text('PODs'),
-                                      ],
-                                    ),
-
-                                    // Expenses
-                                    Column(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () => home.homeState(
-                                            HomeState.expenses,
-                                          ),
-                                          child: CircleAvatar(
-                                            child: Icon(
-                                              CupertinoIcons.add,
-                                              fontWeight:
-                                                  home.homeState.value ==
-                                                      HomeState.expenses
-                                                  ? FontWeight.w600
-                                                  : null,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          'Expenses',
-                                          style: TextStyle(
-                                            fontWeight:
-                                                home.homeState.value ==
-                                                    HomeState.expenses
                                                 ? FontWeight.w600
                                                 : null,
                                           ),
@@ -392,6 +424,8 @@ class _HomeState extends State<Home> {
                             Expanded(child: PurchaseOrder())
                           else if (home.homeState.value == HomeState.expenses)
                             Expanded(child: Expense())
+                          else if (home.homeState.value == HomeState.savings)
+                            Expanded(child: Saving())
                           // Spacer()
                           // else if (home.homeState.value ==
                           //     HomeState.creditSalesOrders)

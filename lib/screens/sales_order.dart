@@ -885,7 +885,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                                     EdgeInsets.symmetric(
                                                       horizontal: 15,
                                                     ),
-                                                hintText: 'cash 200',
+                                                hintText: 'cash amount only!',
                                                 hintStyle: TextStyle(
                                                   fontStyle: FontStyle.italic,
                                                 ),
@@ -901,70 +901,9 @@ class _SalesOrderState extends State<SalesOrder> {
                                   ),
                                 ),
 
-                              // location
-                              // if (!account.userRole.value.customer)
-                              //   Card(
-                              //     child: Container(
-                              //       padding: EdgeInsets.all(10),
-                              //       width: 300,
-                              //       child: RadioGroup<Type>(
-                              //         groupValue: salesOrder.type.value,
-                              //         onChanged: (Type? value) {
-                              //           salesOrder.type(value);
-                              //           switch (value) {
-                              //             case Type.lc:
-                              //               salesOrder
-                              //                       .typeController
-                              //                       .value
-                              //                       .text =
-                              //                   'lc';
-                              //             case Type.delivery:
-                              //               salesOrder
-                              //                       .typeController
-                              //                       .value
-                              //                       .text =
-                              //                   'delivery';
-                              //             default:
-                              //               salesOrder
-                              //                       .typeController
-                              //                       .value
-                              //                       .text =
-                              //                   'store';
-                              //           }
-                              //         },
-                              //         child: Column(
-                              //           crossAxisAlignment:
-                              //               CrossAxisAlignment.start,
-                              //           children: [
-                              //             Text(
-                              //               'LOCATION',
-                              //               style: TextStyle(
-                              //                 fontSize: 18,
-                              //                 fontWeight: FontWeight.w500,
-                              //               ),
-                              //             ),
-                              //             ListTile(
-                              //               title: const Text('STORE'),
-                              //               leading: Radio<Type>(
-                              //                 value: Type.store,
-                              //               ),
-                              //             ),
-                              //             if (account.userRole.value.admin ||
-                              //                 account.userRole.value.staff)
-                              //               ListTile(
-                              //                 title: const Text('DELIVERY'),
-                              //                 leading: Radio<Type>(
-                              //                   value: Type.delivery,
-                              //                 ),
-                              //               ),
-                              //           ],
-                              //         ),
-                              //       ),
-                              //     ),
-                              //   ),
-
                               // cash return
-                              if (salesOrder.payment.value == Remarks.cash)
+                              if (salesOrder.payment.value == Remarks.cash &&
+                                  !account.userRole.value.customer)
                                 Column(
                                   spacing: 10,
                                   children: [

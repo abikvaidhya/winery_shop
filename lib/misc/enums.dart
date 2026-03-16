@@ -22,6 +22,8 @@ enum HomeState {
   dealers,
   expenses,
   expenseReport,
+  savings,
+  savingReport,
   salesOrders,
   creditSalesOrders,
   purchaseOrders,

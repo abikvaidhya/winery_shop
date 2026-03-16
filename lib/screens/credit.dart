@@ -63,8 +63,7 @@ class _CreditState extends State<Credit> {
                           // header
                           Obx(
                             () => Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   spacing: 20,
@@ -148,15 +147,12 @@ class _CreditState extends State<Credit> {
                                       ),
                                       IconButton(
                                         onPressed: () {
-                                          if (_credit.products[index].qty >
-                                              1) {
+                                          if (_credit.products[index].qty > 1) {
                                             _credit.products[index].qty--;
                                             _credit.summarize();
                                           }
                                         },
-                                        icon: Icon(
-                                          Icons.remove_circle_outline,
-                                        ),
+                                        icon: Icon(Icons.remove_circle_outline),
                                       ),
                                     ],
                                   ),
@@ -189,7 +185,6 @@ class _CreditState extends State<Credit> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-
                           Row(
                             spacing: 20,
                             children: [
@@ -262,13 +257,9 @@ class _CreditState extends State<Credit> {
                                               .remarksController
                                               .value,
                                           onTap: () {
-                                            _salesOrder
-                                                .remarksController
-                                                .value
+                                            _salesOrder.remarksController.value
                                                 .clear();
-                                            _salesOrder.payment(
-                                              Remarks.others,
-                                            );
+                                            _salesOrder.payment(Remarks.others);
                                           },
                                           keyboardType: TextInputType.text,
                                           decoration: InputDecoration(
@@ -401,13 +392,20 @@ class _CreditState extends State<Credit> {
       Form(
         key: formKey,
         child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           width: 600,
+          decoration: BoxDecoration(
+            color: Colors.brown.shade100,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+            ),
+          ),
           child: SingleChildScrollView(
             child: Column(
               spacing: 20,
               children: [
-                Text('Item detail', style: TextStyle(fontSize: 20)),
+                Text('ITEM', style: TextStyle(fontSize: 22)),
                 // item name
                 Container(
                   decoration: BoxDecoration(
@@ -415,35 +413,38 @@ class _CreditState extends State<Credit> {
                     border: Border.all(color: Colors.brown),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  child: Autocomplete<model_product.Product>(
-                    optionsBuilder: (TextEditingValue textEditingValue) {
-                      if (textEditingValue.text == '') {
-                        return const Iterable<model_product.Product>.empty();
-                      }
-                      return inventory.productBox.values.where((
-                        model_product.Product product,
-                      ) {
-                        return (product.name.toLowerCase().contains(
-                          textEditingValue.text.toLowerCase(),
-                        ));
-                      });
-                    },
-                    displayStringForOption: (model_product.Product product) =>
-                        product.name,
-                    onSelected: (model_product.Product selection) {
-                      tempProduct = selection.obs;
-                      name.value.text = selection.name;
-                      qty.value.text = '0';
-                      rate.value.text = selection.mrp.toStringAsFixed(2);
-                    },
-                    focusNode: focusNode,
-                    textEditingController: name.value,
+                  child: Obx(
+                    () => Autocomplete<model_product.Product>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (textEditingValue.text == '') {
+                          return const Iterable<model_product.Product>.empty();
+                        }
+                        return inventory.productBox.values.where((
+                          model_product.Product product,
+                        ) {
+                          return (product.name.toLowerCase().contains(
+                            textEditingValue.text.toLowerCase(),
+                          ));
+                        });
+                      },
+                      displayStringForOption: (model_product.Product product) =>
+                          product.name,
+                      onSelected: (model_product.Product selection) {
+                        tempProduct = selection.obs;
+                        name.value.text = selection.name;
+                        qty.value.text = '0';
+                        rate.value.text = selection.mrp.toStringAsFixed(2);
+                      },
+                      focusNode: focusNode,
+                      textEditingController: name.value,
+                    ),
                   ),
                 ),
 
-                // item quantity
                 Row(
+                  spacing: 10,
                   children: [
+                    // item quantity
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
@@ -470,69 +471,75 @@ class _CreditState extends State<Credit> {
                         ),
                       ),
                     ),
+
+                    // mrp
+                    Expanded(
+                      flex: 2,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: TextFormField(
+                          keyboardType: TextInputType.number,
+                          controller: rate.value,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: '349.93',
+                            labelText: 'Rate',
+                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                            contentPadding: EdgeInsets.all(15),
+                            border: InputBorder.none,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter rate for the item!';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                    ),
+
+                    // total amount (auto calculated)
+                    Expanded(
+                      flex: 2,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.brown),
+                        ),
+                        child: Obx(
+                          () => TextFormField(
+                            onTap: () {
+                              if (rate.value.text.isNotEmpty &&
+                                  qty.value.text.isNotEmpty) {
+                                double tempTotal =
+                                    (double.parse(rate.value.text) *
+                                    double.parse(qty.value.text));
+
+                                total.value.text = tempTotal.toStringAsFixed(2);
+                              }
+                            },
+                            readOnly: true,
+                            keyboardType: TextInputType.number,
+                            controller: total.value,
+                            textInputAction: TextInputAction.done,
+                            decoration: InputDecoration(
+                              hintText: '20995.8',
+                              labelText: 'Total',
+                              hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                              contentPadding: EdgeInsets.all(15),
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
 
-                // retail price without VAT
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.brown),
-                  ),
-                  child: TextFormField(
-                    keyboardType: TextInputType.number,
-                    controller: rate.value,
-                    textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(
-                      hintText: '349.93',
-                      labelText: 'Rate',
-                      hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                      contentPadding: EdgeInsets.all(15),
-                      border: InputBorder.none,
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter rate for the item!';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-
-                // total amount without VAT (auto calculated)
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.brown),
-                  ),
-                  child: Obx(
-                    () => TextFormField(
-                      onTap: () {
-                        if (rate.value.text.isNotEmpty &&
-                            qty.value.text.isNotEmpty) {
-                          double tempTotal =
-                              (double.parse(rate.value.text) *
-                              double.parse(qty.value.text));
-
-                          total.value.text = tempTotal.toStringAsFixed(2);
-                        }
-                      },
-                      readOnly: true,
-                      keyboardType: TextInputType.number,
-                      controller: total.value,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        hintText: '20995.8',
-                        labelText: 'Total',
-                        hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                        contentPadding: EdgeInsets.all(15),
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ),
-                ),
-
-                // buttons
+                // action buttons
                 Row(
                   spacing: 10,
                   mainAxisAlignment: MainAxisAlignment.center,

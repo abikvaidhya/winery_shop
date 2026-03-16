@@ -22,18 +22,28 @@ class _SavingState extends State<Saving> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Saving/Deposit'), centerTitle: true),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15.0),
-        child: Form(
-          key: _formKey,
-          child: Center(
+    return Center(
+      child: Form(
+        key: _formKey,
+        child: Card(
+          elevation: 10,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
+          margin: EdgeInsets.all(10),
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
             child: Column(
               spacing: 20,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  'SAVINGS',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+                ),
+
+                // amount
                 Container(
-                  width: 300,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
@@ -50,6 +60,7 @@ class _SavingState extends State<Saving> {
                         signed: false,
                       ),
                       decoration: InputDecoration(
+                        labelText: 'Amount',
                         hintText: '500',
                         contentPadding: EdgeInsets.all(15),
                         border: InputBorder.none,
@@ -58,8 +69,8 @@ class _SavingState extends State<Saving> {
                   ),
                 ),
 
+                // savings to
                 Container(
-                  width: 300,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
@@ -72,6 +83,7 @@ class _SavingState extends State<Saving> {
                     () => TextField(
                       controller: saving.to.value,
                       decoration: InputDecoration(
+                        labelText: 'Deposit',
                         hintText: 'jay manakamana',
                         contentPadding: EdgeInsets.all(15),
                         border: InputBorder.none,
@@ -81,13 +93,28 @@ class _SavingState extends State<Saving> {
                   ),
                 ),
 
-                Obx(
-                  () => (saving.processing.value)
-                      ? Center(child: CircularProgressIndicator())
-                      : ElevatedButton(
-                          onPressed: submitDepositSlip,
-                          child: Text('Deposit'),
-                        ),
+                Center(
+                  child: Obx(
+                    () => (saving.processing.value)
+                        ? CircularProgressIndicator()
+                        : ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: EdgeInsets.symmetric(
+                                vertical: 15,
+                                horizontal: 30,
+                              ),
+                            ),
+                            onPressed: submitDepositSlip,
+                            child: Text(
+                              'Deposit',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                              ),
+                            ),
+                          ),
+                  ),
                 ),
               ],
             ),
