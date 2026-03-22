@@ -124,9 +124,45 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             Row(
                               spacing: 10,
                               children: [
-                                GestureDetector(
-                                  child: Text('Show All'),
-                                  onTap: () => purchaseOrder.fetchSummary(
+                                ElevatedButton(
+                                  onPressed: () {
+                                    purchaseOrder.dateSelected(true);
+
+                                    purchaseOrder.selectedDateRange(
+                                      DateTimeRange(
+                                        start: DateTime(
+                                          DateTime.now().year,
+                                          DateTime.now().month,
+                                          DateTime.now().day,
+                                        ),
+                                        end: DateTime.now(),
+                                      ),
+                                    );
+
+                                    purchaseOrder.fetchSummary(
+                                      isPods: widget.isPods,
+                                      isSnacks: widget.isSnacks,
+                                      isLamachour: widget.isLamachour,
+                                      showAll: false,
+                                    );
+                                  },
+                                  child: Text('Show for today'),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.brown,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 15,
+                                      horizontal: 30,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Show All',
+                                    style: TextStyle(
+                                      color: CupertinoColors.white,
+                                    ),
+                                  ),
+                                  onPressed: () => purchaseOrder.fetchSummary(
                                     isPods: widget.isPods,
                                     isSnacks: widget.isSnacks,
                                     isLamachour: widget.isLamachour,

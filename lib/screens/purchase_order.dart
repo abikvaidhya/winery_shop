@@ -520,10 +520,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               .items
                                               .indexWhere(
                                                 (e) =>
-                                                    e.name.value ==
+                                                    e.id.value ==
                                                     inventory
                                                         .filteredList[index]
-                                                        .name,
+                                                        .id,
                                               );
 
                                           return Obx(
@@ -532,15 +532,30 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 // item name
                                                 Expanded(
                                                   flex: 2,
-                                                  child: Text(
-                                                    inventory
-                                                        .filteredList[index]
-                                                        .name,
-                                                    style: TextStyle(
-                                                      fontSize: 18,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
+                                                  child: Row(
+                                                    spacing: 5,
+                                                    children: [
+                                                      Text(
+                                                        inventory
+                                                            .filteredList[index]
+                                                            .name,
+                                                        style: TextStyle(
+                                                          fontSize: 18,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        '(${inventory.filteredList[index].unitAmount} ${inventory.filteredList[index].unit})',
+                                                        style: TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontStyle:
+                                                              FontStyle.italic,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
                                                 ),
 
@@ -568,6 +583,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           if (idx == -1) {
                                                             PurchaseOrderProduct
                                                             product = PurchaseOrderProduct(
+                                                              id: inventory
+                                                                  .filteredList[index]
+                                                                  .id
+                                                                  .obs,
                                                               name: inventory
                                                                   .filteredList[index]
                                                                   .name
@@ -728,6 +747,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             if (idx == -1) {
                                                               PurchaseOrderProduct
                                                               product = PurchaseOrderProduct(
+                                                                id: inventory
+                                                                    .filteredList[index]
+                                                                    .id
+                                                                    .obs,
                                                                 name: inventory
                                                                     .filteredList[index]
                                                                     .name

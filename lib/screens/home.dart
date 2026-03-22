@@ -528,76 +528,78 @@ class _HomeState extends State<Home> {
                     ],
                   ),
 
-                  // categories section
-                  (account.userRole.value.customer)
-                      // category tiles
-                      ? Expanded(
-                          child: GridView.builder(
+                  (!account.userRole.value.customer)
+                      ?
+                        // products
+                        Expanded(
+                          child: Column(
+                            children: [
+                              // category chips
+                              SizedBox(
+                                height: 50,
+                                child: ListView.separated(
+                                  physics: AlwaysScrollableScrollPhysics(),
+                                  scrollDirection: Axis.horizontal,
+                                  shrinkWrap: true,
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
+                                        Category i = categories.categories
+                                            .where((cat) => cat.show)
+                                            .toList()[index];
+
+                                        return CategoryChips(category: i);
+                                      },
+                                  separatorBuilder:
+                                      (BuildContext context, int index) {
+                                        return SizedBox(width: 10);
+                                      },
+                                  itemCount: categories.categories
+                                      .where((cat) => cat.show)
+                                      .length,
+                                ),
+                              ),
+                              Expanded(
+                                child: Obx(
+                                  () => ListView.builder(
+                                    physics: AlwaysScrollableScrollPhysics(),
+                                    itemCount: inventory.filteredList.length,
+                                    shrinkWrap: true,
+                                    itemBuilder:
+                                        (BuildContext context, int index) {
+                                          return ProductsTile(
+                                            product:
+                                                inventory.filteredList[index],
+                                          );
+                                        },
+                                  ),
+                                  // : SizedBox(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      :
+                        // customer view
+                        Expanded(
+                          child: ListView.separated(
+                            physics: AlwaysScrollableScrollPhysics(),
                             shrinkWrap: true,
                             itemCount: categories.categories
                                 .where((cat) => cat.show)
                                 .toList()
                                 .length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: (account.isMobile.value)
-                                      ? 3
-                                      : 5,
-                                  crossAxisSpacing: (account.isMobile.value)
-                                      ? 10.0
-                                      : 20.0,
-                                  mainAxisSpacing: (account.isMobile.value)
-                                      ? 10.0
-                                      : 20.0,
-                                ),
                             itemBuilder: (BuildContext context, int index) {
                               var cat = categories.categories
                                   .where((cat) => cat.show)
                                   .toList()[index];
                               return CategoryTile(category: cat);
                             },
-                          ),
-                        )
-                      // category chips
-                      : SizedBox(
-                          height: 50,
-                          child: ListView.separated(
-                            physics: AlwaysScrollableScrollPhysics(),
-                            scrollDirection: Axis.horizontal,
-                            shrinkWrap: true,
-                            itemBuilder: (BuildContext context, int index) {
-                              Category i = categories.categories
-                                  .where((cat) => cat.show)
-                                  .toList()[index];
-
-                              return CategoryChips(category: i);
-                            },
                             separatorBuilder:
                                 (BuildContext context, int index) {
-                                  return SizedBox(width: 10);
+                                  return SizedBox(height: 10);
                                 },
-                            itemCount: categories.categories
-                                .where((cat) => cat.show)
-                                .length,
                           ),
                         ),
-
-                  // products
-                  if (!account.userRole.value.customer)
-                    Expanded(
-                      child: Obx(
-                        () => ListView.builder(
-                          itemCount: inventory.filteredList.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context, int index) {
-                            return ProductsTile(
-                              product: inventory.filteredList[index],
-                            );
-                          },
-                        ),
-                        // : SizedBox(),
-                      ),
-                    ),
                 ],
               ),
             ),

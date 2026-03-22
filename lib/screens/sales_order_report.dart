@@ -57,7 +57,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
           if (result != null) {
             salesOrder.dateSelected(true);
             debugPrint(
-              '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
+              '>> selected date range: ${result.start.difference(result.end).inDays}',
             );
             salesOrder.selectedDateRange.value = result;
             salesOrder.fetchSummary(
@@ -134,26 +134,62 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           Row(
                             spacing: 10,
                             children: [
-                              GestureDetector(
-                                onTap: () => salesOrder.fetchSummary(
+                              ElevatedButton(
+                                onPressed: () {
+                                  salesOrder.dateSelected(true);
+
+                                  salesOrder.selectedDateRange(
+                                    DateTimeRange(
+                                      start: DateTime(
+                                        DateTime.now().year,
+                                        DateTime.now().month,
+                                        DateTime.now().day,
+                                      ),
+                                      end: DateTime.now(),
+                                    ),
+                                  );
+
+                                  salesOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isCredit: widget.isCredit,
+                                    showAll: false,
+                                  );
+                                },
+                                child: Text('Show for today'),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.brown,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 15,
+                                    horizontal: 30,
+                                  ),
+                                ),
+                                onPressed: () => salesOrder.fetchSummary(
                                   isPods: widget.isPods,
                                   isSnacks: widget.isSnacks,
                                   isCredit: widget.isCredit,
                                   showAll: true,
                                 ),
-                                child: Text('Show All'),
+                                child: Text(
+                                  'Show All',
+                                  style: TextStyle(
+                                    color: CupertinoColors.white,
+                                  ),
+                                ),
                               ),
+
                               IconButton(
                                 icon: Icon(CupertinoIcons.calendar),
                                 onPressed: show,
                               ),
                               IconButton(
-                                onPressed: () =>
-                                  salesOrder.fetchSummary(
-                                    isPods: widget.isPods,
-                                    isSnacks: widget.isSnacks,
-                                    isCredit: widget.isCredit,
-                                  ),
+                                onPressed: () => salesOrder.fetchSummary(
+                                  isPods: widget.isPods,
+                                  isSnacks: widget.isSnacks,
+                                  isCredit: widget.isCredit,
+                                ),
 
                                 icon: Icon(CupertinoIcons.refresh),
                               ),

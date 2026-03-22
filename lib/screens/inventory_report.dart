@@ -231,13 +231,27 @@ class _InventoryReportState extends State<InventoryReport> {
                               children: [
                                 Expanded(
                                   flex: 2,
-                                  child: Text(
-                                    inventory.filteredList[index].name,
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 2,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  child: Row(
+                                    spacing: 5,
+                                    children: [
+                                      Text(
+                                        inventory.filteredList[index].name,
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 2,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${inventory.filteredList[index].unitAmount.toStringAsFixed(1)} ${inventory.filteredList[index].unit}',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontStyle: FontStyle.italic,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 Expanded(
@@ -744,7 +758,12 @@ class _InventoryReportState extends State<InventoryReport> {
                                               inventory.mrp.value.text,
                                             ),
                                             includeVat: includeVat.value,
-                                            unitConversion:1,
+                                            unitConversion: 1,
+                                            image: '',
+                                            unit: inventory.unit.value.text,
+                                            unitAmount: double.parse(
+                                              inventory.unitAmount.value.text,
+                                            ),
                                           ),
                                         )
                                         .then((e) {

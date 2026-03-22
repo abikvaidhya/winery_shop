@@ -20,6 +20,8 @@ class Inventory extends GetxController {
       mrp = TextEditingController().obs,
       category = TextEditingController().obs,
       dealer = TextEditingController().obs,
+      unit = TextEditingController(text: 'ml').obs,
+      unitAmount = TextEditingController(text: '0.0').obs,
       stock = TextEditingController().obs;
 
   // int productHiveKey = -1;
@@ -57,7 +59,9 @@ class Inventory extends GetxController {
             val
                 .map((e) => product_model.Product.fromJson(e))
                 .toList()
-                .forEach((e) => productBox.add(e));
+                .forEach(
+                  (e) => productBox.add(e),
+                ); // adding each item to product hive box
           })
           .catchError((e) => throw e);
     } catch (e) {
@@ -65,7 +69,6 @@ class Inventory extends GetxController {
       debugPrint('>> error getting all products: ${e.toString()}');
     } finally {
       debugPrint('>> ${productBox.values.length} products saved to local db');
-      // productBox.
       loading(false);
     }
   }

@@ -428,7 +428,7 @@ class _CreditState extends State<Credit> {
                         });
                       },
                       displayStringForOption: (model_product.Product product) =>
-                          product.name,
+                          '${product.name} ${product.unitAmount} ${product.unit}',
                       onSelected: (model_product.Product selection) {
                         tempProduct = selection.obs;
                         name.value.text = selection.name;

@@ -26,14 +26,17 @@ class ProductAdapter extends TypeAdapter<Product> {
       category: fields[8] as String,
       retailPrice: fields[2] as double,
       mrp: fields[3] as double,
-      includeVat: fields[10] as bool,
+      image: fields[12] as String,
+      unit: fields[10] as String,
+      unitAmount: fields[11] as double,
+      includeVat: fields[13] as bool,
     )..restocked = fields[9] as DateTime;
   }
 
   @override
   void write(BinaryWriter writer, Product obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -55,6 +58,12 @@ class ProductAdapter extends TypeAdapter<Product> {
       ..writeByte(9)
       ..write(obj.restocked)
       ..writeByte(10)
+      ..write(obj.unit)
+      ..writeByte(11)
+      ..write(obj.unitAmount)
+      ..writeByte(12)
+      ..write(obj.image)
+      ..writeByte(13)
       ..write(obj.includeVat);
   }
 

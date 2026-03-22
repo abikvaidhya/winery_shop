@@ -908,7 +908,6 @@ class _SalesOrderState extends State<SalesOrder> {
                                   spacing: 10,
                                   children: [
                                     Row(
-                                      // mainAxisAlignment: MainAxisAlignment.end,
                                       spacing: 10,
                                       children: [
                                         Text(
@@ -929,11 +928,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                             textAlign: TextAlign.end,
                                             style: TextStyle(
                                               decoration: TextDecoration.none,
-                                              // decorationThickness: 0,
                                             ),
-                                            decoration: InputDecoration(
-                                              // labelText: 'Customer Amount',
-                                            ),
+                                            decoration: InputDecoration(),
                                             onChanged: (value) {
                                               double val = double.parse(value);
 
@@ -1179,22 +1175,28 @@ class _SalesOrderState extends State<SalesOrder> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Colors.brown),
                         ),
-                        child: TextFormField(
-                          controller: custDetails.value,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            hintText: 'Yonex Jonex',
-                            labelText: 'Customer detail (name/phone number)',
-                            hintStyle: TextStyle(fontStyle: FontStyle.italic),
-                            contentPadding: EdgeInsets.all(15),
-                            border: InputBorder.none,
+                        child: Obx(
+                          () => TextFormField(
+                            keyboardType: TextInputType.name,
+                            controller: custDetails.value,
+                            textInputAction: TextInputAction.next,
+                            // enabled: true,
+                            // readOnly: false,
+                            autofocus: true,
+                            decoration: InputDecoration(
+                              hintText: 'Yonex Jonex',
+                              labelText: 'Customer detail (name/phone number)',
+                              hintStyle: TextStyle(fontStyle: FontStyle.italic),
+                              contentPadding: EdgeInsets.all(15),
+                              border: InputBorder.none,
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter customer details!';
+                              }
+                              return null;
+                            },
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter customer details!';
-                            }
-                            return null;
-                          },
                         ),
                       ),
 

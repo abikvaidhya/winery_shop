@@ -40,6 +40,15 @@ class Product extends HiveObject {
   DateTime restocked = DateTime.now();
 
   @HiveField(10)
+  String unit = 'ml';
+
+  @HiveField(11)
+  double unitAmount = 0.0;
+
+  @HiveField(12)
+  String image = '';
+
+  @HiveField(13)
   bool includeVat = true;
 
   Product({
@@ -52,19 +61,25 @@ class Product extends HiveObject {
     required this.category,
     required this.retailPrice,
     required this.mrp,
+    required this.image,
+    required this.unit,
+    required this.unitAmount,
     required this.includeVat,
   });
 
   Product.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     qty = 0;
-    unitConversion = json['unit_conversion'];
+    unitConversion = json['bulk_qty'];
     stock = json['stock'];
     name = json['name'];
     dealer = json['dealer'] ?? '';
     category = json['type'] ?? '';
     retailPrice = double.parse(json['retail'].toString());
     mrp = double.parse(json['mrp'].toString());
+    image = (json['pic'].toString());
+    unit = (json['unit'].toString());
+    unitAmount = double.parse(json['amount'].toString());
     includeVat = (json['VAT'] ?? false);
   }
 
@@ -72,13 +87,14 @@ class Product extends HiveObject {
     final product = <String, dynamic>{};
 
     product['name'] = name.toString();
-    product['unit_conversion'] = unitConversion.toString();
+    product['bulk_qty'] = unitConversion.toString();
     product['retail'] = retailPrice.toString();
     product['mrp'] = mrp.toString();
     product['stock'] = stock.toString();
     product['dealer'] = dealer.toString();
     product['type'] = category.toString();
     product['VAT'] = includeVat.toString();
+    product['pic'] = image.toString();
 
     return product;
   }

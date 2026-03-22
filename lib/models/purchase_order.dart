@@ -172,7 +172,7 @@ class PurchaseOrder {
 
   Map<String, dynamic> _parsePurchaseOrderItemList(List<dynamic> record) {
     final Map<String, dynamic> itemMap = {};
-    debugPrint('>> record: ${record.toString()}');
+    // debugPrint('>> purchase item record: ${record.toString()}');
 
     for (final String field in record) {
       final parts = field.split(':');
@@ -225,10 +225,11 @@ Map<String, dynamic> purchaseOrderProductToJson(PurchaseOrderProduct data) =>
 
 class PurchaseOrderProduct {
   RxString name = ''.obs;
-  RxInt qty = 0.obs, bulk = 0.obs, stock = 0.obs;
+  RxInt qty = 0.obs, bulk = 0.obs, stock = 0.obs, id = (-1).obs;
   RxDouble rate = 0.0.obs, discount = 0.0.obs, total = 0.0.obs;
 
   PurchaseOrderProduct({
+    required this.id,
     required this.name,
     required this.qty,
     required this.stock,
@@ -240,11 +241,12 @@ class PurchaseOrderProduct {
 
   PurchaseOrderProduct.fromJson(Map<String, dynamic> json) {
     // debugPrint('>> total: ${double.parse(json['total'].toString())}');
+    id = (-1).obs;
     name = json['name'].toString().obs;
     qty = int.parse(json['qty'].toString()).obs;
     stock = 0.obs;
     rate = double.parse(json['rate'].toString()).obs;
-    bulk = int.parse((json['conversion']??'0').toString()).obs;
+    bulk = int.parse((json['conversion'] ?? '0').toString()).obs;
     discount = double.parse(json['discount'].toString()).obs;
     total = double.parse(json['total'].toString()).obs;
   }

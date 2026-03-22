@@ -120,18 +120,48 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                             menuChildren: [
                               ListTile(
                                 title: Text(' Show for today '),
-                                // onTap: () => profitLossReport.createSummary(
-                                //   isPods: widget.isPods,
-                                //   showAll: true,
-                                // ),
+                                onTap: () {
+                                  profitLossReport.dateSelected(true);
+
+                                  profitLossReport.selectedDateRange(
+                                    DateTimeRange(
+                                      start: DateTime(
+                                        DateTime.now().year,
+                                        DateTime.now().month,
+                                        DateTime.now().day,
+                                      ),
+                                      end: DateTime.now(),
+                                    ),
+                                  );
+
+                                  profitLossReport.createSummary(
+                                    isPods: widget.isPods,
+                                    showAll: false,
+                                  );
+                                },
                               ),
-                              ListTile(
-                                title: Text(' Show for this week '),
-                                // onTap: () => profitLossReport.createSummary(
-                                //   isPods: widget.isPods,
-                                //   showAll: true,
-                                // ),
-                              ),
+                              // ListTile(
+                              //   title: Text(' Show for this week '),
+                              //   onTap: () {
+                              //     profitLossReport.dateSelected(true);
+                              //
+                              //     profitLossReport.selectedDateRange(
+                              //       DateTimeRange(
+                              //         start: DateTime(
+                              //           DateTime.now().year,
+                              //           DateTime.now().month,
+                              //           DateTime.now().weekday,
+                              //         ),
+                              //         end: DateTime.now(),
+                              //       ),
+                              //     );
+                              //
+                              //     profitLossReport.createSummary(
+                              //       isPods: widget.isPods,
+                              //       showAll: false,
+                              //     );
+                              //   },
+                              // ),
                               ListTile(
                                 title: Text(' Show All '),
                                 onTap: () => profitLossReport.createSummary(
