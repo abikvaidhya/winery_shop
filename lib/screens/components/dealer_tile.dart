@@ -41,8 +41,13 @@ class _DealerTileState extends State<DealerTile> {
           subtitle: Text(widget.dealer.contact),
         ),
         ListTile(
-          onTap: () =>
-              Get.to(() => PurchaseOrderReport(dealer: widget.dealer.name)),
+          onTap: () => Get.to(
+            () => PurchaseOrderReport(
+              dealer: widget.dealer.name,
+              isSnacks: widget.dealer.type.isCaseInsensitiveContains('snacks'),
+              isPods: widget.dealer.type.isCaseInsensitiveContains('pods'),
+            ),
+          ),
           leading: Icon(Icons.history),
           title: Text('Purchase Orders'),
           trailing: Icon(Icons.visibility),

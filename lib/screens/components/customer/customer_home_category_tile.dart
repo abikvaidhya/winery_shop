@@ -3,23 +3,24 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/inventory.dart';
-import 'package:winery_shop/models/category.dart';
-import 'package:winery_shop/models/product.dart';
-import 'package:winery_shop/screens/product_detail.dart';
-import '../../misc/constants.dart';
-import '../product_list.dart';
+import '../../../controllers/inventory.dart';
+import '../../../models/category.dart';
+import '../../../models/product.dart';
+import '../../product_detail.dart';
+import '../../../misc/constants.dart';
+import '../../product_list.dart';
 
-class CategoryTile extends StatefulWidget {
-  const CategoryTile({super.key, required this.category});
+class CustomerHomeCategoryTile extends StatefulWidget {
+  const CustomerHomeCategoryTile({super.key, required this.category});
 
   final Category category;
 
   @override
-  State<CategoryTile> createState() => _CategoryTileState();
+  State<CustomerHomeCategoryTile> createState() =>
+      _CustomerHomeCategoryTileState();
 }
 
-class _CategoryTileState extends State<CategoryTile> {
+class _CustomerHomeCategoryTileState extends State<CustomerHomeCategoryTile> {
   Inventory inventory = Get.find<Inventory>();
   RxInt itemCount = 0.obs;
   RxList<Product> catProducts = <Product>[].obs;
@@ -91,52 +92,58 @@ class _CategoryTileState extends State<CategoryTile> {
                       borderRadius: BorderRadius.all(Radius.circular(20)),
                     ),
                     closedElevation: 0,
-                    closedBuilder:
-                        (BuildContext context, void Function() action) => Card(
-                          elevation: 5,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          margin: EdgeInsets.all(5),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // SvgPicture.asset(
-                              //   '$assetsFolder/$imageFolder/${widget.category.name}.svg',
-                              //   fit: BoxFit.cover,
-                              // ),
-                              Container(
-                                padding: EdgeInsets.all(10),
-                                width: 200,
-                                decoration: BoxDecoration(
-                                  // color: Colors.black54,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(15),
+                    closedBuilder: (BuildContext context, void Function() action) => Card(
+                      elevation: 5,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      margin: EdgeInsets.all(5),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // SvgPicture.asset(
+                          //   '$assetsFolder/$imageFolder/${widget.category.name}.svg',
+                          //   fit: BoxFit.cover,
+                          // ),
+                          Container(
+                            padding: EdgeInsets.all(10),
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(15),
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 5,
+                              children: [
+                                Text(
+                                  catProducts[index].name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 18,
                                   ),
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 5,
-                                  children: [
-                                    Text(
-                                      catProducts[index].name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 18),
-                                    ),
-                                    Text(
-                                      'Rs. ${catProducts[index].mrp.toStringAsFixed(1)}',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
+
+                                Text(
+                                  '${catProducts[index].unitAmount} ${catProducts[index].unit}',
+                                  // maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontStyle: FontStyle.italic),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  'Rs. ${catProducts[index].mrp.toStringAsFixed(1)}',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
+                      ),
+                    ),
                     onClosed: (val) {
                       // inventory.searchController.value.clear();
                       // inventory.filteredList.clear();

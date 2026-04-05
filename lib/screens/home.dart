@@ -1,10 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/screens/components/customer/customer_home_product_list.dart';
 import 'package:winery_shop/screens/dealer_list.dart';
 import 'package:winery_shop/screens/expense.dart';
 import 'package:winery_shop/screens/saving.dart';
-import '../screens/components/category_tile.dart';
+import '../screens/components/product_search_bar.dart';
 import '../screens/sales_order_report.dart';
 import '../misc/enums.dart';
 import '../screens/profit_loss_report.dart';
@@ -30,7 +31,6 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  final searchKey = GlobalKey<FormState>();
   controller_home.Home home = Get.put(
     controller_home.Home(),
   ); // home controller
@@ -471,62 +471,7 @@ class _HomeState extends State<Home> {
                 spacing: 20,
                 children: [
                   // search bar
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(40),
-                          ),
-                          child: Form(
-                            key: searchKey,
-                            child: TextFormField(
-                              controller: inventory.searchController.value,
-                              decoration: InputDecoration(
-                                maintainHintSize: false,
-                                labelText: 'Search',
-                                labelStyle: TextStyle(
-                                  fontStyle: FontStyle.italic,
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 40,
-                                  vertical: 15,
-                                ),
-                                border: InputBorder.none,
-                                prefixIcon: Icon(Icons.search),
-                                suffix: IconButton(
-                                  onPressed: () {
-                                    FocusManager.instance.primaryFocus
-                                        ?.unfocus();
-                                    inventory.resetInventory();
-                                  },
-                                  icon: Icon(Icons.clear),
-                                ),
-                              ),
-                              onFieldSubmitted: (v) {
-                                if (v.trim().isNotEmpty) {
-                                  inventory.fetchProducts();
-                                } else {
-                                  inventory.resetInventory();
-                                }
-                              },
-                              onTap: inventory.resetInventory,
-                              onTapOutside: (v) {
-                                if (inventory.searchController.value.text
-                                    .trim()
-                                    .isNotEmpty) {
-                                  inventory.fetchProducts();
-                                } else {
-                                  inventory.resetInventory();
-                                }
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  Row(children: [Expanded(child: ProductSearchBar())]),
 
                   (!account.userRole.value.customer)
                       ?
@@ -580,26 +525,7 @@ class _HomeState extends State<Home> {
                         )
                       :
                         // customer view
-                        Expanded(
-                          child: ListView.separated(
-                            physics: AlwaysScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                            itemCount: categories.categories
-                                .where((cat) => cat.show)
-                                .toList()
-                                .length,
-                            itemBuilder: (BuildContext context, int index) {
-                              var cat = categories.categories
-                                  .where((cat) => cat.show)
-                                  .toList()[index];
-                              return CategoryTile(category: cat);
-                            },
-                            separatorBuilder:
-                                (BuildContext context, int index) {
-                                  return SizedBox(height: 10);
-                                },
-                          ),
-                        ),
+                        Expanded(child: CustomerHomeProductList()),
                 ],
               ),
             ),

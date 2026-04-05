@@ -58,10 +58,23 @@ class _DealerDetailState extends State<DealerDetail> {
                 subtitle: Text(widget.dealer.contact),
               ),
               ListTile(
-                onTap: () => Get.to(
-                  () => PurchaseOrderReport(dealer: widget.dealer.name),
-                ),
-                leading: Icon(Icons.history),
+                onTap: () {
+                  // debugPrint(
+                  //   "${widget.dealer.type.isCaseInsensitiveContains('snacks')} ${widget.dealer.type.isCaseInsensitiveContains('pods')}",
+                  // );
+                  Get.to(
+                    () => PurchaseOrderReport(
+                      dealer: widget.dealer.name,
+                      isSnacks: widget.dealer.type.isCaseInsensitiveContains(
+                        'snacks',
+                      ),
+                      isPods: widget.dealer.type.isCaseInsensitiveContains(
+                        'pods',
+                      ),
+                    ),
+                  );
+                },
+                leading: Icon(Icons.refresh),
                 title: Text('Purchase Orders'),
                 trailing: Icon(Icons.visibility),
               ),

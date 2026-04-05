@@ -142,8 +142,6 @@ class PurchaseOrder extends GetxController {
                     ? constants.purchaseOrdersPods
                     : (isSnacks)
                     ? constants.purchaseOrdersSnacks
-                    // : (isLamachour)
-                    // ? constants.purchaseOrdersLamachour
                     : constants.purchaseOrders,
               )
               .select()
@@ -174,19 +172,19 @@ class PurchaseOrder extends GetxController {
       else {
         await sb.supabase.client
             .from(
-              // (isPods)
-              //     ? constants.purchaseOrdersPods
-              //     : (isSnacks)
-              //     ? constants.purchaseOrdersSnacks
-              //     : (isLamachour)
-              //     ? constants.purchaseOrdersLamachour
-              //     :
-              constants.purchaseOrders,
+              (isPods)
+                  ? constants.purchaseOrdersPods
+                  : (isSnacks)
+                  ? constants.purchaseOrdersSnacks
+                  //     : (isLamachour)
+                  //     ? constants.purchaseOrdersLamachour
+                  : constants.purchaseOrders,
             )
             .select()
             .ilike('dealer', dealer)
             .order('created_at', ascending: false)
             .then((val) {
+              // debugPrint('>> checkpoint $isPods $isSnacks');
               allPurchaseOrders(
                 val
                     .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))

@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/screens/components/loading_animations.dart';
+import 'package:winery_shop/screens/components/product_search_bar.dart';
 import 'package:winery_shop/screens/sales_order.dart';
 import '../controllers/account.dart';
 import '../misc/constants.dart';
@@ -176,35 +177,7 @@ class _ProductListState extends State<ProductList> {
                     ),
 
                   // search box
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.brown),
-                      ),
-                      child: Form(
-                        key: searchKey,
-                        child: TextFormField(
-                          controller: inventory.searchController.value,
-                          decoration: InputDecoration(
-                            hintText: 'Item name',
-                            labelText: 'Search',
-                            contentPadding: EdgeInsets.all(15),
-                            border: InputBorder.none,
-                            suffix: IconButton(
-                              onPressed: () {
-                                FocusManager.instance.primaryFocus?.unfocus();
-                                inventory.resetInventory();
-                              },
-                              icon: Icon(Icons.clear),
-                            ),
-                          ),
-                          onFieldSubmitted: (val) => inventory.fetchProducts(),
-                          onTapOutside: (val) => inventory.fetchProducts(),
-                        ),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: ProductSearchBar()),
 
                   IconButton(
                     onPressed: _showSortSheet,
