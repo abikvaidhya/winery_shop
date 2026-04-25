@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:winery_shop/screens/expense_report.dart';
-import 'package:winery_shop/screens/purchase_order_report.dart';
-import 'package:winery_shop/screens/sales_order_report.dart';
+import 'package:winery_shop/view/expense_report.dart';
+import 'package:winery_shop/view/purchase_order_report.dart';
+import 'package:winery_shop/view/sales_order_report.dart';
 import '../controllers/profit_loss.dart' as controller_pl;
-import '../screens/purchase_order.dart';
+import '../view/purchase_order.dart';
 import 'components/loading_animations.dart';
 
 class ProfitLossReport extends StatefulWidget {

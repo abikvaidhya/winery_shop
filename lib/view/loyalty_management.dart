@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/loyalty.dart' as controller_loyalty;
-import '../screens/loyalty.dart';
+import '../view/loyalty.dart';
 
 class LoyaltyManagement extends StatefulWidget {
   const LoyaltyManagement({super.key});

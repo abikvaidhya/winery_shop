@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/cart.dart' as cart_model;
 import '../models/product.dart';
-import '../screens/home.dart';
+import '../view/home.dart';
 
 class Cart extends GetxController {
   Rx<TextEditingController> customerAmount =

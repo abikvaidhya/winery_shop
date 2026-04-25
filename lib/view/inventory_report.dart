@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/account.dart';
-import 'package:winery_shop/screens/components/category_chips.dart';
+import '../controllers/account.dart';
+import '../view/components/category_chips.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
 import '../controllers/dealer.dart' as controller_dealer;

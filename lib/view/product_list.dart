@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
-import 'package:winery_shop/screens/components/loading_animations.dart';
-import 'package:winery_shop/screens/components/product_search_bar.dart';
-import 'package:winery_shop/screens/sales_order.dart';
+import 'package:winery_shop/view/components/loading_animations.dart';
+import 'package:winery_shop/view/components/product_search_bar.dart';
+import 'package:winery_shop/view/sales_order.dart';
 import '../controllers/account.dart';
 import '../misc/constants.dart';
 import '../misc/enums.dart';
-import '../screens/components/products_tile.dart';
+import '../view/components/products_tile.dart';
 import '../controllers/cart.dart' as controller_cart;
 
 class ProductList extends StatefulWidget {

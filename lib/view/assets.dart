@@ -4,7 +4,7 @@ import '../models/dealer.dart';
 import '../models/expense.dart' as model_expenses;
 import '../controllers/assets.dart' as controller_assets;
 import '../controllers/dealer.dart' as controller_dealer;
-import '../screens/home.dart';
+import '../view/home.dart';
 
 class Assets extends StatefulWidget {
   const Assets({super.key, this.isFixed = false});

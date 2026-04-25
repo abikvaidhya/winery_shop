@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:winery_shop/screens/components/loading_animations.dart';
+import '../view/components/loading_animations.dart';
 import '../controllers/account.dart';
 import '../controllers/expense.dart';
 import '../misc/time_conversion.dart';

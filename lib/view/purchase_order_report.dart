@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:winery_shop/screens/components/loading_animations.dart';
+import 'package:winery_shop/view/components/loading_animations.dart';
 import '../controllers/purchase_order.dart';
-import '../screens/purchase_order.dart' as screen_purchase_order;
+import '../view/purchase_order.dart' as screen_purchase_order;
 
 class PurchaseOrderReport extends StatefulWidget {
   const PurchaseOrderReport({

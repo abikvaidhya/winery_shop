@@ -4,12 +4,12 @@ import 'package:get/get.dart';
 import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/models/purchase_order.dart';
-import 'package:winery_shop/screens/components/loading_animations.dart';
+import 'package:winery_shop/view/components/loading_animations.dart';
 import '../models/dealer.dart';
 import '../models/purchase_order.dart' as model_purchase_order;
 import '../controllers/purchase_order.dart' as controller_purchase_order;
 import '../controllers/dealer.dart' as controller_dealer;
-import '../screens/home.dart';
+import '../view/home.dart';
 
 class PurchaseOrder extends StatefulWidget {
   const PurchaseOrder({

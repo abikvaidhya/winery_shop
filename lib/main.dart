@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'screens/landing.dart';
+import 'view/landing.dart';
 import 'misc/dependencies.dart';
 
 Future<void> main() async {

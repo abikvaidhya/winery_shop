@@ -5,7 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_role.dart';
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
-import '../screens/home.dart';
+import '../view/home.dart';
 
 class Account extends GetxController {
   SB sb = SB.instance; // supabase instance

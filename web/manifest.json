@@ -1,6 +1,6 @@
 {
-    "name": "winery_shop",
-    "short_name": "winery_shop",
+    "name": "app_upgrade",
+    "short_name": "app_upgrade",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

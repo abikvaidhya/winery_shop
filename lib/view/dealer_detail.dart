@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/screens/purchase_order_report.dart';
+import '../view/purchase_order_report.dart';
 import '../controllers/dealer.dart';
 import '../controllers/inventory.dart';
 import '../models/dealer.dart' as model_dealer;

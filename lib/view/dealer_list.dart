@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/screens/components/dealer_tile.dart';
-import 'package:winery_shop/screens/components/loading_animations.dart';
+import '../view/components/dealer_tile.dart';
+import '../view/components/loading_animations.dart';
 import '../controllers/dealer.dart' as controller_dealer;
 import '../controllers/inventory.dart';
 import '../misc/enums.dart';

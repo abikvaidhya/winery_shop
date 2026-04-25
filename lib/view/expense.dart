@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/controllers/account.dart';
+import '../controllers/account.dart';
 import '../models/expense.dart' as model_expenses;
 import '../controllers/expense.dart' as controller_expense;
 import '../controllers/dealer.dart' as controller_dealer;
-import '../screens/home.dart';
+import '../view/home.dart';
 
 class Expense extends StatefulWidget {
   const Expense({super.key});

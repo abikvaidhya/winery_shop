@@ -1,17 +1,13 @@
 # Project-level configuration.
 cmake_minimum_required(VERSION 3.13)
-
-# set(CMAKE_CXX_COMPILER "/usr/bin/g++")
-# set(CMAKE_C_COMPILER "/usr/bin/gcc")
-
 project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "winery_shop")
+set(BINARY_NAME "app_upgrade")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.example.winery_shop")
+set(APPLICATION_ID "com.example.app_upgrade")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
