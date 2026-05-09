@@ -40,6 +40,10 @@ const logo = '$assetsFolder/$imageFolder/logo.jpg';
 const logoNoBg = '$assetsFolder/$imageFolder/logo no bg.png';
 const podLogo = '$assetsFolder/$imageFolder/pod_logo.jpg';
 
+// buckets
+const inventoryBucket = 'inventory';
+const storeImagesBucket = "store";
+
 // const cigarette =
 //     '$assetsFolder/$imageFolder/$categoriesImageFolder/cigarette.svg';
 // const whiskey = '$assetsFolder/$imageFolder/$categoriesImageFolder/whiskey.svg';

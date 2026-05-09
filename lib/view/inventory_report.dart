@@ -29,6 +29,8 @@ class _InventoryReportState extends State<InventoryReport> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       inventory.filterList(inventory: true);
+      dealers.getDealers();
+      dealers.filteredDealers.refresh();
     });
   }
 
@@ -345,6 +347,9 @@ class _InventoryReportState extends State<InventoryReport> {
                   (0.13 * double.parse(inventory.landingPrice.value.text)))
               .toStringAsFixed(2);
       inventory.mrp.value.text = product.mrp.toStringAsFixed(2);
+      inventory.unit.value.text = product.unit.toString();
+      inventory.unitAmount.value.text = product.unitAmount.toStringAsFixed(1);
+      inventory.bulkQty.value.text = product.unitConversion.toString();
       inventory.category.value.text = product.category;
       inventory.stock.value.text = product.stock.toString();
 
@@ -389,7 +394,7 @@ class _InventoryReportState extends State<InventoryReport> {
                               controller: inventory.name.value,
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(
-                                hintText: 'Barahsinghe Pilsner 330ml',
+                                hintText: 'Barahsinghe Pilsner Longneck',
                                 labelText: 'ITEM NAME',
                                 hintStyle: TextStyle(
                                   fontStyle: FontStyle.italic,
@@ -631,10 +636,6 @@ class _InventoryReportState extends State<InventoryReport> {
                                     '>> selected category: ${inventory.category.value.text}',
                                   );
                                   inventory.category.refresh();
-
-                                  dealers.getDealers();
-
-                                  dealers.filteredDealers.refresh();
                                 },
                               ),
                             ),
@@ -687,6 +688,124 @@ class _InventoryReportState extends State<InventoryReport> {
                                         inventory.dealer.refresh();
                                       },
                                     ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  Row(
+                    spacing: 20,
+                    // mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // amount
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.brown),
+                          ),
+                          child: Obx(
+                            () => TextFormField(
+                              keyboardType: TextInputType.numberWithOptions(
+                                decimal: true,
+                                signed: false,
+                              ),
+                              controller: inventory.unitAmount.value,
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                hintText: '330',
+                                hintStyle: TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                ),
+                                labelText: 'Amount per unit',
+                                contentPadding: EdgeInsets.all(15),
+                                border: InputBorder.none,
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter valid unit amount!';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // unit
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.brown),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: Obx(
+                              () => DropdownButton(
+                                value: inventory.unit.value.text.isEmpty
+                                    ? null
+                                    : inventory.unit.value.text,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 15,
+                                  vertical: 7,
+                                ),
+                                isExpanded: false,
+                                hint: Text(
+                                  'Select unit for item',
+                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                ),
+                                icon: const Icon(Icons.keyboard_arrow_down),
+                                items: inventory.units.map((String unit) {
+                                  return DropdownMenuItem(
+                                    value: unit,
+                                    child: Text(unit),
+                                  );
+                                }).toList(),
+                                onChanged: (String? newValue) {
+                                  inventory.unit.value.text = newValue!;
+                                  debugPrint(
+                                    '>> selected unit: ${inventory.unit.value.text}',
+                                  );
+                                  inventory.unit.refresh();
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // bulk amount
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.brown),
+                          ),
+                          child: Obx(
+                            () => TextFormField(
+                              keyboardType: TextInputType.numberWithOptions(
+                                decimal: true,
+                                signed: false,
+                              ),
+                              controller: inventory.bulkQty.value,
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                hintText: '12',
+                                hintStyle: TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                ),
+                                labelText: 'Bulk Qty',
+                                contentPadding: EdgeInsets.all(15),
+                                border: InputBorder.none,
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter valid bulk amount!';
+                                }
+                                return null;
+                              },
                             ),
                           ),
                         ),
@@ -758,7 +877,9 @@ class _InventoryReportState extends State<InventoryReport> {
                                               inventory.mrp.value.text,
                                             ),
                                             includeVat: includeVat.value,
-                                            unitConversion: 1,
+                                            unitConversion: double.parse(
+                                              inventory.bulkQty.value.text,
+                                            ).toInt(),
                                             image: '',
                                             unit: inventory.unit.value.text,
                                             unitAmount: double.parse(
@@ -768,13 +889,7 @@ class _InventoryReportState extends State<InventoryReport> {
                                         )
                                         .then((e) {
                                           if (e) {
-                                            inventory.name.value.clear();
-                                            inventory.landingPrice.value
-                                                .clear();
-                                            inventory.mrp.value.clear();
-                                            inventory.category.value.clear();
-                                            inventory.dealer.value.clear();
-                                            inventory.stock.value.clear();
+                                            inventory.clearFields();
 
                                             ScaffoldMessenger.of(
                                               context,
@@ -804,11 +919,19 @@ class _InventoryReportState extends State<InventoryReport> {
                                         inventory.dealer.value.text;
                                     tempProduct.category =
                                         inventory.category.value.text;
+                                    tempProduct.unitConversion = int.parse(
+                                      inventory.bulkQty.value.text,
+                                    );
                                     tempProduct.retailPrice = double.parse(
                                       inventory.landingPrice.value.text,
                                     );
                                     tempProduct.mrp = double.parse(
                                       inventory.mrp.value.text,
+                                    );
+                                    tempProduct.unit =
+                                        inventory.unit.value.text;
+                                    tempProduct.unitAmount = double.parse(
+                                      inventory.unitAmount.value.text,
                                     );
                                     tempProduct.includeVat = includeVat.value;
 
@@ -817,12 +940,8 @@ class _InventoryReportState extends State<InventoryReport> {
                                           product: tempProduct,
                                         )
                                         .then((e) {
-                                          inventory.name.value.clear();
-                                          inventory.landingPrice.value.clear();
-                                          inventory.mrp.value.clear();
-                                          inventory.category.value.clear();
-                                          inventory.dealer.value.clear();
-                                          inventory.stock.value.clear();
+                                          inventory.clearFields();
+
                                           ScaffoldMessenger.of(
                                             context,
                                           ).showSnackBar(

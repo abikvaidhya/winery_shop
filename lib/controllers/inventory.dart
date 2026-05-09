@@ -22,11 +22,13 @@ class Inventory extends GetxController {
       dealer = TextEditingController().obs,
       unit = TextEditingController(text: 'ml').obs,
       unitAmount = TextEditingController(text: '0.0').obs,
+      bulkQty = TextEditingController(text: '1').obs,
       stock = TextEditingController().obs;
 
   // int productHiveKey = -1;
   RxBool loading = true.obs, processing = false.obs;
   RxList<product_model.Product> filteredList = <product_model.Product>[].obs;
+  RxList<String> units = ['ml', 'ltr', 'pcs', 'pck'].obs;
   Rx<Filter> filterBy = Filter.stockAsc.obs;
   Rx<Category?> selectedCategory = null.obs;
   Rx<Dealer?> selectedDealer = null.obs;
@@ -42,6 +44,19 @@ class Inventory extends GetxController {
   initializeInventoryHiveBox() async {
     // productBox = await Hive.openBox<product_model.Product>(products);
     await fetchAllProducts();
+  }
+
+  clearFields() {
+    name.value.clear();
+    landingPrice.value.clear();
+    retailPrice.value.clear();
+    mrp.value.clear();
+    unit = TextEditingController(text: 'ml').obs;
+    unitAmount = TextEditingController(text: '0.0').obs;
+    bulkQty = TextEditingController(text: '1').obs;
+    category.value.clear();
+    dealer.value.clear();
+    stock.value.clear();
   }
 
   // get all products
