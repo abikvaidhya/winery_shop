@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/account.dart';
+import '../misc/custom_theme_data.dart';
 import '../view/components/category_chips.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
@@ -88,13 +89,17 @@ class _InventoryReportState extends State<InventoryReport> {
                 scrollDirection: Axis.horizontal,
                 shrinkWrap: true,
                 itemBuilder: (BuildContext context, int index) {
-                  Category i = categories.categories[index];
+                  Category i = categories.categories
+                      .where((cat) => cat.show)
+                      .toList()[index];
                   return CategoryChips(category: i, isInventory: true);
                 },
                 separatorBuilder: (BuildContext context, int index) {
                   return SizedBox(width: 10);
                 },
-                itemCount: categories.categories.length,
+                itemCount: categories.categories
+                    .where((cat) => cat.show)
+                    .length,
               ),
             ),
 
@@ -197,10 +202,10 @@ class _InventoryReportState extends State<InventoryReport> {
                         children: [
                           Text(
                             'STOCK QTY',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 18,
-                            ),
+                            style: CustomThemeData
+                                .appThemeData
+                                .textTheme
+                                .labelSmall,
                             textAlign: TextAlign.center,
                           ),
                           if (inventory.filterBy.value == Filter.stockAsc)

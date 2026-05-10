@@ -7,6 +7,7 @@ import 'package:winery_shop/view/expense_report.dart';
 import 'package:winery_shop/view/purchase_order_report.dart';
 import 'package:winery_shop/view/sales_order_report.dart';
 import '../controllers/profit_loss.dart' as controller_pl;
+import '../misc/custom_theme_data.dart';
 import '../view/purchase_order.dart';
 import 'components/loading_animations.dart';
 
@@ -34,10 +35,23 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
   show() async {
     await showDateRangePicker(
           context: context,
+          initialEntryMode: DatePickerEntryMode.calendarOnly,
           firstDate: DateTime(2025, 9, 1),
           lastDate: DateTime.now(),
           currentDate: DateTime.now(),
           saveText: 'Done',
+          builder: (BuildContext context, child) {
+            return Theme(
+              data: ThemeData(
+                primaryColor: Colors.brown,
+                colorScheme: ColorScheme.dark(
+                  primary: Colors.brown,
+                  secondary: Colors.brown.shade300,
+                ),
+              ),
+              child: child ?? Spacer(),
+            );
+          },
         )
         .then((result) {
           if (result != null) {
@@ -193,14 +207,14 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: 5,
                               children: [
-                                Text('DAYS', style: TextStyle(fontSize: 12)),
+                                Text('DAYS'),
                                 Obx(
                                   () => Text(
                                     '${profitLossReport.selectedDateRange.value.end.difference(profitLossReport.selectedDateRange.value.start).inDays}',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    style: CustomThemeData
+                                        .appThemeData
+                                        .textTheme
+                                        .labelLarge,
                                   ),
                                 ),
                               ],
@@ -222,14 +236,14 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     children: [
                                       Text(
                                         'NET PURCHASE',
-                                        style: TextStyle(fontSize: 12),
+                                        // style: TextStyle(fontSize: 12),
                                       ),
                                       Text(
                                         'Rs. ${profitLossReport.netPurchase.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -253,14 +267,14 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                       children: [
                                         Text(
                                           'NET EXPENSES',
-                                          style: TextStyle(fontSize: 12),
+                                          // style: TextStyle(fontSize: 12),
                                         ),
                                         Text(
                                           'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                          style: CustomThemeData
+                                              .appThemeData
+                                              .textTheme
+                                              .labelLarge,
                                         ),
                                       ],
                                     ),
@@ -282,14 +296,14 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     children: [
                                       Text(
                                         'NET SALES',
-                                        style: TextStyle(fontSize: 12),
+                                        // style: TextStyle(fontSize: 12),
                                       ),
                                       Text(
                                         'Rs. ${profitLossReport.netSales.value.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -311,22 +325,25 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     children: [
                                       Text(
                                         'NET PROFIT',
-                                        style: TextStyle(fontSize: 12),
+                                        // style: TextStyle(fontSize: 12),
                                       ),
                                       Obx(
                                         () => Text(
                                           'Rs. ${profitLossReport.netProfit.value.toStringAsFixed(2)}',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w500,
-                                            color:
-                                                (profitLossReport
-                                                    .netProfit
-                                                    .value
-                                                    .isLowerThan(500))
-                                                ? Colors.red
-                                                : Colors.green,
-                                          ),
+
+                                          style: CustomThemeData
+                                              .appThemeData
+                                              .textTheme
+                                              .labelLarge!
+                                              .copyWith(
+                                                color:
+                                                    (profitLossReport
+                                                        .netProfit
+                                                        .value
+                                                        .isLowerThan(500))
+                                                    ? Colors.red
+                                                    : Colors.green,
+                                              ),
                                         ),
                                       ),
                                     ],
@@ -596,22 +613,6 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                                 Text(
                                                   'Gross total : Rs. ${profitLossReport.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${profitLossReport.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(profitLossReport.salesOrders[orderIndex].netTotal - profitLossReport.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
                                                 ),
-
-                                                // ListView.builder(
-                                                //   itemCount: profitLossReport
-                                                //       .salesOrders[orderIndex]
-                                                //       .products
-                                                //       .keys
-                                                //       .length,
-                                                //   shrinkWrap: true,
-                                                //   physics: NeverScrollableScrollPhysics(),
-                                                //   itemBuilder:
-                                                //       (BuildContext context, int productIndex) {
-                                                //         return Text(
-                                                //           '${productIndex + 1}. ${profitLossReport.salesOrders[orderIndex].products.keys.toList()[productIndex]} x ${profitLossReport.salesOrders[orderIndex].products[profitLossReport.salesOrders[orderIndex].products.keys.toList()[productIndex]]}',
-                                                //         );
-                                                //       },
-                                                // ),
                                                 Text(
                                                   'Remarks : ${profitLossReport.salesOrders[orderIndex].remarks} | ${profitLossReport.salesOrders[orderIndex].type}',
                                                 ),
@@ -625,6 +626,15 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                                 Text(
                                                   textAlign: TextAlign.center,
                                                   '${(profitLossReport.salesOrders[orderIndex].createdAt).day}/${(profitLossReport.salesOrders[orderIndex].createdAt).month}/${(profitLossReport.salesOrders[orderIndex].createdAt).year}\n${(profitLossReport.salesOrders[orderIndex].createdAt).hour}:${(profitLossReport.salesOrders[orderIndex].createdAt).minute}',
+
+                                                  style: CustomThemeData
+                                                      .appThemeData
+                                                      .textTheme
+                                                      .bodySmall!
+                                                      .copyWith(
+                                                        fontStyle:
+                                                            FontStyle.italic,
+                                                      ),
                                                 ),
                                               ],
                                             ),

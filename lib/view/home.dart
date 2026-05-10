@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/custom_theme_data.dart';
 import '../view/components/customer/customer_home_product_list.dart';
 import '../view/dealer_list.dart';
 import '../view/expense.dart';
@@ -49,7 +50,7 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.brown.shade100,
+      // backgroundColor: Colors.brown.shade100,
       appBar: (account.isMobile.value)
           ? AppBar(
               backgroundColor: Colors.brown.shade300,
@@ -122,7 +123,7 @@ class _HomeState extends State<Home> {
               : [
                   Container(
                     color: Colors.brown.shade200,
-                    width: 90,
+                    width: 100,
                     padding: EdgeInsets.symmetric(vertical: 20),
                     child: Obx(
                       () => Column(
@@ -644,7 +645,14 @@ class _HomeState extends State<Home> {
                     () => (cart.cart.value.products.isNotEmpty)
                         ? ElevatedButton(
                             onPressed: () => Get.to(() => SalesOrder()),
-                            child: Text('Cart'),
+                            child: Text(
+                              'Cart',
+                              style: CustomThemeData
+                                  .appThemeData
+                                  .textTheme
+                                  .bodyMedium!
+                                  .copyWith(color: Colors.brown),
+                            ),
                           )
                         : SizedBox.shrink(),
                   ),

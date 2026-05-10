@@ -5,6 +5,7 @@ import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/models/purchase_order.dart';
 import 'package:winery_shop/view/components/loading_animations.dart';
+import '../misc/custom_theme_data.dart';
 import '../models/dealer.dart';
 import '../models/purchase_order.dart' as model_purchase_order;
 import '../controllers/purchase_order.dart' as controller_purchase_order;
@@ -229,27 +230,30 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       isExpanded: true,
                                                       hint: Text(
                                                         'Select vendor',
-                                                        style: TextStyle(
-                                                          fontStyle:
-                                                              FontStyle.italic,
-                                                        ),
+                                                        style: CustomThemeData
+                                                            .appThemeData
+                                                            .textTheme
+                                                            .bodyMedium,
                                                       ),
                                                       icon: const Icon(
                                                         Icons
                                                             .keyboard_arrow_down,
                                                       ),
-                                                      items: dealer
-                                                          .filteredDealers
-                                                          .map((Dealer dealer) {
-                                                            return DropdownMenuItem(
-                                                              value:
-                                                                  dealer.name,
-                                                              child: Text(
-                                                                dealer.name,
-                                                              ),
-                                                            );
-                                                          })
-                                                          .toList(),
+                                                      items: dealer.filteredDealers.map((
+                                                        Dealer dealer,
+                                                      ) {
+                                                        return DropdownMenuItem(
+                                                          value: dealer.name,
+                                                          child: Text(
+                                                            dealer.name,
+                                                            style:
+                                                                CustomThemeData
+                                                                    .appThemeData
+                                                                    .textTheme
+                                                                    .bodyMedium,
+                                                          ),
+                                                        );
+                                                      }).toList(),
                                                       onChanged: (String? newValue) async {
                                                         purchaseOrder
                                                                 .purchaseOrder

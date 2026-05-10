@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/account.dart';
+import 'package:winery_shop/misc/custom_theme_data.dart';
 import '../controllers/cart.dart';
 import '../misc/enums.dart';
 import '../view/components/loading_animations.dart';
@@ -52,6 +53,18 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
           lastDate: DateTime.now(),
           currentDate: DateTime.now(),
           saveText: 'Done',
+          builder: (BuildContext context, child) {
+            return Theme(
+              data: ThemeData(
+                primaryColor: Colors.brown,
+                colorScheme: ColorScheme.dark(
+                  primary: Colors.brown,
+                  secondary: Colors.brown.shade300,
+                ),
+              ),
+              child: child ?? Spacer(),
+            );
+          },
         )
         .then((result) {
           if (result != null) {
@@ -135,6 +148,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             spacing: 10,
                             children: [
                               ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  // backgroundColor: Colors.brown,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 15,
+                                    horizontal: 30,
+                                  ),
+                                ),
                                 onPressed: () {
                                   salesOrder.dateSelected(true);
 
@@ -156,7 +176,14 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     showAll: false,
                                   );
                                 },
-                                child: Text('Show for today'),
+                                child: Text(
+                                  'Show for today',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(color: Colors.brown),
+                                ),
                               ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
@@ -174,9 +201,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 ),
                                 child: Text(
                                   'Show All',
-                                  style: TextStyle(
-                                    color: CupertinoColors.white,
-                                  ),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(color: CupertinoColors.white),
                                 ),
                               ),
 
@@ -221,10 +250,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         Text('DAY(S)'),
                                         Text(
                                           "${salesOrder.selectedDateRange.value.end.difference(salesOrder.selectedDateRange.value.start).inDays}",
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                          style: CustomThemeData
+                                              .appThemeData
+                                              .textTheme
+                                              .labelLarge,
                                         ),
                                       ],
                                     ),
@@ -249,10 +278,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       ),
                                       Text(
                                         'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -277,10 +306,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       ),
                                       Text(
                                         'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -301,10 +330,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       Text('PROFIT'),
                                       Text(
                                         'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -325,10 +354,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       Text('ITEMS SOLD'),
                                       Text(
                                         '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -354,10 +383,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       Text(
                                         salesOrder.filteredSalesOrders.length
                                             .toString(),
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .labelLarge,
                                       ),
                                     ],
                                   ),
@@ -388,7 +417,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                   in salesOrder.paymentTypeList)
                                                 Obx(
                                                   () => ChoiceChip(
-                                                    label: Text(r),
+                                                    label: Text(
+                                                      r,
+                                                      style: CustomThemeData
+                                                          .appThemeData
+                                                          .textTheme
+                                                          .bodySmall,
+                                                    ),
                                                     selected:
                                                         salesOrder
                                                             .selectedPayment
@@ -440,7 +475,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                           (salesOrder.loading.value)
                                               ? ReportChipsShimmer()
                                               : ChoiceChip(
-                                                  label: Text(Type.store.name),
+                                                  label: Text(
+                                                    Type.store.name,
+                                                    style: CustomThemeData
+                                                        .appThemeData
+                                                        .textTheme
+                                                        .bodyMedium,
+                                                  ),
                                                   selected:
                                                       salesOrder
                                                           .selectedType
@@ -474,7 +515,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                           (salesOrder.loading.value)
                                               ? ReportChipsShimmer()
                                               : ChoiceChip(
-                                                  label: Text(Type.lc.name),
+                                                  label: Text(
+                                                    Type.lc.name,
+                                                    style: CustomThemeData
+                                                        .appThemeData
+                                                        .textTheme
+                                                        .bodyMedium,
+                                                  ),
                                                   selected:
                                                       salesOrder
                                                           .selectedType
@@ -508,6 +555,10 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                               : ChoiceChip(
                                                   label: Text(
                                                     Type.delivery.name,
+                                                    style: CustomThemeData
+                                                        .appThemeData
+                                                        .textTheme
+                                                        .bodyMedium,
                                                   ),
                                                   selected:
                                                       salesOrder
@@ -550,7 +601,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       (salesOrder.loading.value)
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
-                                              label: Text('Cleared'),
+                                              label: Text(
+                                                'Cleared',
+                                                style: CustomThemeData
+                                                    .appThemeData
+                                                    .textTheme
+                                                    .bodyMedium,
+                                              ),
                                               selected:
                                                   salesOrder
                                                           .selectedCredit
@@ -578,7 +635,13 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       (salesOrder.loading.value)
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
-                                              label: Text('Pending'),
+                                              label: Text(
+                                                'Pending',
+                                                style: CustomThemeData
+                                                    .appThemeData
+                                                    .textTheme
+                                                    .bodyMedium,
+                                              ),
                                               selected:
                                                   salesOrder
                                                           .selectedCredit
@@ -641,7 +704,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       SalesOrder salesOrderRecord = salesOrder
                                           .filteredSalesOrders[orderIndex];
                                       return ListTile(
-                                        minTileHeight: 50,
+                                        minTileHeight: 40,
                                         onTap: () {
                                           if (widget.isCredit) {
                                             salesOrder.payment(
@@ -710,22 +773,23 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                     );
                                                   },
                                             ),
-                                            Text(
-                                              'Remarks : ${salesOrderRecord.remarks} | ${salesOrderRecord.type}',
-                                            ),
+                                            if (!widget.isCredit)
+                                              Text(
+                                                'Remarks : ${salesOrderRecord.remarks}',
+                                              ),
                                           ],
                                         ),
                                         trailing: Column(
                                           mainAxisAlignment:
                                               MainAxisAlignment.end,
-                                          spacing: 5,
+                                          // spacing: 2,
                                           children: [
                                             Text(
                                               textAlign: TextAlign.center,
                                               full24To12(
                                                 salesOrderRecord.createdAt
                                                     .toString(),
-                                              ).replaceFirst(' ', '\n'),
+                                              ).replaceFirst(' ', '   '),
                                             ),
                                           ],
                                         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/account.dart' as controller_account;
 import '../controllers/loyalty.dart' as controller_loyalty;
+import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
 import '../controllers/sales_order.dart' as sales_order_controller;
 import '../controllers/cart.dart' as controller_cart;
@@ -43,7 +44,12 @@ class _SalesOrderState extends State<SalesOrder> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Checkout'),
+        title: Text(
+          'Checkout',
+          style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
+            color: Colors.white70,
+          ),
+        ),
         centerTitle: true,
         actions: (cart.cart.value.products.isNotEmpty)
             ? [
@@ -77,10 +83,14 @@ class _SalesOrderState extends State<SalesOrder> {
                       () => Row(
                         spacing: 10,
                         children: [
-                          Icon(CupertinoIcons.cart_fill, color: Colors.grey),
+                          Icon(CupertinoIcons.cart_fill),
                           Text(
                             'ORDER ITEMS (${cart.cart.value.products.length})',
-                            style: TextStyle(fontSize: 20, color: Colors.grey),
+                            style: CustomThemeData
+                                .appThemeData
+                                .textTheme
+                                .labelMedium!,
+                            // .copyWith(color: Colors.grey),
                           ),
                         ],
                       ),
@@ -121,18 +131,24 @@ class _SalesOrderState extends State<SalesOrder> {
                                               .capitalizeFirst!,
                                           overflow: TextOverflow.ellipsis,
                                           maxLines: 2,
-                                          style: TextStyle(
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                          style: CustomThemeData
+                                              .appThemeData
+                                              .textTheme
+                                              .bodyMedium!
+                                              .copyWith(
+                                                fontWeight: FontWeight.w500,
+                                              ),
                                         ),
                                       ),
                                       Text(
                                         'Rs. ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .bodyMedium!
+                                            .copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -205,7 +221,10 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           Text(
                                             '${cart.cart.value.products[index].qty}',
-                                            style: TextStyle(fontSize: 20),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelMedium,
                                           ),
                                           GestureDetector(
                                             onTap: () => cart.updateCart(
@@ -259,13 +278,13 @@ class _SalesOrderState extends State<SalesOrder> {
                         Row(
                           spacing: 10,
                           children: [
-                            Icon(CupertinoIcons.ticket, color: Colors.grey),
+                            Icon(CupertinoIcons.ticket),
                             Text(
                               'PAYMENT DETAILS',
-                              style: TextStyle(
-                                fontSize: 20,
-                                color: Colors.grey,
-                              ),
+                              style: CustomThemeData
+                                  .appThemeData
+                                  .textTheme
+                                  .labelMedium,
                             ),
                           ],
                         ),

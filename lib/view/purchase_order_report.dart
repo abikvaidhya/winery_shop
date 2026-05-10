@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:winery_shop/view/components/loading_animations.dart';
 import '../controllers/purchase_order.dart';
+import '../misc/custom_theme_data.dart';
 import '../view/purchase_order.dart' as screen_purchase_order;
 
 class PurchaseOrderReport extends StatefulWidget {
@@ -46,6 +47,18 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
           lastDate: DateTime.now(),
           currentDate: DateTime.now(),
           saveText: 'Done',
+          builder: (BuildContext context, child) {
+            return Theme(
+              data: ThemeData(
+                primaryColor: Colors.brown,
+                colorScheme: ColorScheme.dark(
+                  primary: Colors.brown,
+                  secondary: Colors.brown.shade300,
+                ),
+              ),
+              child: child ?? Spacer(),
+            );
+          },
         )
         .then((result) {
           if (result != null) {
@@ -75,16 +88,6 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // floatingActionButton: ElevatedButton(
-      //   onPressed: () {
-      //     purchaseOrder.fetchSummary(
-      //       isPods: widget.isPods,
-      //       isSnacks: widget.isSnacks,
-      //       isLamachour: widget.isLamachour,
-      //     );
-      //   },
-      //   child: Icon(Icons.refresh),
-      // ),
       body: Card(
         elevation: 10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -113,10 +116,10 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                 (widget.isLamachour)
                                     ? "Supply Order Report"
                                     : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: CustomThemeData
+                                    .appThemeData
+                                    .textTheme
+                                    .displaySmall!,
                               ),
                             ],
                           ),
@@ -125,6 +128,12 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               spacing: 10,
                               children: [
                                 ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 15,
+                                      horizontal: 30,
+                                    ),
+                                  ),
                                   onPressed: () {
                                     purchaseOrder.dateSelected(true);
 
@@ -146,7 +155,14 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                       showAll: false,
                                     );
                                   },
-                                  child: Text('Show for today'),
+                                  child: Text(
+                                    'Show for today',
+                                    style: CustomThemeData
+                                        .appThemeData
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(color: Colors.brown),
+                                  ),
                                 ),
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(
@@ -158,9 +174,11 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   ),
                                   child: Text(
                                     'Show All',
-                                    style: TextStyle(
-                                      color: CupertinoColors.white,
-                                    ),
+                                    style: CustomThemeData
+                                        .appThemeData
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(color: Colors.white),
                                   ),
                                   onPressed: () => purchaseOrder.fetchSummary(
                                     isPods: widget.isPods,

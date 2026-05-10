@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../misc/custom_theme_data.dart';
 import '../../models/category.dart';
 import '../../controllers/inventory.dart';
 
@@ -32,12 +33,12 @@ class _CategoryChipsState extends State<CategoryChips> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
         label: Text(
           widget.category.name.capitalizeFirst!,
-          style: TextStyle(
+          style: CustomThemeData.appThemeData.textTheme.bodyMedium!.copyWith(
             color:
                 (inventory.selectedCategory.value != null &&
                     inventory.selectedCategory.value! == widget.category)
                 ? CupertinoColors.white
-                : null,
+                : Colors.brown,
           ),
         ),
         selected:

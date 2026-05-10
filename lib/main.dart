@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:winery_shop/misc/custom_theme_data.dart';
 import 'view/landing.dart';
 import 'misc/dependencies.dart';
 
@@ -19,9 +20,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Winery Shop',
       defaultTransition: Transition.rightToLeft,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
-      ),
+      theme: CustomThemeData.appThemeData,
       initialRoute: '/',
       home: ResponsiveBuilder(
         builder: (BuildContext context, SizingInformation sizingInformation) =>
