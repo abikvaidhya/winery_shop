@@ -632,7 +632,16 @@ class _InventoryReportState extends State<InventoryReport> {
                                 ) {
                                   return DropdownMenuItem(
                                     value: category.name,
-                                    child: Text(category.name),
+                                    child: Text(
+                                      category.name,
+                                      style: CustomThemeData
+                                          .appThemeData
+                                          .textTheme
+                                          .bodyLarge!
+                                          .copyWith(
+                                        fontStyle: FontStyle.normal,
+                                      ),
+                                    ),
                                   );
                                 }).toList(),
                                 onChanged: (String? newValue) {
@@ -682,7 +691,16 @@ class _InventoryReportState extends State<InventoryReport> {
                                       ) {
                                         return DropdownMenuItem(
                                           value: dealer.name,
-                                          child: Text(dealer.name),
+                                          child: Text(
+                                            dealer.name,
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyLarge!
+                                                .copyWith(
+                                              fontStyle: FontStyle.normal,
+                                            ),
+                                          ),
                                         );
                                       }).toList(),
                                       onChanged: (String? newValue) {
@@ -765,7 +783,16 @@ class _InventoryReportState extends State<InventoryReport> {
                                 items: inventory.units.map((String unit) {
                                   return DropdownMenuItem(
                                     value: unit,
-                                    child: Text(unit),
+                                    child: Text(
+                                      unit,
+                                      style: CustomThemeData
+                                          .appThemeData
+                                          .textTheme
+                                          .bodyLarge!
+                                          .copyWith(
+                                            fontStyle: FontStyle.normal,
+                                          ),
+                                    ),
                                   );
                                 }).toList(),
                                 onChanged: (String? newValue) {

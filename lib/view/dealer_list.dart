@@ -150,7 +150,7 @@ class _DealerListState extends State<DealerList> {
                           'DEALERS',
                           style: TextStyle(
                             fontSize: 24,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],

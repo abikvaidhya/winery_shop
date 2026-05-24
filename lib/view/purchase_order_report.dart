@@ -114,12 +114,12 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               ),
                               Text(
                                 (widget.isLamachour)
-                                    ? "Supply Order Report"
-                                    : 'Purchase Order Report${(widget.isPods) ? " (PODs)" : ""}',
+                                    ? "SUPPLY ORDER REPORT"
+                                    : 'PURCHASE ORDER REPORT${(widget.isPods) ? " (PODs)" : ""}',
                                 style: CustomThemeData
                                     .appThemeData
                                     .textTheme
-                                    .displaySmall!,
+                                    .displaySmall!.copyWith(fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -382,7 +382,13 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                       () => purchaseOrder.loading.value
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
-                                              label: Text(vendor),
+                                              label: Text(
+                                                vendor,
+                                                style: CustomThemeData
+                                                    .appThemeData
+                                                    .textTheme
+                                                    .bodyLarge,
+                                              ),
                                               selected:
                                                   vendor ==
                                                   purchaseOrder
