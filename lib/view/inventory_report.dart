@@ -624,7 +624,13 @@ class _InventoryReportState extends State<InventoryReport> {
                                 isExpanded: false,
                                 hint: Text(
                                   'Select item category',
-                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyLarge!
+                                      .copyWith(
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                                 icon: const Icon(Icons.keyboard_arrow_down),
                                 items: categories.categories.map((
@@ -678,10 +684,13 @@ class _InventoryReportState extends State<InventoryReport> {
                                       ),
                                       isExpanded: false,
                                       hint: Text(
-                                        'Select vendors',
-                                        style: TextStyle(
-                                          fontStyle: FontStyle.italic,
-                                        ),
+                                        'Select vendors',style: CustomThemeData
+                                          .appThemeData
+                                          .textTheme
+                                          .bodyLarge!
+                                          .copyWith(
+                                        fontStyle: FontStyle.italic,
+                                      ),
                                       ),
                                       icon: const Icon(
                                         Icons.keyboard_arrow_down,

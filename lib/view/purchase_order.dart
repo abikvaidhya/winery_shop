@@ -445,49 +445,64 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           flex: 2,
                                           child: Text(
                                             'PRODUCT NAME (${purchaseOrder.purchaseOrder.value.items.length})',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                           ),
                                         ),
                                         Expanded(
                                           child: Text(
                                             'COST',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                             textAlign: TextAlign.start,
                                           ),
                                         ),
                                         Expanded(
                                           child: Text(
                                             'QTY (${purchaseOrder.totalQuantity.value})',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                             textAlign: TextAlign.center,
                                           ),
                                         ),
                                         Expanded(
                                           child: Text(
                                             'BULK',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                             textAlign: TextAlign.center,
                                           ),
                                         ),
                                         Expanded(
                                           child: Text(
                                             'TOTAL',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 18,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                             textAlign: TextAlign.end,
                                           ),
                                         ),
@@ -536,18 +551,25 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 // item name
                                                 Expanded(
                                                   flex: 2,
-                                                  child: Row(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
                                                     spacing: 5,
                                                     children: [
                                                       Text(
                                                         inventory
                                                             .filteredList[index]
                                                             .name,
-                                                        style: TextStyle(
-                                                          fontSize: 18,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
+                                                        style: CustomThemeData
+                                                            .appThemeData
+                                                            .textTheme
+                                                            .labelSmall!
+                                                            .copyWith(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                            ),
                                                       ),
                                                       Text(
                                                         '(${inventory.filteredList[index].unitAmount} ${inventory.filteredList[index].unit})',
