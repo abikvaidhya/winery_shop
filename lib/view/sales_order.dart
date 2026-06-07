@@ -44,10 +44,11 @@ class _SalesOrderState extends State<SalesOrder> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: Text(
           'Checkout',
           style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
-            color: Colors.white70,
+            // color: Colors.white70,
           ),
         ),
         centerTitle: true,
@@ -68,12 +69,13 @@ class _SalesOrderState extends State<SalesOrder> {
       body: SingleChildScrollView(
         child: Center(
           child: Wrap(
+            // spacing: 10,
             children: [
               // cart summary
               Container(
                 width: account.isMobile.value
                     ? null
-                    : MediaQuery.sizeOf(context).width * 0.7,
+                    : MediaQuery.sizeOf(context).width - 400,
                 padding: EdgeInsets.all(20),
                 child: Column(
                   spacing: 20,
@@ -445,16 +447,20 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '0%',
-                                            style: TextStyle(
-                                              color:
-                                                  (salesOrder
-                                                          .discountPerc
-                                                          .value
-                                                          .text ==
-                                                      '0')
-                                                  ? CupertinoColors.white
-                                                  : null,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(
+                                                  color:
+                                                      (salesOrder
+                                                              .discountPerc
+                                                              .value
+                                                              .text ==
+                                                          '0')
+                                                      ? CupertinoColors.white
+                                                      : null,
+                                                ),
                                           ),
                                           selected:
                                               (salesOrder
@@ -491,16 +497,20 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '1.5%',
-                                            style: TextStyle(
-                                              color:
-                                                  (salesOrder
-                                                          .discountPerc
-                                                          .value
-                                                          .text ==
-                                                      '1.5')
-                                                  ? CupertinoColors.white
-                                                  : null,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(
+                                                  color:
+                                                      (salesOrder
+                                                              .discountPerc
+                                                              .value
+                                                              .text ==
+                                                          '1.5')
+                                                      ? CupertinoColors.white
+                                                      : null,
+                                                ),
                                           ),
                                           selected:
                                               (salesOrder
@@ -542,16 +552,20 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '2%',
-                                            style: TextStyle(
-                                              color:
-                                                  (salesOrder
-                                                          .discountPerc
-                                                          .value
-                                                          .text ==
-                                                      '2')
-                                                  ? CupertinoColors.white
-                                                  : null,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(
+                                                  color:
+                                                      (salesOrder
+                                                              .discountPerc
+                                                              .value
+                                                              .text ==
+                                                          '2')
+                                                      ? CupertinoColors.white
+                                                      : null,
+                                                ),
                                           ),
                                           selected:
                                               (salesOrder
@@ -594,16 +608,20 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '2.5%',
-                                            style: TextStyle(
-                                              color:
-                                                  (salesOrder
-                                                          .discountPerc
-                                                          .value
-                                                          .text ==
-                                                      '2.5')
-                                                  ? CupertinoColors.white
-                                                  : null,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(
+                                                  color:
+                                                      (salesOrder
+                                                              .discountPerc
+                                                              .value
+                                                              .text ==
+                                                          '2.5')
+                                                      ? CupertinoColors.white
+                                                      : null,
+                                                ),
                                           ),
                                           selected:
                                               (salesOrder

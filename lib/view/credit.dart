@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:winery_shop/models/cart.dart';
 import '../controllers/account.dart' as controller_account;
 import '../controllers/inventory.dart';
+import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
 import '../models/sales_order.dart';
 import '../models/product.dart' as model_product;
@@ -329,7 +330,13 @@ class _CreditState extends State<Credit> {
                                         spacing: 10,
                                         children: [
                                           Icon(Icons.save),
-                                          Text('Save', style: TextStyle()),
+                                          Text(
+                                            'Save',
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall,
+                                          ),
                                         ],
                                       ),
                                     ),
@@ -350,9 +357,11 @@ class _CreditState extends State<Credit> {
                                           ),
                                           Text(
                                             'Complete Order',
-                                            style: TextStyle(
-                                              color: Colors.green,
-                                            ),
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .labelSmall!
+                                                .copyWith(color: Colors.green),
                                           ),
                                         ],
                                       ),
