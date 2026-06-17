@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class CustomThemeData {
@@ -11,23 +12,23 @@ class CustomThemeData {
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.brown,
       elevation: 4,
-      iconTheme: IconThemeData(color: Colors.white70),
+      iconTheme: IconThemeData(color: CupertinoColors.white),
     ),
     datePickerTheme: DatePickerThemeData(
       headerHeadlineStyle: TextStyle(
         // fontSize: 20,
         // height: 2,
-        color: Colors.white70,
+        color: CupertinoColors.white,
       ),
       weekdayStyle: TextStyle(
         // fontSize: 18,
         // height: 2,
-        color: Colors.white70,
+        color: CupertinoColors.white,
       ),
       dayStyle: TextStyle(
         // fontSize: 18,
         // height: 2,
-        color: Colors.white70,
+        color: CupertinoColors.white,
       ),
     ),
     fontFamily: 'Quicksand',

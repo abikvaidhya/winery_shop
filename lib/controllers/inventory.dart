@@ -15,6 +15,7 @@ class Inventory extends GetxController {
     products,
   ); // hive box local storage for product list
   Rx<TextEditingController> name = TextEditingController().obs,
+      barcode = TextEditingController().obs,
       landingPrice = TextEditingController().obs,
       retailPrice = TextEditingController().obs,
       mrp = TextEditingController().obs,
@@ -23,7 +24,7 @@ class Inventory extends GetxController {
       unit = TextEditingController(text: 'ml').obs,
       unitAmount = TextEditingController(text: '0.0').obs,
       bulkQty = TextEditingController(text: '1').obs,
-      stock = TextEditingController().obs;
+      stock = TextEditingController(text: '0').obs;
 
   // int productHiveKey = -1;
   RxBool loading = true.obs, processing = false.obs;
@@ -85,6 +86,7 @@ class Inventory extends GetxController {
     } finally {
       debugPrint('>> ${productBox.values.length} products saved to local db');
       loading(false);
+      sortList();
     }
   }
 
@@ -167,6 +169,7 @@ class Inventory extends GetxController {
       debugPrint('>> error getting products: ${e.toString()}');
     } finally {
       debugPrint('>> ${filteredList.length} product found');
+      sortList();
       loading(false);
     }
   }
@@ -237,7 +240,8 @@ class Inventory extends GetxController {
       debugPrint('>> error adding product: ${e.toString()}');
       rethrow;
     } finally {
-      // await fetchAllProducts();
+      await fetchAllProducts();
+
       processing(false);
     }
     return true;
@@ -257,6 +261,9 @@ class Inventory extends GetxController {
             'dealer': product.dealer.toString(),
             'stock': product.stock.toString(),
             'VAT': product.includeVat.toString(),
+            'unit': product.unit.toString(),
+            'amount': product.unitAmount.toString(),
+            'bulk_qty': product.unitConversion.toString(),
           })
           .eq('id', product.id)
           .catchError((e) => throw e);

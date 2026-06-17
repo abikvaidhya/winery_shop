@@ -31,6 +31,8 @@ const roles = 'roles';
 const loyalty = 'loyalty';
 
 // images
+const sbStoreImages = 'store';
+const sbInventoryImages = 'inventory';
 const assetsFolder = 'assets';
 const imageFolder = 'images';
 const categoriesImageFolder = 'categories';

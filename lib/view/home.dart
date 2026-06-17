@@ -504,6 +504,8 @@ class _HomeState extends State<Home> {
                                       .length,
                                 ),
                               ),
+
+                              // product list
                               Expanded(
                                 child: Obx(
                                   () => ListView.builder(

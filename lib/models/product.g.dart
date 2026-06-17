@@ -26,7 +26,7 @@ class ProductAdapter extends TypeAdapter<Product> {
       category: fields[8] as String,
       retailPrice: fields[2] as double,
       mrp: fields[3] as double,
-      image: fields[12] as String,
+      barcode: fields[12] as String,
       unit: fields[10] as String,
       unitAmount: fields[11] as double,
       includeVat: fields[13] as bool,
@@ -62,7 +62,7 @@ class ProductAdapter extends TypeAdapter<Product> {
       ..writeByte(11)
       ..write(obj.unitAmount)
       ..writeByte(12)
-      ..write(obj.image)
+      ..write(obj.barcode)
       ..writeByte(13)
       ..write(obj.includeVat);
   }

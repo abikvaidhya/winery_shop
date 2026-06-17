@@ -1,10 +1,19 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../misc/constants.dart';
+import '../../controllers/storage.dart';
 
 class PopUpComponents {
-  showQR() {
+  SupabaseStorage supbaseStorage = Get.put(
+    SupabaseStorage(),
+  ); // storage controller
+
+  showQR() async {
+    // String imageUrl = await supbaseStorage.getStoreImage(
+    //   filePathName: 'qr.jpg',
+    // );
+
     Get.defaultDialog(
       title: "",
       textCancel: "Back",
@@ -17,13 +26,27 @@ class PopUpComponents {
           children: [
             Column(
               children: [
-                Image.asset(qr, height: 400, fit: BoxFit.cover),
+                CachedNetworkImage(
+                  imageUrl: await supbaseStorage.getStoreImage(
+                    filePathName: 'qr.jpg',
+                  ),
+                  height: 400,
+                  fit: BoxFit.cover,
+                ),
+                // Image.network(imageUrl, height: 400, fit: BoxFit.cover),
                 Text('QR'),
               ],
             ),
             Column(
               children: [
-                Image.asset(podQr, height: 400, fit: BoxFit.cover),
+                CachedNetworkImage(
+                  imageUrl: await supbaseStorage.getStoreImage(
+                    filePathName: 'pod_qr.jpg',
+                  ),
+                  height: 400,
+                  fit: BoxFit.cover,
+                ),
+                // Image.asset(podQr, height: 400, fit: BoxFit.cover),
                 Text('PODs QR'),
               ],
             ),
@@ -32,5 +55,4 @@ class PopUpComponents {
       ),
     );
   }
-
 }

@@ -46,7 +46,7 @@ class Product extends HiveObject {
   double unitAmount = 0.0;
 
   @HiveField(12)
-  String image = '';
+  String barcode = '';
 
   @HiveField(13)
   bool includeVat = true;
@@ -61,7 +61,7 @@ class Product extends HiveObject {
     required this.category,
     required this.retailPrice,
     required this.mrp,
-    required this.image,
+    required this.barcode,
     required this.unit,
     required this.unitAmount,
     required this.includeVat,
@@ -77,7 +77,7 @@ class Product extends HiveObject {
     category = json['type'] ?? '';
     retailPrice = double.parse(json['retail'].toString());
     mrp = double.parse(json['mrp'].toString());
-    image = (json['pic'].toString());
+    barcode = (json['barcode'].toString());
     unit = (json['unit'].toString());
     unitAmount = double.parse(json['amount'].toString());
     includeVat = (json['VAT'] ?? false);
@@ -87,14 +87,16 @@ class Product extends HiveObject {
     final product = <String, dynamic>{};
 
     product['name'] = name.toString();
-    product['bulk_qty'] = unitConversion.toString();
     product['retail'] = retailPrice.toString();
     product['mrp'] = mrp.toString();
     product['stock'] = stock.toString();
     product['dealer'] = dealer.toString();
     product['type'] = category.toString();
     product['VAT'] = includeVat.toString();
-    product['pic'] = image.toString();
+    product['bulk_qty'] = unitConversion.toString();
+    product['unit'] = unit.toString();
+    product['amount'] = unitAmount.toString();
+    product['barcode'] = barcode.toString();
 
     return product;
   }
