@@ -3,10 +3,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/view/components/image_viewer.dart';
+import 'package:winery_shop/view/components/product_detail.dart';
 import '../controllers/account.dart';
 import '../controllers/storage.dart';
 import '../misc/constants.dart';
 import '../misc/custom_theme_data.dart';
+import '../misc/shared_functions.dart';
 import '../view/components/category_chips.dart';
 import '../controllers/categories.dart';
 import '../controllers/inventory.dart';
@@ -16,6 +18,7 @@ import '../models/category.dart';
 import '../models/dealer.dart';
 import '../models/product.dart';
 import 'components/product_search_bar.dart';
+import 'components/products_tile.dart';
 
 class InventoryReport extends StatefulWidget {
   const InventoryReport({super.key});
@@ -50,6 +53,15 @@ class _InventoryReportState extends State<InventoryReport> {
 
   @override
   Widget build(BuildContext context) {
+    if (account.isMobile.value) {
+      return appViewReport();
+    } else {
+      return webViewReport();
+    }
+  }
+
+  // report view for web app
+  Card webViewReport() {
     return Card(
       elevation: 10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -66,18 +78,14 @@ class _InventoryReportState extends State<InventoryReport> {
                 Row(
                   spacing: 20,
                   children: [
-                    if (account.isMobile.value)
-                      IconButton(
-                        onPressed: Get.back,
-                        icon: Icon(CupertinoIcons.back),
-                      ),
                     Obx(
                       () => Text(
                         'INVENTORY REPORT (${inventory.filteredList.length})',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: CustomThemeData
+                            .appThemeData
+                            .textTheme
+                            .labelLarge!
+                            .copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -120,13 +128,15 @@ class _InventoryReportState extends State<InventoryReport> {
                   flex: 2,
                   child: Text(
                     'PRODUCT NAME',
-                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    style: CustomThemeData.appThemeData.textTheme.labelSmall!
+                        .copyWith(fontWeight: FontWeight.w500),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     'CATEGORY',
-                    style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                    style: CustomThemeData.appThemeData.textTheme.labelSmall!
+                        .copyWith(fontWeight: FontWeight.w500),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -147,10 +157,11 @@ class _InventoryReportState extends State<InventoryReport> {
                         children: [
                           Text(
                             'MRP',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 18,
-                            ),
+                            style: CustomThemeData
+                                .appThemeData
+                                .textTheme
+                                .labelSmall!
+                                .copyWith(fontWeight: FontWeight.w500),
                             textAlign: TextAlign.center,
                           ),
                           if (inventory.filterBy.value == Filter.mrpAsc)
@@ -348,6 +359,91 @@ class _InventoryReportState extends State<InventoryReport> {
     );
   }
 
+  // report view for mobile app
+  Card appViewReport() {
+    return Card(
+      elevation: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      margin: EdgeInsets.all(5),
+      child: Padding(
+        padding: EdgeInsets.all(10),
+        child: Column(
+          spacing: 10,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  spacing: 10,
+                  children: [
+                    Text(
+                      'INVENTORY REPORT',
+                      style: CustomThemeData.appThemeData.textTheme.labelMedium!
+                          .copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: () {
+                    if (account.isMobile.value) {
+                      Get.to(() => ProductDetail());
+                    } else {
+                      productDetail();
+                    }
+                  },
+                  icon: Icon(CupertinoIcons.add),
+                ),
+              ],
+            ),
+
+            // category chips
+            SizedBox(
+              height: 50,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                shrinkWrap: true,
+                itemBuilder: (BuildContext context, int index) {
+                  Category i = categories.categories
+                      .where((cat) => cat.show)
+                      .toList()[index];
+                  return CategoryChips(category: i, isInventory: true);
+                },
+                separatorBuilder: (BuildContext context, int index) {
+                  return SizedBox(width: 10);
+                },
+                itemCount: categories.categories
+                    .where((cat) => cat.show)
+                    .length,
+              ),
+            ),
+
+            // search bar
+            Row(children: [Expanded(child: ProductSearchBar())]),
+
+            // product list
+            Expanded(
+              child: Obx(
+                () => ListView.builder(
+                  physics: AlwaysScrollableScrollPhysics(),
+                  itemCount: inventory.filteredList.length,
+                  shrinkWrap: true,
+                  itemBuilder: (BuildContext context, int index) {
+                    return ProductsTile(
+                      product: inventory.filteredList[index],
+                      isInventory: true,
+                    );
+                  },
+                ),
+                // : SizedBox(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // product detail for web view
   productDetail({Product? product}) async {
     final formKey = GlobalKey<FormState>();
     RxBool includeVat = false.obs;
@@ -1166,10 +1262,12 @@ class _InventoryReportState extends State<InventoryReport> {
                                                   horizontal: 30,
                                                 ),
                                               ),
-                                              onPressed: () => submit(
-                                                product: product,
-                                                vat: includeVat.value,
-                                              ),
+                                              onPressed: () => SharedFunctions()
+                                                  .submitProduct(
+                                                    product: product,
+                                                    vat: includeVat.value,
+                                                    context: context,
+                                                  ),
                                               child: Text(
                                                 (product == null)
                                                     ? 'Save'
@@ -1194,71 +1292,5 @@ class _InventoryReportState extends State<InventoryReport> {
               ),
       ),
     );
-  }
-
-  submit({Product? product, required bool vat}) async {
-    if (product == null) {
-      await inventory
-          .addNewProduct(
-            product: Product(
-              id: -1,
-              qty: int.parse(inventory.stock.value.text),
-              stock: int.parse(inventory.stock.value.text),
-              name: inventory.name.value.text,
-              dealer: inventory.dealer.value.text,
-              category: inventory.category.value.text,
-              retailPrice: double.parse(inventory.landingPrice.value.text),
-              mrp: double.parse(inventory.mrp.value.text),
-              includeVat: vat,
-              unitConversion: double.parse(
-                inventory.bulkQty.value.text,
-              ).toInt(),
-              barcode: '',
-              unit: inventory.unit.value.text,
-              unitAmount: double.parse(inventory.unitAmount.value.text),
-            ),
-          )
-          .then((e) {
-            if (e) {
-              inventory.clearFields();
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: const Text('Yay! New item added!')),
-              );
-
-              Get.back();
-            }
-          });
-    } else {
-      Product tempProduct = product;
-      tempProduct.id = product.id;
-      tempProduct.qty = int.parse(inventory.stock.value.text);
-      tempProduct.stock = int.parse(inventory.stock.value.text);
-      tempProduct.name = inventory.name.value.text;
-      tempProduct.dealer = inventory.dealer.value.text;
-      tempProduct.category = inventory.category.value.text;
-      tempProduct.unitConversion = int.parse(inventory.bulkQty.value.text);
-      tempProduct.retailPrice = double.parse(inventory.landingPrice.value.text);
-      tempProduct.mrp = double.parse(inventory.mrp.value.text);
-      tempProduct.unit = inventory.unit.value.text;
-      tempProduct.unitAmount = double.parse(inventory.unitAmount.value.text);
-      tempProduct.includeVat = vat;
-
-      await inventory
-          .updateSalesProduct(product: tempProduct)
-          .then((e) {
-            inventory.clearFields();
-
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: const Text('Item updated!')));
-            Get.back();
-          })
-          .catchError((e) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
-          });
-    }
   }
 }

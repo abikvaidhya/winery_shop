@@ -94,6 +94,29 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: (account.isMobile.value)
+          ? AppBar(
+              title: Text(
+                'SALES ORDER',
+                style: CustomThemeData.appThemeData.textTheme.labelMedium!
+                    .copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.white,
+                    ),
+              ),
+            )
+          : null,
+      floatingActionButton: (account.isMobile.value)
+          ? IconButton(
+              onPressed: () => salesOrder.fetchSummary(
+                isPods: widget.isPods,
+                isSnacks: widget.isSnacks,
+                isCredit: widget.isCredit,
+              ),
+
+              icon: Icon(CupertinoIcons.refresh),
+            )
+          : null,
       body: PageView(
         children: [summaryView(), if (!account.isMobile.value) graphView()],
       ),
@@ -121,109 +144,191 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          spacing: 10,
-                          children: [
-                            IconButton(
-                              onPressed: Get.back,
-                              icon: Icon(CupertinoIcons.back),
-                            ),
-                            Text(
-                              widget.isCredit
-                                  ? 'CREDIT SALES ORDERS'
-                                  : 'SALES ORDERS${widget.isPods
-                                        ? " (PODs)"
-                                        : widget.isSnacks
-                                        ? " (Snacks)"
-                                        : ""}',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (!widget.isCredit)
+                        if (!account.isMobile.value)
                           Row(
                             spacing: 10,
                             children: [
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  // backgroundColor: Colors.brown,
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 15,
-                                    horizontal: 30,
-                                  ),
-                                ),
-                                onPressed: () {
-                                  salesOrder.dateSelected(true);
-
-                                  salesOrder.selectedDateRange(
-                                    DateTimeRange(
-                                      start: DateTime(
-                                        DateTime.now().year,
-                                        DateTime.now().month,
-                                        DateTime.now().day,
-                                      ),
-                                      end: DateTime.now(),
-                                    ),
-                                  );
-
-                                  salesOrder.fetchSummary(
-                                    isPods: widget.isPods,
-                                    isSnacks: widget.isSnacks,
-                                    isCredit: widget.isCredit,
-                                    showAll: false,
-                                  );
-                                },
-                                child: Text(
-                                  'Show for today',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .bodyMedium!
-                                      .copyWith(color: Colors.brown),
-                                ),
-                              ),
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.brown,
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 15,
-                                    horizontal: 30,
-                                  ),
-                                ),
-                                onPressed: () => salesOrder.fetchSummary(
-                                  isPods: widget.isPods,
-                                  isSnacks: widget.isSnacks,
-                                  isCredit: widget.isCredit,
-                                  showAll: true,
-                                ),
-                                child: Text(
-                                  'Show All',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .bodyMedium!
-                                      .copyWith(color: CupertinoColors.white),
-                                ),
-                              ),
-
                               IconButton(
-                                icon: Icon(CupertinoIcons.calendar),
-                                onPressed: show,
+                                onPressed: Get.back,
+                                icon: Icon(CupertinoIcons.back),
                               ),
-                              IconButton(
-                                onPressed: () => salesOrder.fetchSummary(
-                                  isPods: widget.isPods,
-                                  isSnacks: widget.isSnacks,
-                                  isCredit: widget.isCredit,
+                              Text(
+                                widget.isCredit
+                                    ? 'CREDIT SALES ORDERS'
+                                    : 'SALES ORDERS${widget.isPods
+                                          ? " (PODs)"
+                                          : widget.isSnacks
+                                          ? " (Snacks)"
+                                          : ""}',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
                                 ),
-
-                                icon: Icon(CupertinoIcons.refresh),
                               ),
                             ],
                           ),
+                        if (!widget.isCredit)
+                          (account.isMobile.value)
+                              ? Column(
+                                  children: [
+                                    Row(
+                                      spacing: 10,
+                                      children: [
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            // backgroundColor: Colors.brown,
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 15,
+                                              horizontal: 30,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            salesOrder.dateSelected(true);
+
+                                            salesOrder.selectedDateRange(
+                                              DateTimeRange(
+                                                start: DateTime(
+                                                  DateTime.now().year,
+                                                  DateTime.now().month,
+                                                  DateTime.now().day,
+                                                ),
+                                                end: DateTime.now(),
+                                              ),
+                                            );
+
+                                            salesOrder.fetchSummary(
+                                              isPods: widget.isPods,
+                                              isSnacks: widget.isSnacks,
+                                              isCredit: widget.isCredit,
+                                              showAll: false,
+                                            );
+                                          },
+                                          child: Text(
+                                            'Show for today',
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(color: Colors.brown),
+                                          ),
+                                        ),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.brown,
+                                            padding: EdgeInsets.symmetric(
+                                              vertical: 15,
+                                              horizontal: 30,
+                                            ),
+                                          ),
+                                          onPressed: () =>
+                                              salesOrder.fetchSummary(
+                                                isPods: widget.isPods,
+                                                isSnacks: widget.isSnacks,
+                                                isCredit: widget.isCredit,
+                                                showAll: true,
+                                              ),
+                                          child: Text(
+                                            'Show All',
+                                            style: CustomThemeData
+                                                .appThemeData
+                                                .textTheme
+                                                .bodyMedium!
+                                                .copyWith(
+                                                  color: CupertinoColors.white,
+                                                ),
+                                          ),
+                                        ),
+
+                                        IconButton(
+                                          icon: Icon(CupertinoIcons.calendar),
+                                          onPressed: show,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                )
+                              : Row(
+                                  spacing: 10,
+                                  children: [
+                                    ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        // backgroundColor: Colors.brown,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 15,
+                                          horizontal: 30,
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        salesOrder.dateSelected(true);
+
+                                        salesOrder.selectedDateRange(
+                                          DateTimeRange(
+                                            start: DateTime(
+                                              DateTime.now().year,
+                                              DateTime.now().month,
+                                              DateTime.now().day,
+                                            ),
+                                            end: DateTime.now(),
+                                          ),
+                                        );
+
+                                        salesOrder.fetchSummary(
+                                          isPods: widget.isPods,
+                                          isSnacks: widget.isSnacks,
+                                          isCredit: widget.isCredit,
+                                          showAll: false,
+                                        );
+                                      },
+                                      child: Text(
+                                        'Show for today',
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .bodyMedium!
+                                            .copyWith(color: Colors.brown),
+                                      ),
+                                    ),
+                                    ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.brown,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 15,
+                                          horizontal: 30,
+                                        ),
+                                      ),
+                                      onPressed: () => salesOrder.fetchSummary(
+                                        isPods: widget.isPods,
+                                        isSnacks: widget.isSnacks,
+                                        isCredit: widget.isCredit,
+                                        showAll: true,
+                                      ),
+                                      child: Text(
+                                        'Show All',
+                                        style: CustomThemeData
+                                            .appThemeData
+                                            .textTheme
+                                            .bodyMedium!
+                                            .copyWith(
+                                              color: CupertinoColors.white,
+                                            ),
+                                      ),
+                                    ),
+
+                                    IconButton(
+                                      icon: Icon(CupertinoIcons.calendar),
+                                      onPressed: show,
+                                    ),
+                                    IconButton(
+                                      onPressed: () => salesOrder.fetchSummary(
+                                        isPods: widget.isPods,
+                                        isSnacks: widget.isSnacks,
+                                        isCredit: widget.isCredit,
+                                      ),
+
+                                      icon: Icon(CupertinoIcons.refresh),
+                                    ),
+                                  ],
+                                ),
                       ],
                     ),
 

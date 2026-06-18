@@ -35,6 +35,10 @@ dependencies:
   flutter_to_pdf:
   cached_network_image:
   image_viewer_pro:
+  image_picker:
+  mobile_scanner:
+
+
 
 
 

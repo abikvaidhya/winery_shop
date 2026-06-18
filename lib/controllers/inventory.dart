@@ -35,6 +35,9 @@ class Inventory extends GetxController {
   Rx<Dealer?> selectedDealer = null.obs;
   Rx<TextEditingController> searchController =
       TextEditingController().obs; // search textbox controller
+  Rx<String> barcodeScan = ''.obs;
+
+  // MobileScannerController scannerController = MobileScannerController();
 
   @override
   onInit() {
@@ -91,13 +94,22 @@ class Inventory extends GetxController {
   }
 
   // fetch product as user's query
-  Future<void> fetchProducts() async {
+  Future<void> fetchProducts({bool isBarcode = false}) async {
     loading(true);
     filteredList.clear();
 
     try {
+      if (isBarcode) {
+        debugPrint('>> search (barcode) (${barcodeScan.value})');
+        filteredList.addAll(
+          productBox.values
+              .where((p) => p.barcode.contains(barcodeScan.value))
+              .toList(),
+        );
+        barcodeScan('');
+      }
       // for dealer section
-      if (selectedDealer.value != null) {
+      else if (selectedDealer.value != null) {
         if (searchController.value.text.isNotEmpty) {
           debugPrint(
             '>> dealer (${selectedDealer.value!.name}) + search (${searchController.value.text})',
