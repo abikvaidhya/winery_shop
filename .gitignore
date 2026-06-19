@@ -15,7 +15,6 @@ doc/api/
 *.iml
 *.ipr
 *.iws
-.idea/
 
 # Mac
 .DS_Store
@@ -36,3 +35,4 @@ doc/api/
 
 .flutter-plugins
 .flutter-plugins-dependencies
+/.idea/
