@@ -89,7 +89,11 @@ class Inventory extends GetxController {
     } finally {
       debugPrint('>> ${productBox.values.length} products saved to local db');
       loading(false);
+      // if (Get.find<Account>().userRole.value.customer) {
+      //   filteredList.refresh();
+      // } else {
       sortList();
+      // }
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../controllers/supabase_storage.dart';
 import '../misc/custom_theme_data.dart';
 import '../view/components/customer/customer_home_product_list.dart';
 import '../view/expense.dart';
@@ -43,7 +44,17 @@ class _HomeState extends State<Home> {
     controller_category.Categories(),
     permanent: true,
   );
+  SupabaseStorage supabaseStorage = Get.put(SupabaseStorage(), permanent: true);
   controller_cart.Cart cart = Get.put(controller_cart.Cart(), permanent: true);
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    if (account.userRole.value.customer) {
+      // inventory.filteredList.addAll(inventory.productBox.values.toList());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +104,7 @@ class _HomeState extends State<Home> {
                     Expanded(child: homeScaffold()),
                 ]
               : [
-                CustomDrawer(),
+                  CustomDrawer(),
                   Expanded(
                     child: Obx(
                       () => Row(
@@ -156,15 +167,16 @@ class _HomeState extends State<Home> {
               child: Column(
                 spacing: 20,
                 children: [
-                  // search bar
-                  Row(children: [Expanded(child: ProductSearchBar())]),
-
                   (!account.userRole.value.customer)
                       ?
                         // products
                         Expanded(
                           child: Column(
                             children: [
+                              // search bar
+                              Row(
+                                children: [Expanded(child: ProductSearchBar())],
+                              ),
                               // category chips
                               SizedBox(
                                 height: 50,

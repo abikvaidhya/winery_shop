@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:winery_shop/view/home.dart';
 import '../controllers/account.dart' as controller_account;
 import '../controllers/cart.dart' as controller_cart;
 import '../controllers/categories.dart' as controller_category;
@@ -142,7 +143,7 @@ class SharedFunctions {
           account.userId.value.clear();
           account.password.value.clear();
           // });
-          Get.back();
+          Get.offAll(() => Home());
         },
         child: Container(
           width: 120,
@@ -221,7 +222,7 @@ class SharedFunctions {
           cart.clearCart(home: true);
           // });
           Get.back();
-          Get.back();
+          if (account.isMobile.value) Get.back();
         })
         .catchError((e) {
           ScaffoldMessenger.of(
@@ -230,43 +231,46 @@ class SharedFunctions {
         });
   }
 
-
   // update product submission
-  submitProduct({Product? product, required bool vat, required BuildContext context}) async {
+  submitProduct({
+    Product? product,
+    required bool vat,
+    required BuildContext context,
+  }) async {
     controller_inventory.Inventory inventory =
-    Get.find<controller_inventory.Inventory>(); // inventory controller
+        Get.find<controller_inventory.Inventory>(); // inventory controller
     if (product == null) {
       await inventory
           .addNewProduct(
-        product: Product(
-          id: -1,
-          qty: int.parse(inventory.stock.value.text),
-          stock: int.parse(inventory.stock.value.text),
-          name: inventory.name.value.text,
-          dealer: inventory.dealer.value.text,
-          category: inventory.category.value.text,
-          retailPrice: double.parse(inventory.landingPrice.value.text),
-          mrp: double.parse(inventory.mrp.value.text),
-          includeVat: vat,
-          unitConversion: double.parse(
-            inventory.bulkQty.value.text,
-          ).toInt(),
-          barcode: '',
-          unit: inventory.unit.value.text,
-          unitAmount: double.parse(inventory.unitAmount.value.text),
-        ),
-      )
+            product: Product(
+              id: -1,
+              qty: int.parse(inventory.stock.value.text),
+              stock: int.parse(inventory.stock.value.text),
+              name: inventory.name.value.text,
+              dealer: inventory.dealer.value.text,
+              category: inventory.category.value.text,
+              retailPrice: double.parse(inventory.landingPrice.value.text),
+              mrp: double.parse(inventory.mrp.value.text),
+              includeVat: vat,
+              unitConversion: double.parse(
+                inventory.bulkQty.value.text,
+              ).toInt(),
+              barcode: '',
+              unit: inventory.unit.value.text,
+              unitAmount: double.parse(inventory.unitAmount.value.text),
+            ),
+          )
           .then((e) {
-        if (e) {
-          inventory.clearFields();
+            if (e) {
+              inventory.clearFields();
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: const Text('Yay! New item added!')),
-          );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: const Text('Yay! New item added!')),
+              );
 
-          Get.back();
-        }
-      });
+              Get.back();
+            }
+          });
     } else {
       Product tempProduct = product;
       tempProduct.id = product.id;
@@ -285,18 +289,18 @@ class SharedFunctions {
       await inventory
           .updateSalesProduct(product: tempProduct)
           .then((e) {
-        inventory.clearFields();
+            inventory.clearFields();
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: const Text('Item updated!')));
-        Get.back();
-      })
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: const Text('Item updated!')));
+            Get.back();
+          })
           .catchError((e) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
-      });
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
+          });
     }
   }
 }

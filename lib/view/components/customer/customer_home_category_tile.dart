@@ -1,12 +1,15 @@
 import 'package:animations/animations.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import '../../../controllers/inventory.dart';
+import '../../../controllers/supabase_storage.dart';
+import '../../../misc/custom_theme_data.dart';
 import '../../../models/category.dart';
 import '../../../models/product.dart';
-import '../../product_detail.dart';
+import 'customer_product_detail.dart';
 import '../../../misc/constants.dart';
 import '../../product_list.dart';
 
@@ -22,6 +25,7 @@ class CustomerHomeCategoryTile extends StatefulWidget {
 
 class _CustomerHomeCategoryTileState extends State<CustomerHomeCategoryTile> {
   Inventory inventory = Get.find<Inventory>();
+  SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
   RxInt itemCount = 0.obs;
   RxList<Product> catProducts = <Product>[].obs;
 
@@ -101,17 +105,36 @@ class _CustomerHomeCategoryTileState extends State<CustomerHomeCategoryTile> {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          // SvgPicture.asset(
-                          //   '$assetsFolder/$imageFolder/${widget.category.name}.svg',
-                          //   fit: BoxFit.cover,
-                          // ),
+                          ClipRRect(
+                            borderRadius: BorderRadius.all(Radius.circular(15)),
+                            child: CachedNetworkImage(
+                              // height: 300,
+                              width: 300,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) =>
+                                  const CircularProgressIndicator(),
+                              errorWidget: (context, url, error) {
+                                debugPrint(
+                                  ">> error loading image: $error\n$url",
+                                );
+
+                                return Image.asset(logoNoBg);
+                              },
+                              imageUrl: supabaseStorage.getInventoryImage(
+                                filePathName:
+                                    '${catProducts[index].name.toLowerCase()}.jpg',
+                              ),
+                            ),
+                          ),
                           Container(
                             padding: EdgeInsets.all(10),
-                            width: 200,
+                            width: 300,
+
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.all(
                                 Radius.circular(15),
                               ),
+                              color: Colors.brown.withValues(alpha: 0.6),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.end,
@@ -122,21 +145,39 @@ class _CustomerHomeCategoryTileState extends State<CustomerHomeCategoryTile> {
                                   catProducts[index].name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18,
-                                  ),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge!
+                                      .copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: CupertinoColors.white,
+                                      ),
                                 ),
 
                                 Text(
                                   '${catProducts[index].unitAmount} ${catProducts[index].unit}',
                                   // maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(
+                                        fontStyle: FontStyle.italic,
+                                        color: CupertinoColors.white,
+                                      ),
                                 ),
                                 Text(
                                   'Rs. ${catProducts[index].mrp.toStringAsFixed(1)}',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelSmall!
+                                      .copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: CupertinoColors.white,
+                                      ),
                                 ),
                               ],
                             ),
@@ -154,7 +195,9 @@ class _CustomerHomeCategoryTileState extends State<CustomerHomeCategoryTile> {
                           void Function({Object? returnValue}) action,
                         ) {
                           // inventory.selectedCategory = widget.category.obs;
-                          return ProductDetail(product: catProducts[index]);
+                          return CustomerProductDetail(
+                            product: catProducts[index],
+                          );
                           // return ProductList(productQuery: widget.category.name);
                         },
                   );

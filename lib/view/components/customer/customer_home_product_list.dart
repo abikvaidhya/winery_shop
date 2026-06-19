@@ -29,19 +29,21 @@ class _CustomerHomeProductListState extends State<CustomerHomeProductList> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      physics: AlwaysScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: categories.categories.where((cat) => cat.show).toList().length,
-      itemBuilder: (BuildContext context, int index) {
-        var cat = categories.categories
-            .where((cat) => cat.show)
-            .toList()[index];
-        return CustomerHomeCategoryTile(category: cat);
-      },
-      separatorBuilder: (BuildContext context, int index) {
-        return SizedBox(height: 10);
-      },
+    return Obx(
+        ()=> ListView.separated(
+        physics: AlwaysScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: categories.categories.where((cat) => cat.show).toList().length,
+        itemBuilder: (BuildContext context, int index) {
+          var cat = categories.categories
+              .where((cat) => cat.show)
+              .toList()[index];
+          return CustomerHomeCategoryTile(category: cat);
+        },
+        separatorBuilder: (BuildContext context, int index) {
+          return SizedBox(height: 10);
+        },
+      ),
     );
   }
 }

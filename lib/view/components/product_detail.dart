@@ -6,7 +6,7 @@ import 'package:winery_shop/misc/shared_functions.dart';
 import '../../controllers/categories.dart';
 import '../../controllers/dealer.dart' as controller_dealer;
 import '../../controllers/inventory.dart';
-import '../../controllers/storage.dart';
+import '../../controllers/supabase_storage.dart';
 import '../../misc/constants.dart';
 import '../../misc/custom_theme_data.dart';
 import '../../models/category.dart';

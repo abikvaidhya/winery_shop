@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import 'package:winery_shop/view/components/image_viewer.dart';
 import 'package:winery_shop/view/components/product_detail.dart';
 import '../controllers/account.dart';
-import '../controllers/storage.dart';
+import '../controllers/supabase_storage.dart';
 import '../misc/constants.dart';
 import '../misc/custom_theme_data.dart';
 import '../misc/shared_functions.dart';
@@ -31,7 +31,7 @@ class _InventoryReportState extends State<InventoryReport> {
   Inventory inventory = Get.find<Inventory>();
   Account account = Get.find<Account>();
   controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
-  SupabaseStorage supabaseStorage = Get.put(SupabaseStorage());
+  SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
   Categories categories = Get.find<Categories>();
 
   @override
@@ -48,7 +48,7 @@ class _InventoryReportState extends State<InventoryReport> {
   dispose() {
     super.dispose();
     Get.delete<controller_dealer.Dealer>();
-    Get.delete<SupabaseStorage>();
+    // Get.delete<SupabaseStorage>();
   }
 
   @override
