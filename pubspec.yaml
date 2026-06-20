@@ -39,9 +39,6 @@ dependencies:
   mobile_scanner:
 
 
-
-
-
 dev_dependencies:
   hive_generator:
   build_runner:
