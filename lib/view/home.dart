@@ -51,9 +51,9 @@ class _HomeState extends State<Home> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    if (account.userRole.value.customer) {
+    // if (account.userRole.value.customer) {
       // inventory.filteredList.addAll(inventory.productBox.values.toList());
-    }
+    // }
   }
 
   @override
