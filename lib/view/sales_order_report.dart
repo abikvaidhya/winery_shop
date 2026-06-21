@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:responsive_builder/responsive_builder.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/misc/custom_theme_data.dart';
@@ -35,9 +34,12 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   Cart cart = Get.find<Cart>();
   Account account = Get.find<Account>();
 
+  // Inventory inventory = Get.find<Inventory>();
+
   @override
   initState() {
     super.initState();
+    salesOrder.dateSelected(false);
     salesOrder.fetchSummary(
       isPods: widget.isPods,
       isSnacks: widget.isSnacks,
@@ -117,390 +119,474 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               icon: Icon(CupertinoIcons.refresh),
             )
           : null,
-      body: PageView(
-        children: [summaryView(), if (!account.isMobile.value) graphView()],
-      ),
+      body: summaryView(),
     );
   }
 
   // summary overview
   summaryView() {
-    return ResponsiveBuilder(
-      builder: (context, screen) {
-        return SingleChildScrollView(
-          child: Card(
-            elevation: 10,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-            margin: EdgeInsets.all(10),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Obx(
-                () => Column(
-                  spacing: 20,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
+    return Card(
+      elevation: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      margin: EdgeInsets.all(10),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Obx(
+          () => Column(
+            spacing: 20,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // title
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (!account.isMobile.value)
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      spacing: 10,
                       children: [
-                        if (!account.isMobile.value)
-                          Row(
+                        IconButton(
+                          onPressed: Get.back,
+                          icon: Icon(CupertinoIcons.back),
+                        ),
+                        Text(
+                          widget.isCredit
+                              ? 'CREDIT SALES ORDERS'
+                              : 'SALES ORDERS${widget.isPods
+                                    ? " (PODs)"
+                                    : widget.isSnacks
+                                    ? " (Snacks)"
+                                    : ""}',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (!widget.isCredit)
+                    (account.isMobile.value)
+                        ? Column(
+                            children: [
+                              Row(
+                                spacing: 10,
+                                children: [
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      // backgroundColor: Colors.brown,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 15,
+                                        horizontal: 30,
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      salesOrder.dateSelected(false);
+
+                                      salesOrder.selectedDateRange(
+                                        DateTimeRange(
+                                          start: DateTime(
+                                            DateTime.now().year,
+                                            DateTime.now().month,
+                                            DateTime.now().day,
+                                          ),
+                                          end: DateTime.now(),
+                                        ),
+                                      );
+
+                                      salesOrder.fetchSummary(
+                                        isPods: widget.isPods,
+                                        isSnacks: widget.isSnacks,
+                                        isCredit: widget.isCredit,
+                                        showAll: false,
+                                      );
+                                    },
+                                    child: Text(
+                                      'Show for today',
+                                      style: CustomThemeData
+                                          .appThemeData
+                                          .textTheme
+                                          .bodyMedium!
+                                          .copyWith(color: Colors.brown),
+                                    ),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.brown,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 15,
+                                        horizontal: 30,
+                                      ),
+                                    ),
+                                    onPressed: () => salesOrder.fetchSummary(
+                                      isPods: widget.isPods,
+                                      isSnacks: widget.isSnacks,
+                                      isCredit: widget.isCredit,
+                                      showAll: true,
+                                    ),
+                                    child: Text(
+                                      'Show All',
+                                      style: CustomThemeData
+                                          .appThemeData
+                                          .textTheme
+                                          .bodyMedium!
+                                          .copyWith(
+                                            color: CupertinoColors.white,
+                                          ),
+                                    ),
+                                  ),
+
+                                  IconButton(
+                                    icon: Icon(CupertinoIcons.calendar),
+                                    onPressed: show,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        : Row(
                             spacing: 10,
                             children: [
-                              IconButton(
-                                onPressed: Get.back,
-                                icon: Icon(CupertinoIcons.back),
-                              ),
-                              Text(
-                                widget.isCredit
-                                    ? 'CREDIT SALES ORDERS'
-                                    : 'SALES ORDERS${widget.isPods
-                                          ? " (PODs)"
-                                          : widget.isSnacks
-                                          ? " (Snacks)"
-                                          : ""}',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w600,
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 15,
+                                    horizontal: 30,
+                                  ),
                                 ),
+                                onPressed: () {
+                                  salesOrder.dateSelected(false);
+
+                                  salesOrder.selectedDateRange(
+                                    DateTimeRange(
+                                      start: DateTime(
+                                        DateTime.now().year,
+                                        DateTime.now().month,
+                                        DateTime.now().day,
+                                      ),
+                                      end: DateTime.now(),
+                                    ),
+                                  );
+
+                                  salesOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isCredit: widget.isCredit,
+                                    showAll: false,
+                                  );
+                                },
+                                child: Text(
+                                  'Show for today',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(color: Colors.brown),
+                                ),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.brown,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 15,
+                                    horizontal: 30,
+                                  ),
+                                ),
+                                onPressed: () => salesOrder.fetchSummary(
+                                  isPods: widget.isPods,
+                                  isSnacks: widget.isSnacks,
+                                  isCredit: widget.isCredit,
+                                  showAll: true,
+                                ),
+                                child: Text(
+                                  'Show All',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .bodyMedium!
+                                      .copyWith(color: CupertinoColors.white),
+                                ),
+                              ),
+
+                              IconButton(
+                                icon: Icon(CupertinoIcons.calendar),
+                                onPressed: show,
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  salesOrder.fetchSummary(
+                                    isPods: widget.isPods,
+                                    isSnacks: widget.isSnacks,
+                                    isCredit: widget.isCredit,
+                                  );
+                                },
+
+                                icon: Icon(CupertinoIcons.refresh),
                               ),
                             ],
                           ),
-                        if (!widget.isCredit)
-                          (account.isMobile.value)
-                              ? Column(
-                                  children: [
-                                    Row(
-                                      spacing: 10,
-                                      children: [
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            // backgroundColor: Colors.brown,
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 15,
-                                              horizontal: 30,
-                                            ),
-                                          ),
-                                          onPressed: () {
-                                            salesOrder.dateSelected(true);
+                ],
+              ),
 
-                                            salesOrder.selectedDateRange(
-                                              DateTimeRange(
-                                                start: DateTime(
-                                                  DateTime.now().year,
-                                                  DateTime.now().month,
-                                                  DateTime.now().day,
-                                                ),
-                                                end: DateTime.now(),
-                                              ),
-                                            );
-
-                                            salesOrder.fetchSummary(
-                                              isPods: widget.isPods,
-                                              isSnacks: widget.isSnacks,
-                                              isCredit: widget.isCredit,
-                                              showAll: false,
-                                            );
-                                          },
-                                          child: Text(
-                                            'Show for today',
-                                            style: CustomThemeData
-                                                .appThemeData
-                                                .textTheme
-                                                .bodyMedium!
-                                                .copyWith(color: Colors.brown),
-                                          ),
-                                        ),
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.brown,
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 15,
-                                              horizontal: 30,
-                                            ),
-                                          ),
-                                          onPressed: () =>
-                                              salesOrder.fetchSummary(
-                                                isPods: widget.isPods,
-                                                isSnacks: widget.isSnacks,
-                                                isCredit: widget.isCredit,
-                                                showAll: true,
-                                              ),
-                                          child: Text(
-                                            'Show All',
-                                            style: CustomThemeData
-                                                .appThemeData
-                                                .textTheme
-                                                .bodyMedium!
-                                                .copyWith(
-                                                  color: CupertinoColors.white,
-                                                ),
-                                          ),
-                                        ),
-
-                                        IconButton(
-                                          icon: Icon(CupertinoIcons.calendar),
-                                          onPressed: show,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                )
-                              : Row(
-                                  spacing: 10,
-                                  children: [
-                                    ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        // backgroundColor: Colors.brown,
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 15,
-                                          horizontal: 30,
-                                        ),
-                                      ),
-                                      onPressed: () {
-                                        salesOrder.dateSelected(true);
-
-                                        salesOrder.selectedDateRange(
-                                          DateTimeRange(
-                                            start: DateTime(
-                                              DateTime.now().year,
-                                              DateTime.now().month,
-                                              DateTime.now().day,
-                                            ),
-                                            end: DateTime.now(),
-                                          ),
-                                        );
-
-                                        salesOrder.fetchSummary(
-                                          isPods: widget.isPods,
-                                          isSnacks: widget.isSnacks,
-                                          isCredit: widget.isCredit,
-                                          showAll: false,
-                                        );
-                                      },
-                                      child: Text(
-                                        'Show for today',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .bodyMedium!
-                                            .copyWith(color: Colors.brown),
-                                      ),
-                                    ),
-                                    ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.brown,
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 15,
-                                          horizontal: 30,
-                                        ),
-                                      ),
-                                      onPressed: () => salesOrder.fetchSummary(
-                                        isPods: widget.isPods,
-                                        isSnacks: widget.isSnacks,
-                                        isCredit: widget.isCredit,
-                                        showAll: true,
-                                      ),
-                                      child: Text(
-                                        'Show All',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .bodyMedium!
-                                            .copyWith(
-                                              color: CupertinoColors.white,
-                                            ),
-                                      ),
-                                    ),
-
-                                    IconButton(
-                                      icon: Icon(CupertinoIcons.calendar),
-                                      onPressed: show,
-                                    ),
-                                    IconButton(
-                                      onPressed: () => salesOrder.fetchSummary(
-                                        isPods: widget.isPods,
-                                        isSnacks: widget.isSnacks,
-                                        isCredit: widget.isCredit,
-                                      ),
-
-                                      icon: Icon(CupertinoIcons.refresh),
-                                    ),
-                                  ],
-                                ),
-                      ],
+              // day wise seeker
+              if (salesOrder.selectedDateRange.value.end
+                      .difference(salesOrder.selectedDateRange.value.start)
+                      .inDays <=
+                  1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 20,
+                  children: [
+                    // previous date
+                    IconButton(
+                      icon: Icon(CupertinoIcons.back),
+                      onPressed: () {
+                        salesOrder.dateSelected(false);
+                        salesOrder.selectedDateRange(
+                          DateTimeRange(
+                            start: salesOrder.selectedDateRange.value.start
+                                .subtract(Duration(days: 1)),
+                            end: salesOrder.selectedDateRange.value.start
+                                .subtract(Duration(days: 1)),
+                          ),
+                        );
+                        salesOrder.fetchSummary(
+                          isPods: widget.isPods,
+                          isSnacks: widget.isSnacks,
+                          isCredit: widget.isCredit,
+                          showAll: false,
+                        );
+                      },
                     ),
 
-                    // sales order summary
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      runSpacing: 20,
-                      spacing: 20,
-                      children: [
-                        if (!widget.isCredit)
-                          (salesOrder.loading.value)
-                              ? ReportHeaderTileShimmer()
-                              : Card(
-                                  margin: EdgeInsets.zero,
-                                  color: Colors.brown.shade100,
-                                  child: SizedBox(
-                                    height: 100,
-                                    width: 200,
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      spacing: 10,
-                                      children: [
-                                        Text('DAY(S)'),
-                                        Text(
-                                          "${salesOrder.selectedDateRange.value.end.difference(salesOrder.selectedDateRange.value.start).inDays}",
-                                          style: CustomThemeData
-                                              .appThemeData
-                                              .textTheme
-                                              .labelLarge,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Card(
-                                margin: EdgeInsets.zero,
-                                color: Colors.brown.shade100,
-                                child: SizedBox(
-                                  height: 100,
-                                  width: 200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        (widget.isCredit)
-                                            ? 'GROSS CREDIT'
-                                            : 'GROSS SALES',
-                                      ),
-                                      Text(
-                                        'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Card(
-                                margin: EdgeInsets.zero,
-                                color: Colors.brown.shade100,
-                                child: SizedBox(
-                                  height: 100,
-                                  width: 200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        (widget.isCredit)
-                                            ? 'NET CREDIT'
-                                            : 'NET SALES',
-                                      ),
-                                      Text(
-                                        'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Card(
-                                margin: EdgeInsets.zero,
-                                color: Colors.brown.shade100,
-                                child: SizedBox(
-                                  height: 100,
-                                  width: 200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 10,
-                                    children: [
-                                      Text('PROFIT'),
-                                      Text(
-                                        'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Card(
-                                margin: EdgeInsets.zero,
-                                color: Colors.brown.shade100,
-                                child: SizedBox(
-                                  height: 100,
-                                  width: 200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 10,
-                                    children: [
-                                      Text('ITEMS SOLD'),
-                                      Text(
-                                        '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                        (salesOrder.loading.value)
-                            ? ReportHeaderTileShimmer()
-                            : Card(
-                                margin: EdgeInsets.zero,
-                                color: Colors.brown.shade100,
-                                child: SizedBox(
-                                  height: 100,
-                                  width: 200,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 10,
-                                    children: [
-                                      Text(
-                                        (widget.isCredit)
-                                            ? 'TOTAL CREDIT'
-                                            : 'TOTAL SALES',
-                                      ),
-                                      Text(
-                                        salesOrder.filteredSalesOrders.length
-                                            .toString(),
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                      ],
+                    // selected date
+                    Text(
+                      utcToNepaliString(
+                        salesOrder.selectedDateRange.value.start.toString(),
+                      ).split(' ')[0],
+                      style: CustomThemeData.appThemeData.textTheme.labelSmall,
                     ),
 
-                    if (screen.isDesktop || screen.isLarge || screen.isTablet)
+                    // next date
+                    IconButton(
+                      icon: Icon(
+                        CupertinoIcons.forward,
+                        color:
+                            salesOrder.selectedDateRange.value.end.isBefore(
+                              DateTime(
+                                DateTime.now().year,
+                                DateTime.now().month,
+                                DateTime.now().day,
+                              ),
+                            )
+                            ? null
+                            : Colors.grey,
+                      ),
+                      onPressed: () {
+                        if (salesOrder.selectedDateRange.value.end.isBefore(
+                          DateTime(
+                            DateTime.now().year,
+                            DateTime.now().month,
+                            DateTime.now().day,
+                          ),
+                        )) {
+                          salesOrder.dateSelected(false);
+                          salesOrder.selectedDateRange(
+                            DateTimeRange(
+                              start: salesOrder.selectedDateRange.value.start
+                                  .add(Duration(days: 1)),
+                              end: salesOrder.selectedDateRange.value.start.add(
+                                Duration(days: 1),
+                              ),
+                            ),
+                          );
+                          salesOrder.fetchSummary(
+                            isPods: widget.isPods,
+                            isSnacks: widget.isSnacks,
+                            isCredit: widget.isCredit,
+                            showAll: false,
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+
+              // sales order summary
+              Wrap(
+                alignment: WrapAlignment.center,
+                runSpacing: 20,
+                spacing: 20,
+                children: [
+                  if (!widget.isCredit &&
+                      salesOrder.selectedDateRange.value.end
+                              .difference(
+                                salesOrder.selectedDateRange.value.start,
+                              )
+                              .inDays >=
+                          1)
+                    (salesOrder.loading.value)
+                        ? ReportHeaderTileShimmer()
+                        : Card(
+                            margin: EdgeInsets.zero,
+                            color: Colors.brown.shade100,
+                            child: SizedBox(
+                              height: 100,
+                              width: 200,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 10,
+                                children: [
+                                  Text('DAY(S)'),
+                                  Text(
+                                    "${salesOrder.selectedDateRange.value.end.difference(salesOrder.selectedDateRange.value.start).inDays}",
+                                    style: CustomThemeData
+                                        .appThemeData
+                                        .textTheme
+                                        .labelLarge,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  (salesOrder.loading.value)
+                      ? ReportHeaderTileShimmer()
+                      : Card(
+                          margin: EdgeInsets.zero,
+                          color: Colors.brown.shade100,
+                          child: SizedBox(
+                            height: 100,
+                            width: 200,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 10,
+                              children: [
+                                Text(
+                                  (widget.isCredit)
+                                      ? 'GROSS CREDIT'
+                                      : 'GROSS SALES',
+                                ),
+                                Text(
+                                  'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  (salesOrder.loading.value)
+                      ? ReportHeaderTileShimmer()
+                      : Card(
+                          margin: EdgeInsets.zero,
+                          color: Colors.brown.shade100,
+                          child: SizedBox(
+                            height: 100,
+                            width: 200,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 10,
+                              children: [
+                                Text(
+                                  (widget.isCredit)
+                                      ? 'NET CREDIT'
+                                      : 'NET SALES',
+                                ),
+                                Text(
+                                  'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  (salesOrder.loading.value)
+                      ? ReportHeaderTileShimmer()
+                      : Card(
+                          margin: EdgeInsets.zero,
+                          color: Colors.brown.shade100,
+                          child: SizedBox(
+                            height: 100,
+                            width: 200,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 10,
+                              children: [
+                                Text('PROFIT'),
+                                Text(
+                                  'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  (salesOrder.loading.value)
+                      ? ReportHeaderTileShimmer()
+                      : Card(
+                          margin: EdgeInsets.zero,
+                          color: Colors.brown.shade100,
+                          child: SizedBox(
+                            height: 100,
+                            width: 200,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 10,
+                              children: [
+                                Text('ITEMS SOLD'),
+                                Text(
+                                  '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                  (salesOrder.loading.value)
+                      ? ReportHeaderTileShimmer()
+                      : Card(
+                          margin: EdgeInsets.zero,
+                          color: Colors.brown.shade100,
+                          child: SizedBox(
+                            height: 100,
+                            width: 200,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              spacing: 10,
+                              children: [
+                                Text(
+                                  (widget.isCredit)
+                                      ? 'TOTAL CREDIT'
+                                      : 'TOTAL SALES',
+                                ),
+                                Text(
+                                  salesOrder.filteredSalesOrders.length
+                                      .toString(),
+                                  style: CustomThemeData
+                                      .appThemeData
+                                      .textTheme
+                                      .labelLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ],
+              ),
+
+              if (!account.isMobile.value)
+                Expanded(
+                  child: PageView(
+                    children: [
                       Column(
                         spacing: 10,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -773,6 +859,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     ],
                                   ),
                                 ),
+
+                          // report title
                           Text(
                             (widget.isCredit)
                                 ? 'Credit Sales Orders'
@@ -781,145 +869,153 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           ),
 
                           // sales order list
-                          Obx(
-                            () => (salesOrder.loading.value)
-                                ? ListView.separated(
-                                    physics: NeverScrollableScrollPhysics(),
-                                    shrinkWrap: true,
-                                    itemCount: 7,
-                                    itemBuilder:
-                                        (
-                                          BuildContext context,
-                                          int orderIndex,
-                                        ) => ListTileShimmer(),
-                                    separatorBuilder:
-                                        (BuildContext context, int index) {
-                                          return Divider(
-                                            endIndent: 30,
-                                            indent: 30,
-                                          );
-                                        },
-                                  )
-                                : ListView.separated(
-                                    physics: NeverScrollableScrollPhysics(),
-                                    shrinkWrap: true,
-                                    itemCount:
-                                        salesOrder.filteredSalesOrders.length,
-                                    itemBuilder: (BuildContext context, int orderIndex) {
-                                      SalesOrder salesOrderRecord = salesOrder
-                                          .filteredSalesOrders[orderIndex];
-                                      return ListTile(
-                                        minTileHeight: 40,
-                                        onTap: () {
-                                          if (widget.isCredit) {
-                                            salesOrder.payment(
-                                              getRemark(
-                                                salesOrderRecord.remarks,
-                                              ),
+                          Expanded(
+                            child: Obx(
+                              () => (salesOrder.loading.value)
+                                  ? ListView.separated(
+                                      physics: NeverScrollableScrollPhysics(),
+                                      shrinkWrap: true,
+                                      itemCount: 7,
+                                      itemBuilder:
+                                          (
+                                            BuildContext context,
+                                            int orderIndex,
+                                          ) => ListTileShimmer(),
+                                      separatorBuilder:
+                                          (BuildContext context, int index) {
+                                            return Divider(
+                                              endIndent: 30,
+                                              indent: 30,
                                             );
-                                            if (salesOrder.payment.value ==
-                                                Remarks.others) {
-                                              salesOrder
-                                                      .remarksController
-                                                      .value
-                                                      .text =
-                                                  salesOrderRecord.remarks;
-                                            }
-                                            Get.to(
-                                              () => Credit(
-                                                creditOrder: salesOrderRecord,
-                                              ),
-                                            )!.whenComplete(() {
-                                              salesOrder.fetchSummary(
-                                                isPods: widget.isPods,
-                                                isSnacks: widget.isSnacks,
-                                                isCredit: widget.isCredit,
-                                              );
-                                            });
-                                          }
-                                        },
-                                        leading: (widget.isCredit)
-                                            ? Icon(
-                                                (salesOrderRecord.paid)
-                                                    ? Icons.done
-                                                    : Icons.error_outline,
-                                              )
-                                            : null,
-                                        title: Text(
-                                          widget.isCredit
-                                              ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
-                                              : 'Order number : ${salesOrderRecord.id}',
-                                        ),
-                                        subtitle: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          spacing: 10,
-                                          children: [
-                                            Text(
-                                              'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
+                                          },
+                                    )
+                                  : SingleChildScrollView(
+                                      physics: AlwaysScrollableScrollPhysics(),
+                                      child: ListView.separated(
+                                        physics: NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemCount: salesOrder
+                                            .filteredSalesOrders
+                                            .length,
+                                        itemBuilder: (BuildContext context, int orderIndex) {
+                                          SalesOrder
+                                          salesOrderRecord = salesOrder
+                                              .filteredSalesOrders[orderIndex];
+                                          return ListTile(
+                                            minTileHeight: 40,
+                                            onTap: () {
+                                              if (widget.isCredit) {
+                                                salesOrder.payment(
+                                                  getRemark(
+                                                    salesOrderRecord.remarks,
+                                                  ),
+                                                );
+                                                if (salesOrder.payment.value ==
+                                                    Remarks.others) {
+                                                  salesOrder
+                                                          .remarksController
+                                                          .value
+                                                          .text =
+                                                      salesOrderRecord.remarks;
+                                                }
+                                                Get.to(
+                                                  () => Credit(
+                                                    creditOrder:
+                                                        salesOrderRecord,
+                                                  ),
+                                                )!.whenComplete(() {
+                                                  salesOrder.fetchSummary(
+                                                    isPods: widget.isPods,
+                                                    isSnacks: widget.isSnacks,
+                                                    isCredit: widget.isCredit,
+                                                  );
+                                                });
+                                              }
+                                            },
+                                            leading: (widget.isCredit)
+                                                ? Icon(
+                                                    (salesOrderRecord.paid)
+                                                        ? Icons.done
+                                                        : Icons.error_outline,
+                                                  )
+                                                : null,
+                                            title: Text(
+                                              widget.isCredit
+                                                  ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
+                                                  : 'Order number : ${salesOrderRecord.id}',
                                             ),
+                                            subtitle: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              spacing: 10,
+                                              children: [
+                                                Text(
+                                                  'Gross total : Rs. ${salesOrderRecord.grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${salesOrderRecord.netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(salesOrderRecord.netTotal - salesOrderRecord.grossTotal).toStringAsFixed(2)}/-',
+                                                ),
 
-                                            ListView.builder(
-                                              itemCount: salesOrder
-                                                  .filteredSalesOrders[orderIndex]
-                                                  .products
-                                                  .keys
-                                                  .length,
-                                              shrinkWrap: true,
-                                              physics:
-                                                  NeverScrollableScrollPhysics(),
-                                              itemBuilder:
-                                                  (
-                                                    BuildContext context,
-                                                    int productIndex,
-                                                  ) {
-                                                    return Text(
-                                                      '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
-                                                    );
-                                                  },
+                                                ListView.builder(
+                                                  itemCount: salesOrder
+                                                      .filteredSalesOrders[orderIndex]
+                                                      .products
+                                                      .keys
+                                                      .length,
+                                                  shrinkWrap: true,
+                                                  physics:
+                                                      NeverScrollableScrollPhysics(),
+                                                  itemBuilder:
+                                                      (
+                                                        BuildContext context,
+                                                        int productIndex,
+                                                      ) {
+                                                        return Text(
+                                                          '${productIndex + 1}. ${salesOrderRecord.products.keys.toList()[productIndex]} x ${salesOrderRecord.products[salesOrderRecord.products.keys.toList()[productIndex]]}',
+                                                        );
+                                                      },
+                                                ),
+                                                if (!widget.isCredit)
+                                                  Text(
+                                                    'Remarks : ${salesOrderRecord.remarks}',
+                                                  ),
+                                              ],
                                             ),
-                                            if (!widget.isCredit)
-                                              Text(
-                                                'Remarks : ${salesOrderRecord.remarks}',
-                                              ),
-                                          ],
-                                        ),
-                                        trailing: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          // spacing: 2,
-                                          children: [
-                                            Text(
-                                              textAlign: TextAlign.center,
-                                              full24To12(
-                                                salesOrderRecord.createdAt
-                                                    .toString(),
-                                              ).replaceFirst(' ', '   '),
+                                            trailing: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                Text(
+                                                  textAlign: TextAlign.center,
+                                                  full24To12(
+                                                    salesOrderRecord.createdAt
+                                                        .toString(),
+                                                  ).replaceFirst(' ', '   '),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                    separatorBuilder:
-                                        (BuildContext context, int index) {
-                                          return Divider(
-                                            endIndent: 30,
-                                            indent: 30,
                                           );
                                         },
-                                  ),
+                                        separatorBuilder:
+                                            (BuildContext context, int index) {
+                                              return Divider(
+                                                endIndent: 30,
+                                                indent: 30,
+                                              );
+                                            },
+                                      ),
+                                    ),
+                            ),
                           ),
                         ],
                       ),
-
-                    SizedBox(height: 40),
-                  ],
+                      if (!account.isMobile.value) graphView(),
+                    ],
+                  ),
                 ),
-              ),
-            ),
+
+              // SizedBox(height: 40),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -940,12 +1036,6 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                   child: SizedBox(),
                 ),
               ),
-              // CircularChartAnnotation(
-              //   widget: const Text(
-              //     '62%',
-              //     style: TextStyle(color: Color.fromRGBO(0, 0, 0, 0.5), fontSize: 25),
-              //   ),
-              // ),
             ],
             series: <CircularSeries<ChartData, String>>[
               PieSeries<ChartData, String>(
@@ -963,24 +1053,54 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 sortingOrder: SortingOrder.ascending,
                 sortFieldValueMapper: (ChartData data, _) => data.name,
                 xValueMapper: (ChartData data, _) => data.name,
-                yValueMapper: (ChartData data, _) => data.value,
+                yValueMapper: (ChartData data, _) => data.qty,
                 dataLabelMapper: (ChartData data, _) => data.name,
                 animationDuration: 200,
                 radius: '70%',
               ),
             ],
-            title: ChartTitle(text: 'Items sold'),
-
+            title: ChartTitle(
+              text: 'ITEMS SUMMARY',
+              textStyle: CustomThemeData.appThemeData.textTheme.labelMedium!
+                  .copyWith(fontWeight: FontWeight.w500),
+            ),
             legend: Legend(
               isVisible: true,
               isResponsive: true,
               legendItemBuilder:
                   (String name, dynamic series, dynamic point, int index) {
                     return SizedBox(
-                      // height: 20,
-                      // width: 10,
-                      child: Text(
-                        '${point.x.toString()} : ${point.y.toString()}',
+                      width: 480,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            spacing: 10,
+                            children: [
+                              Text('${index + 1}.'),
+                              Text(
+                                point.x.toString(),
+                                style: CustomThemeData
+                                    .appThemeData
+                                    .textTheme
+                                    .bodyMedium!
+                                    .copyWith(fontWeight: FontWeight.w500),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            spacing: 5,
+                            children: [
+                              Text(
+                                '${salesOrder.salesOrderItemChartData[salesOrder.salesOrderItemChartData.indexWhere((e) => e.name == name)].rate} x',
+                              ),
+                              Text(point.y.toString()),
+                              Text(
+                                ': ${salesOrder.salesOrderItemChartData[salesOrder.salesOrderItemChartData.indexWhere((e) => e.name == name)].price}/-',
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     );
                   },

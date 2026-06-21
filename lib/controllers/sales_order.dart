@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:winery_shop/models/chart_data.dart';
+import '../misc/constants.dart';
 import '../misc/enums.dart';
 import '../misc/time_conversion.dart';
 import '../models/cart.dart';
 import '../misc/dependencies.dart';
 import '../misc/constants.dart' as constants;
+import '../models/product.dart' as product_model;
 import '../models/sales_order.dart' as sales_order_model;
 
 class SalesOrder extends GetxController {
-  SB sb = SB.instance;
+  SB sb = SB.instance; // supabase instance
+  Box<product_model.Product> productBox = Hive.box(
+    products,
+  ); // hive box to retrieve product from box
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
     start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
@@ -68,6 +74,7 @@ class SalesOrder extends GetxController {
     try {
       // fetch all data
       if (showAll) {
+        dateSelected(false);
         await sb.supabase.client
             .from(
               (isPods)
@@ -265,11 +272,20 @@ class SalesOrder extends GetxController {
 
     if (salesOrderItems.isNotEmpty) {
       for (var key in salesOrderItems.keys) {
+        double rate = 0.0;
+        int qty = int.parse(salesOrderItems[key]!.round().toString());
+
+        try {
+          product_model.Product item = productBox.values.firstWhere(
+            (p) => p.name.toString().isCaseInsensitiveContainsAny(key),
+          );
+          rate = item.mrp;
+        } catch (e) {
+          debugPrint('>> error retrieving item price: $e');
+        }
+
         salesOrderItemChartData.add(
-          ChartData(
-            name: key,
-            value: int.parse(salesOrderItems[key]!.round().toString()),
-          ),
+          ChartData(name: key, qty: qty, rate: rate, price: rate * qty),
         );
       }
     }

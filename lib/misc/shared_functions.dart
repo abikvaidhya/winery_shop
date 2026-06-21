@@ -255,7 +255,7 @@ class SharedFunctions {
               unitConversion: double.parse(
                 inventory.bulkQty.value.text,
               ).toInt(),
-              barcode: '',
+              barcode: inventory.barcode.value.text,
               unit: inventory.unit.value.text,
               unitAmount: double.parse(inventory.unitAmount.value.text),
             ),
