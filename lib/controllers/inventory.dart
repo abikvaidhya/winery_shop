@@ -270,7 +270,8 @@ class Inventory extends GetxController {
       await sb.supabase.client
           .from(products)
           .update({
-            'name': product.name.toString(),
+        'name': product.name.toString(),
+        'barcode': product.barcode.toString(),
             'retail': product.retailPrice.toString(),
             'mrp': product.mrp.toString(),
             'type': product.category.toString(),

@@ -253,6 +253,8 @@ class _ProductDetailState extends State<ProductDetail> {
                                   decoration: InputDecoration(
                                     suffix: IconButton(
                                       onPressed: () {
+                                        inventory.barcodeScan('');
+
                                         Get.to(
                                           () => BarcodeScannerPage(),
                                         )!.whenComplete(() {
@@ -262,7 +264,6 @@ class _ProductDetailState extends State<ProductDetail> {
                                               .isNotEmpty) {
                                             inventory.barcode.value.text =
                                                 inventory.barcodeScan.value;
-                                            inventory.barcodeScan('');
                                           }
                                         });
                                       },

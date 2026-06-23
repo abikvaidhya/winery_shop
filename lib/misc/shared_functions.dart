@@ -277,6 +277,7 @@ class SharedFunctions {
       tempProduct.qty = int.parse(inventory.stock.value.text);
       tempProduct.stock = int.parse(inventory.stock.value.text);
       tempProduct.name = inventory.name.value.text;
+      tempProduct.barcode = inventory.barcode.value.text;
       tempProduct.dealer = inventory.dealer.value.text;
       tempProduct.category = inventory.category.value.text;
       tempProduct.unitConversion = int.parse(inventory.bulkQty.value.text);

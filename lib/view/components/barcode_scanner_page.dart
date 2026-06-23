@@ -15,25 +15,17 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            child: MobileScanner(
-              onDetect: (barcode) {
-                if (barcode.barcodes.isNotEmpty &&
-                    barcode.barcodes.first.rawValue != null) {
-                  inventory.barcodeScan(barcode.barcodes.first.rawValue);
-                }
-                debugPrint(
-                  '>> barcode scanned: ${inventory.barcodeScan.value}',
-                );
-                Get.back();
-              },
-            ),
-          ),
-        ],
-      ),
+    return MobileScanner(
+      onDetect: (barcode) {
+        debugPrint('>> barcode scanned: ${barcode.barcodes.first.rawValue}');
+        if (barcode.barcodes.isNotEmpty &&
+            barcode.barcodes.first.rawValue != null &&
+            inventory.barcodeScan.value.isEmpty) {
+          inventory.barcodeScan(barcode.barcodes.first.rawValue);
+          Get.back();
+          return;
+        }
+      },
     );
   }
 }
