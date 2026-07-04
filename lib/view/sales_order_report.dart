@@ -339,7 +339,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                     IconButton(
                       icon: Icon(CupertinoIcons.back),
                       onPressed: () {
-                        salesOrder.dateSelected(false);
+                        salesOrder.dateSelected(true);
                         salesOrder.selectedDateRange(
                           DateTimeRange(
                             start: salesOrder.selectedDateRange.value.start
@@ -388,7 +388,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             DateTime.now().day,
                           ),
                         )) {
-                          salesOrder.dateSelected(false);
+                          salesOrder.dateSelected(true);
                           salesOrder.selectedDateRange(
                             DateTimeRange(
                               start: salesOrder.selectedDateRange.value.start

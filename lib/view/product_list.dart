@@ -1,12 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/inventory.dart';
 import 'package:winery_shop/view/components/loading_animations.dart';
 import 'package:winery_shop/view/components/product_search_bar.dart';
-import 'package:winery_shop/view/sales_order.dart';
 import '../controllers/account.dart';
 import '../misc/constants.dart';
+import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
 import '../view/components/products_tile.dart';
 import '../controllers/cart.dart' as controller_cart;
@@ -146,26 +147,33 @@ class _ProductListState extends State<ProductList> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.productQuery),
-        actions: (account.userRole.value.sales)
-            ? []
-            : [
-                Obx(() => Text('Cart Total: ${cart.cart.value.netTotal}')),
-                SizedBox(width: 15),
-                IconButton(
-                  onPressed: () => Get.off(() => SalesOrder()),
-                  icon: Icon(Icons.shopping_cart, size: 35),
-                ),
-              ],
-      ),
-      body: SingleChildScrollView(
+    return Card(
+      elevation: 10,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      margin: EdgeInsets.all(5),
+      child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             spacing: 20,
             children: [
+              Row(
+                spacing: 10,
+                children: [
+                  IconButton(
+                    onPressed: Get.back,
+                    icon: Icon(CupertinoIcons.back),
+                  ),
+                  Text(
+                    widget.productQuery,
+                    style: CustomThemeData.appThemeData.textTheme.labelMedium!
+                        .copyWith(
+                          fontWeight: FontWeight.w600,
+                          // color: CupertinoColors.white,
+                        ),
+                  ),
+                ],
+              ),
               Row(
                 spacing: 10,
                 children: [

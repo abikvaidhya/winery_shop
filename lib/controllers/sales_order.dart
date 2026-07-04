@@ -136,6 +136,7 @@ class SalesOrder extends GetxController {
             )
             .order('created_at', ascending: false)
             .then((val) {
+              debugPrint('>> fetch result !!');
               _salesOrders(
                 val
                     .map((e) => sales_order_model.SalesOrder.fromJson(e))

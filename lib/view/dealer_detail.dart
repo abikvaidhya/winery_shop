@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../misc/custom_theme_data.dart';
 import '../view/purchase_order_report.dart';
 import '../controllers/dealer.dart';
 import '../controllers/inventory.dart';
@@ -28,7 +30,15 @@ class _DealerDetailState extends State<DealerDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.dealer.name)),
+      appBar: AppBar(
+        title: Text(
+          widget.dealer.name,
+          style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
+            fontWeight: FontWeight.w600,
+            color: CupertinoColors.white,
+          ),
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
         child: Center(child: Icon(Icons.list)),
         onPressed: () {
@@ -59,9 +69,6 @@ class _DealerDetailState extends State<DealerDetail> {
               ),
               ListTile(
                 onTap: () {
-                  // debugPrint(
-                  //   "${widget.dealer.type.isCaseInsensitiveContains('snacks')} ${widget.dealer.type.isCaseInsensitiveContains('pods')}",
-                  // );
                   Get.to(
                     () => PurchaseOrderReport(
                       dealer: widget.dealer.name,

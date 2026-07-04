@@ -83,6 +83,7 @@ class _ProductDetailState extends State<ProductDetail> {
 
   // image picker/camera selection
   void _showPicker({required BuildContext context}) {
+    debugPrint('>> opening selection dialogue pop-up');
     showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
@@ -216,8 +217,16 @@ class _ProductDetailState extends State<ProductDetail> {
                                   ),
                                 ),
                               ),
+                              IconButton(
+                                icon: Icon(CupertinoIcons.camera),
+                                onPressed: () => _showPicker(context: context),
+                              ),
                               GestureDetector(
                                 onTap: () {
+                                  debugPrint(
+                                    '>> opening selection dialogue pop-up',
+                                  );
+
                                   _showPicker(context: context);
                                 },
                                 child: CircleAvatar(
