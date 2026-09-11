@@ -1,11 +1,11 @@
 {
-    "name": "app_upgrade",
-    "short_name": "app_upgrade",
+    "name": "Winery Shop",
+    "short_name": "WS",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "In-house management system for winery shop",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
