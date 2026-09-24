@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' as foundation;
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:winery_shop/misc/shared_functions.dart';
+
 import '../../controllers/categories.dart';
 import '../../controllers/dealer.dart' as controller_dealer;
 import '../../controllers/inventory.dart';
@@ -18,71 +20,33 @@ import '../../models/product.dart';
 import 'barcode_scanner_page.dart';
 import 'image_viewer.dart';
 
-class ProductDetail extends StatefulWidget {
-  const ProductDetail({super.key, this.product});
+class ProductDetail extends StatelessWidget {
+  ProductDetail({super.key, this.product});
+
+  // form key
+  final formKey = GlobalKey<FormState>();
 
   final Product? product;
 
-  @override
-  State<ProductDetail> createState() => _ProductDetailState();
-}
+  // inventory controller
+  final Inventory inventoryController = Get.find<Inventory>();
 
-class _ProductDetailState extends State<ProductDetail> {
-  Inventory inventory = Get.find<Inventory>();
-  controller_dealer.Dealer dealers = Get.find<controller_dealer.Dealer>();
-  Categories categories = Get.find<Categories>();
-  SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
-  final formKey = GlobalKey<FormState>();
-  RxBool includeVat = false.obs;
-  Rx<ImagePicker> imagePicker = ImagePicker().obs;
-  Rx<File?> image = null.obs;
+  // dealers controller
+  final controller_dealer.Dealer dealersController =
+      Get.find<controller_dealer.Dealer>();
 
-  @override
-  initState() {
-    super.initState();
-    image(null); // initialize image file
-    if (widget.product != null) {
-      inventory.barcode.value.text = widget.product!.barcode;
-      inventory.name.value.text = widget.product!.name;
-      inventory.landingPrice.value.text = widget.product!.retailPrice
-          .toStringAsFixed(2);
-      inventory.retailPrice.value.text =
-          (double.parse(inventory.landingPrice.value.text) +
-                  (0.13 * double.parse(inventory.landingPrice.value.text)))
-              .toStringAsFixed(2);
-      inventory.mrp.value.text = widget.product!.mrp.toStringAsFixed(2);
-      inventory.unit.value.text = widget.product!.unit.toString();
-      inventory.unitAmount.value.text = widget.product!.unitAmount
-          .toStringAsFixed(1);
-      inventory.bulkQty.value.text = widget.product!.unitConversion.toString();
-      inventory.category.value.text = widget.product!.category;
-      inventory.stock.value.text = widget.product!.stock.toString();
+  // categories controller
+  final Categories categoriesController = Get.find<Categories>();
 
-      debugPrint('>> item category: ${widget.product!.category}');
-      // dealers.getDealers();
-      inventory.dealer.value.text = dealers.filteredDealers
-          .firstWhere(
-            (d) => d.name.toLowerCase() == widget.product!.dealer.toLowerCase(),
-          )
-          .name;
-    } else {
-      inventory.barcode.value.clear();
-      inventory.name.value.clear();
-      inventory.landingPrice.value.clear();
-      inventory.retailPrice.value.clear();
-      inventory.mrp.value.clear();
-      inventory.unit.value.text = 'ml';
-      inventory.unitAmount.value.clear();
-      inventory.bulkQty.value.text = '0';
-      inventory.category.value.clear();
-      inventory.stock.value.text = '0';
-    }
+  // supabase controller
+  final SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
 
-    includeVat(widget.product == null ? false : widget.product!.includeVat);
-  }
+  final RxBool includeVat = false.obs;
+
+  final Rx<ImagePicker> imagePicker = ImagePicker().obs;
 
   // image picker/camera selection
-  void _showPicker({required BuildContext context}) {
+  _showPicker({required BuildContext context}) async {
     debugPrint('>> opening selection dialogue pop-up');
     showModalBottomSheet(
       context: context,
@@ -94,7 +58,7 @@ class _ProductDetailState extends State<ProductDetail> {
                 leading: const Icon(Icons.photo_library),
                 title: const Text('Photo Library'),
                 onTap: () {
-                  getImage(ImageSource.gallery);
+                  getImage(context, ImageSource.gallery);
                   Navigator.of(context).pop();
                 },
               ),
@@ -102,7 +66,7 @@ class _ProductDetailState extends State<ProductDetail> {
                 leading: const Icon(Icons.photo_camera),
                 title: const Text('Camera'),
                 onTap: () {
-                  getImage(ImageSource.camera);
+                  getImage(context, ImageSource.camera);
                   Navigator.of(context).pop();
                 },
               ),
@@ -114,22 +78,23 @@ class _ProductDetailState extends State<ProductDetail> {
   }
 
   // get process picked/captured image
-  Future getImage(ImageSource img) async {
+  Future getImage(BuildContext context, ImageSource img) async {
     final pickedFile = await imagePicker.value.pickImage(source: img);
 
     XFile? xfilePick = pickedFile;
 
     if (xfilePick != null) {
       final foundation.Uint8List bytes = await xfilePick.readAsBytes();
-      image = File(pickedFile!.path).obs;
       try {
         SupabaseStorage().uploadInventoryImage(
-          filePathName: '${inventory.name.value.text.toLowerCase()}.jpg',
+          filePathName:
+              '${inventoryController.name.value.text.toLowerCase()}.jpg',
           imageBytes: bytes,
         );
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('Photo saved')));
+        return File(pickedFile!.path).obs;
       } catch (e) {
         debugPrint('>> error uploading photo to storage: $e');
         ScaffoldMessenger.of(context).showSnackBar(
@@ -137,21 +102,67 @@ class _ProductDetailState extends State<ProductDetail> {
             content: Text('Could not upload image at the moment!'),
           ),
         );
+        rethrow;
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select an image to save!')),
       );
     }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    // Rx<File?> image = null.obs;
+    if (product != null) {
+      inventoryController.barcode.value.text = product!.barcode;
+      inventoryController.name.value.text = product!.name;
+      inventoryController.landingPrice.value.text = product!.retailPrice
+          .toStringAsFixed(2);
+      inventoryController.retailPrice.value.text =
+          (double.parse(inventoryController.landingPrice.value.text) +
+                  (0.13 *
+                      double.parse(
+                        inventoryController.landingPrice.value.text,
+                      )))
+              .toStringAsFixed(2);
+      inventoryController.mrp.value.text = product!.mrp.toStringAsFixed(2);
+      inventoryController.unit.value.text = product!.unit.toString();
+      inventoryController.unitAmount.value.text = product!.unitAmount
+          .toStringAsFixed(1);
+      inventoryController.bulkQty.value.text = product!.unitConversion
+          .toString();
+      inventoryController.category.value.text = product!.category;
+      inventoryController.stock.value.text = product!.stock.toString();
+
+      debugPrint('>> item category: ${product!.category}');
+      // dealers.getDealers();
+      inventoryController.dealer.value.text = dealersController.filteredDealers
+          .firstWhere(
+            (d) => d.name.toLowerCase() == product!.dealer.toLowerCase(),
+          )
+          .name;
+    } else {
+      inventoryController.barcode.value.clear();
+      inventoryController.name.value.clear();
+      inventoryController.landingPrice.value.clear();
+      inventoryController.retailPrice.value.clear();
+      inventoryController.mrp.value.clear();
+      inventoryController.unit.value.text = 'ml';
+      inventoryController.unitAmount.value.clear();
+      inventoryController.bulkQty.value.text = '0';
+      inventoryController.category.value.clear();
+      inventoryController.stock.value.text = '0';
+    }
+
+    includeVat(product == null ? false : product!.includeVat);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.product == null ? 'New Product' : widget.product!.name,
-          style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
+          product == null ? 'New Product' : product!.name,
+          style: customThemeData(context).textTheme.labelMedium!.copyWith(
             fontWeight: FontWeight.w600,
             color: CupertinoColors.white,
           ),
@@ -164,7 +175,7 @@ class _ProductDetailState extends State<ProductDetail> {
         child: Padding(
           padding: const EdgeInsets.all(10.0),
           child: Obx(
-            () => dealers.loadingDealers.value
+            () => dealersController.loadingDealers.value
                 ? CircularProgressIndicator()
                 : ListView(
                     padding: EdgeInsets.zero,
@@ -183,17 +194,17 @@ class _ProductDetailState extends State<ProductDetail> {
 
                             return Image.asset(logoNoBg);
                           },
-                          imageUrl: widget.product == null
+                          imageUrl: product == null
                               ? ''
                               : supabaseStorage.getInventoryImage(
                                   filePathName:
-                                      '${widget.product!.name.toLowerCase()}.jpg',
+                                      '${product!.name.toLowerCase()}.jpg',
                                 ),
                         ),
                       ),
 
                       // image section
-                      if (widget.product != null)
+                      if (product != null)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10.0),
                           child: Row(
@@ -204,13 +215,14 @@ class _ProductDetailState extends State<ProductDetail> {
                                   () => ImageViewer(
                                     image: supabaseStorage.getInventoryImage(
                                       filePathName:
-                                          '${widget.product!.name.toLowerCase()}.jpg',
+                                          '${product!.name.toLowerCase()}.jpg',
                                     ),
                                   ),
                                 ),
                                 child: CircleAvatar(
-                                  backgroundColor:
-                                      CustomThemeData.appThemeData.cardColor,
+                                  backgroundColor: customThemeData(
+                                    context,
+                                  ).cardColor,
                                   child: Icon(
                                     CupertinoIcons.eye_fill,
                                     color: CupertinoColors.white,
@@ -230,8 +242,9 @@ class _ProductDetailState extends State<ProductDetail> {
                                   _showPicker(context: context);
                                 },
                                 child: CircleAvatar(
-                                  backgroundColor:
-                                      CustomThemeData.appThemeData.cardColor,
+                                  backgroundColor: customThemeData(
+                                    context,
+                                  ).cardColor,
                                   child: Icon(
                                     CupertinoIcons.camera_fill,
                                     color: CupertinoColors.white,
@@ -257,22 +270,26 @@ class _ProductDetailState extends State<ProductDetail> {
                               ),
                               child: Obx(
                                 () => TextFormField(
-                                  controller: inventory.barcode.value,
+                                  controller: inventoryController.barcode.value,
                                   textInputAction: TextInputAction.next,
                                   decoration: InputDecoration(
                                     suffix: IconButton(
                                       onPressed: () {
-                                        inventory.barcodeScan('');
+                                        inventoryController.barcodeScan('');
 
                                         Get.to(
                                           () => BarcodeScannerPage(),
                                         )!.whenComplete(() {
-                                          if (inventory
+                                          if (inventoryController
                                               .barcodeScan
                                               .value
                                               .isNotEmpty) {
-                                            inventory.barcode.value.text =
-                                                inventory.barcodeScan.value;
+                                            inventoryController
+                                                .barcode
+                                                .value
+                                                .text = inventoryController
+                                                .barcodeScan
+                                                .value;
                                           }
                                         });
                                       },
@@ -304,7 +321,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               ),
                               child: Obx(
                                 () => TextFormField(
-                                  controller: inventory.name.value,
+                                  controller: inventoryController.name.value,
                                   textInputAction: TextInputAction.next,
                                   decoration: InputDecoration(
                                     hintText: 'Barahsinghe Pilsner Longneck',
@@ -337,7 +354,8 @@ class _ProductDetailState extends State<ProductDetail> {
                                     decimal: true,
                                     signed: false,
                                   ),
-                                  controller: inventory.landingPrice.value,
+                                  controller:
+                                      inventoryController.landingPrice.value,
                                   textInputAction: TextInputAction.next,
                                   decoration: InputDecoration(
                                     hintText: '605.67',
@@ -349,7 +367,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                     border: InputBorder.none,
                                   ),
                                   onFieldSubmitted: (v) {
-                                    inventory.retailPrice.value.text =
+                                    inventoryController.retailPrice.value.text =
                                         (double.parse(v) +
                                                 (0.13 * double.parse(v)))
                                             .toStringAsFixed(2);
@@ -385,16 +403,19 @@ class _ProductDetailState extends State<ProductDetail> {
                                       () => TextFormField(
                                         enabled: includeVat.value,
                                         onTap: () {
-                                          inventory.retailPrice.value.text =
+                                          inventoryController
+                                                  .retailPrice
+                                                  .value
+                                                  .text =
                                               (double.parse(
-                                                        inventory
+                                                        inventoryController
                                                             .landingPrice
                                                             .value
                                                             .text,
                                                       ) +
                                                       (0.13 *
                                                           double.parse(
-                                                            inventory
+                                                            inventoryController
                                                                 .landingPrice
                                                                 .value
                                                                 .text,
@@ -406,7 +427,9 @@ class _ProductDetailState extends State<ProductDetail> {
                                               decimal: true,
                                               signed: false,
                                             ),
-                                        controller: inventory.retailPrice.value,
+                                        controller: inventoryController
+                                            .retailPrice
+                                            .value,
                                         textInputAction: TextInputAction.next,
                                         readOnly: true,
                                         decoration: InputDecoration(
@@ -443,7 +466,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                     decimal: true,
                                     signed: false,
                                   ),
-                                  controller: inventory.mrp.value,
+                                  controller: inventoryController.mrp.value,
                                   textInputAction: TextInputAction.next,
                                   decoration: InputDecoration(
                                     hintText: '650.00',
@@ -474,9 +497,17 @@ class _ProductDetailState extends State<ProductDetail> {
                               child: DropdownButtonHideUnderline(
                                 child: Obx(
                                   () => DropdownButton(
-                                    value: inventory.category.value.text.isEmpty
+                                    value:
+                                        inventoryController
+                                            .category
+                                            .value
+                                            .text
+                                            .isEmpty
                                         ? null
-                                        : inventory.category.value.text,
+                                        : inventoryController
+                                              .category
+                                              .value
+                                              .text,
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 10,
                                       vertical: 10,
@@ -484,8 +515,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                     isExpanded: false,
                                     hint: Text(
                                       'Select category',
-                                      style: CustomThemeData
-                                          .appThemeData
+                                      style: customThemeData(context)
                                           .textTheme
                                           .bodyLarge!
                                           .copyWith(
@@ -494,15 +524,14 @@ class _ProductDetailState extends State<ProductDetail> {
                                           ),
                                     ),
                                     icon: const Icon(Icons.keyboard_arrow_down),
-                                    items: categories.categories.map((
+                                    items: categoriesController.categories.map((
                                       Category category,
                                     ) {
                                       return DropdownMenuItem(
                                         value: category.name,
                                         child: Text(
                                           category.name,
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyLarge!
                                               .copyWith(
@@ -512,11 +541,12 @@ class _ProductDetailState extends State<ProductDetail> {
                                       );
                                     }).toList(),
                                     onChanged: (String? newValue) {
-                                      inventory.category.value.text = newValue!;
+                                      inventoryController.category.value.text =
+                                          newValue!;
                                       debugPrint(
-                                        '>> selected category: ${inventory.category.value.text}',
+                                        '>> selected category: ${inventoryController.category.value.text}',
                                       );
-                                      inventory.category.refresh();
+                                      inventoryController.category.refresh();
                                     },
                                   ),
                                 ),
@@ -532,19 +562,22 @@ class _ProductDetailState extends State<ProductDetail> {
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: Obx(
-                                  () => (dealers.loadingDealers.value)
+                                  () => (dealersController.loadingDealers.value)
                                       ? Center(
                                           child: CircularProgressIndicator(),
                                         )
                                       : DropdownButton(
                                           value:
-                                              inventory
+                                              inventoryController
                                                   .dealer
                                                   .value
                                                   .text
                                                   .isEmpty
                                               ? null
-                                              : inventory.dealer.value.text,
+                                              : inventoryController
+                                                    .dealer
+                                                    .value
+                                                    .text,
                                           padding: EdgeInsets.symmetric(
                                             horizontal: 10,
                                             vertical: 10,
@@ -552,8 +585,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                           isExpanded: false,
                                           hint: Text(
                                             'Select vendors',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .bodyLarge!
                                                 .copyWith(
@@ -564,31 +596,37 @@ class _ProductDetailState extends State<ProductDetail> {
                                           icon: const Icon(
                                             Icons.keyboard_arrow_down,
                                           ),
-                                          items: dealers.filteredDealers.map((
-                                            Dealer dealer,
-                                          ) {
-                                            return DropdownMenuItem(
-                                              value: dealer.name,
-                                              child: Text(
-                                                dealer.name,
-                                                style: CustomThemeData
-                                                    .appThemeData
-                                                    .textTheme
-                                                    .bodyLarge!
-                                                    .copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                    ),
-                                              ),
-                                            );
-                                          }).toList(),
+                                          items: dealersController
+                                              .filteredDealers
+                                              .map((Dealer dealer) {
+                                                return DropdownMenuItem(
+                                                  value: dealer.name,
+                                                  child: Text(
+                                                    dealer.name,
+                                                    style:
+                                                        customThemeData(context)
+                                                            .textTheme
+                                                            .bodyLarge!
+                                                            .copyWith(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                            ),
+                                                  ),
+                                                );
+                                              })
+                                              .toList(),
                                           onChanged: (String? newValue) {
-                                            inventory.dealer.value.text =
+                                            inventoryController
+                                                    .dealer
+                                                    .value
+                                                    .text =
                                                 newValue!;
                                             debugPrint(
-                                              '>> selected vendor: ${inventory.dealer.value.text}',
+                                              '>> selected vendor: ${inventoryController.dealer.value.text}',
                                             );
-                                            inventory.dealer.refresh();
+                                            inventoryController.dealer
+                                                .refresh();
                                           },
                                         ),
                                 ),
@@ -612,10 +650,14 @@ class _ProductDetailState extends State<ProductDetail> {
                                               decimal: true,
                                               signed: false,
                                             ),
-                                        controller: inventory.unitAmount.value,
+                                        controller: inventoryController
+                                            .unitAmount
+                                            .value,
                                         textInputAction: TextInputAction.next,
-                                        onTap: () =>
-                                            inventory.unitAmount.value.clear(),
+                                        onTap: () => inventoryController
+                                            .unitAmount
+                                            .value
+                                            .clear(),
                                         decoration: InputDecoration(
                                           hintText: '330',
                                           hintStyle: TextStyle(
@@ -645,9 +687,17 @@ class _ProductDetailState extends State<ProductDetail> {
                                   child: DropdownButtonHideUnderline(
                                     child: Obx(
                                       () => DropdownButton(
-                                        value: inventory.unit.value.text.isEmpty
+                                        value:
+                                            inventoryController
+                                                .unit
+                                                .value
+                                                .text
+                                                .isEmpty
                                             ? null
-                                            : inventory.unit.value.text,
+                                            : inventoryController
+                                                  .unit
+                                                  .value
+                                                  .text,
                                         padding: EdgeInsets.symmetric(
                                           horizontal: 10,
                                           vertical: 10,
@@ -655,8 +705,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                         isExpanded: false,
                                         hint: Text(
                                           'Select unit for item',
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyLarge!
                                               .copyWith(
@@ -667,15 +716,14 @@ class _ProductDetailState extends State<ProductDetail> {
                                         icon: const Icon(
                                           Icons.keyboard_arrow_down,
                                         ),
-                                        items: inventory.units.map((
+                                        items: inventoryController.units.map((
                                           String unit,
                                         ) {
                                           return DropdownMenuItem(
                                             value: unit,
                                             child: Text(
                                               unit,
-                                              style: CustomThemeData
-                                                  .appThemeData
+                                              style: customThemeData(context)
                                                   .textTheme
                                                   .bodyLarge!
                                                   .copyWith(
@@ -686,11 +734,12 @@ class _ProductDetailState extends State<ProductDetail> {
                                           );
                                         }).toList(),
                                         onChanged: (String? newValue) {
-                                          inventory.unit.value.text = newValue!;
+                                          inventoryController.unit.value.text =
+                                              newValue!;
                                           debugPrint(
-                                            '>> selected unit: ${inventory.unit.value.text}',
+                                            '>> selected unit: ${inventoryController.unit.value.text}',
                                           );
-                                          inventory.unit.refresh();
+                                          inventoryController.unit.refresh();
                                         },
                                       ),
                                     ),
@@ -711,13 +760,17 @@ class _ProductDetailState extends State<ProductDetail> {
                                     ),
                                     child: Obx(
                                       () => TextFormField(
-                                        onTap: inventory.stock.value.clear,
+                                        onTap: inventoryController
+                                            .stock
+                                            .value
+                                            .clear,
                                         keyboardType:
                                             TextInputType.numberWithOptions(
                                               decimal: true,
                                               signed: false,
                                             ),
-                                        controller: inventory.stock.value,
+                                        controller:
+                                            inventoryController.stock.value,
                                         textInputAction: TextInputAction.done,
                                         decoration: InputDecoration(
                                           hintText: '0, 1, 2, ...',
@@ -753,9 +806,13 @@ class _ProductDetailState extends State<ProductDetail> {
                                               decimal: true,
                                               signed: false,
                                             ),
-                                        controller: inventory.bulkQty.value,
+                                        controller:
+                                            inventoryController.bulkQty.value,
                                         textInputAction: TextInputAction.next,
-                                        onTap: inventory.bulkQty.value.clear,
+                                        onTap: inventoryController
+                                            .bulkQty
+                                            .value
+                                            .clear,
                                         decoration: InputDecoration(
                                           hintText: '12',
                                           hintStyle: TextStyle(
@@ -783,7 +840,7 @@ class _ProductDetailState extends State<ProductDetail> {
                               () => Row(
                                 spacing: 30,
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children: (inventory.processing.value)
+                                children: (inventoryController.processing.value)
                                     ? [CircularProgressIndicator()]
                                     : [
                                         ElevatedButton(
@@ -795,7 +852,7 @@ class _ProductDetailState extends State<ProductDetail> {
                                             ),
                                           ),
                                           onPressed: () {
-                                            inventory.clearFields();
+                                            inventoryController.clearFields();
                                             Get.back();
                                           },
                                           child: Text(
@@ -816,12 +873,12 @@ class _ProductDetailState extends State<ProductDetail> {
                                           ),
                                           onPressed: () =>
                                               SharedFunctions().submitProduct(
-                                                product: widget.product,
+                                                product: product,
                                                 vat: includeVat.value,
                                                 context: context,
                                               ),
                                           child: Text(
-                                            (widget.product == null)
+                                            (product == null)
                                                 ? 'Save'
                                                 : 'Update',
                                             style: const TextStyle(

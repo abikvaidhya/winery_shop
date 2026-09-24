@@ -1,67 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/view/components/product_detail.dart';
+
 import '../../controllers/account.dart';
 import '../../controllers/cart.dart';
 import '../../controllers/inventory.dart';
 import '../../misc/custom_theme_data.dart';
 import '../../models/product.dart' as product_model;
 
-class ProductsTile extends StatefulWidget {
-  const ProductsTile({
-    super.key,
-    required this.product,
-    this.isInventory = false,
-  });
+class ProductsTile extends StatelessWidget {
+  ProductsTile({super.key, required this.product});
 
+  // inventory controller
+  final Inventory inventoryController = Get.find<Inventory>();
+
+  // cart controller
+  final Cart cartController = Get.find<Cart>();
+
+  // account controller
+  final Account accountController = Get.find<Account>();
+
+  // product model
   final product_model.Product product;
-  final bool isInventory;
-
-  @override
-  State<ProductsTile> createState() => _ProductsTileState();
-}
-
-class _ProductsTileState extends State<ProductsTile> {
-  Inventory inventory = Get.find<Inventory>(); // inventory controller
-  Cart cart = Get.find<Cart>(); // cart controller
-  Account account = Get.find<Account>(); // account controller
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
         contentPadding: EdgeInsets.symmetric(horizontal: 5),
-        leading: (account.isMobile.value || !widget.isInventory)
-            ? null
-            : IconButton(
-                onPressed: () => cart.updateCart(product: widget.product),
-                icon: Icon(Icons.add_circle_outline),
-              ),
+        leading: SizedBox.shrink(),
         tileColor: Colors.brown.shade50,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Row(
           spacing: 10,
-          children: (account.isMobile.value)
+          children: (accountController.isMobile.value)
               ? [
                   Expanded(
                     child: Text(
-                      widget.product.name,
+                      product.name,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,
-                      style: CustomThemeData.appThemeData.textTheme.labelSmall!
+                      style: customThemeData(context).textTheme.labelSmall!
                           .copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
                 ]
               : [
                   Text(
-                    widget.product.name,
-                    style: CustomThemeData.appThemeData.textTheme.labelSmall!
+                    product.name,
+                    style: customThemeData(context).textTheme.labelSmall!
                         .copyWith(fontWeight: FontWeight.w500),
                   ),
                   Text(
-                    '(${widget.product.unitAmount} ${widget.product.unit})',
-                    style: CustomThemeData.appThemeData.textTheme.bodyLarge!
+                    '(${product.unitAmount} ${product.unit})',
+                    style: customThemeData(context).textTheme.bodyLarge!
                         .copyWith(
                           fontStyle: FontStyle.italic,
                           color: Colors.grey,
@@ -70,46 +61,41 @@ class _ProductsTileState extends State<ProductsTile> {
                   ),
                 ],
         ),
-        onTap: () => account.userRole.value.sales
+        onTap: () => accountController.userRole.value.sales
             ? null
-            : (widget.isInventory)
-            ? Get.to(() => ProductDetail(product: widget.product))
-            : cart.updateCart(product: widget.product),
+            : cartController.updateCart(product: product),
         subtitle: Text(
-          'Rs. ${widget.product.mrp}',
-          style: CustomThemeData.appThemeData.textTheme.bodyMedium,
+          'Rs. ${product.mrp}',
+          style: customThemeData(context).textTheme.bodyMedium,
         ),
-        trailing: (widget.isInventory)
-            ? null
-            : Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Obx(
-                    () =>
-                        (cart.cart.value.products.indexWhere(
-                              (e) => widget.product.id == e.id,
-                            ) !=
-                            -1)
-                        ? Text(
-                            cart
-                                .cart
-                                .value
-                                .products[cart.cart.value.products.indexWhere(
-                                  (e) => widget.product.id == e.id,
-                                )]
-                                .qty
-                                .toString(),
-                            style: TextStyle(fontSize: 20),
-                          )
-                        : SizedBox.shrink(),
-                  ),
-                  IconButton(
-                    onPressed: () =>
-                        cart.updateCart(product: widget.product, add: false),
-                    icon: Icon(Icons.remove_circle_outline),
-                  ),
-                ],
-              ),
+        trailing: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Obx(
+              () =>
+                  (cartController.cart.value.products.indexWhere(
+                        (e) => product.id == e.id,
+                      ) !=
+                      -1)
+                  ? Text(
+                      cartController
+                          .cart
+                          .value
+                          .products[cartController.cart.value.products
+                              .indexWhere((e) => product.id == e.id)]
+                          .qty
+                          .toString(),
+                      style: TextStyle(fontSize: 20),
+                    )
+                  : SizedBox.shrink(),
+            ),
+            IconButton(
+              onPressed: () =>
+                  cartController.updateCart(product: product, add: false),
+              icon: Icon(Icons.remove_circle_outline),
+            ),
+          ],
+        ),
       ),
     );
   }

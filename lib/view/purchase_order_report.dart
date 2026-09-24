@@ -4,13 +4,14 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:winery_shop/view/components/loading_animations.dart';
+
 import '../controllers/account.dart' as controller_account;
 import '../controllers/purchase_order.dart';
 import '../misc/custom_theme_data.dart';
 import '../view/purchase_order.dart' as screen_purchase_order;
 
-class PurchaseOrderReport extends StatefulWidget {
-  const PurchaseOrderReport({
+class PurchaseOrderReport extends StatelessWidget {
+  PurchaseOrderReport({
     super.key,
     this.isPods = false,
     this.isSnacks = false,
@@ -21,29 +22,14 @@ class PurchaseOrderReport extends StatefulWidget {
   final bool isPods, isSnacks, isLamachour;
   final String? dealer;
 
-  @override
-  State<PurchaseOrderReport> createState() => _PurchaseOrderReportState();
-}
+  // purchase controller
+  final PurchaseOrder purchaseOrderController = Get.put(PurchaseOrder());
 
-class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
-  PurchaseOrder purchaseOrder = Get.put(PurchaseOrder());
-  controller_account.Account account =
-      Get.find<controller_account.Account>(); // account controller
+  // account controller
+  final controller_account.Account accountController =
+      Get.find<controller_account.Account>();
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-
-    purchaseOrder.fetchSummary(
-      isPods: widget.isPods,
-      isSnacks: widget.isSnacks,
-      isLamachour: widget.isLamachour,
-      dealer: widget.dealer,
-    );
-  }
-
-  show() async {
+  show(BuildContext context) async {
     await showDateRangePicker(
           context: context,
           firstDate: DateTime(2025, 9, 1),
@@ -65,15 +51,15 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
         )
         .then((result) {
           if (result != null) {
-            purchaseOrder.dateSelected(true);
+            purchaseOrderController.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
-            purchaseOrder.selectedDateRange.value = result;
-            purchaseOrder.fetchSummary(
-              isPods: widget.isPods,
-              isSnacks: widget.isSnacks,
-              isLamachour: widget.isLamachour,
+            purchaseOrderController.selectedDateRange.value = result;
+            purchaseOrderController.fetchSummary(
+              isPods: isPods,
+              isSnacks: isSnacks,
+              isLamachour: isLamachour,
             );
           }
         })
@@ -83,35 +69,35 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
-    Get.delete<PurchaseOrder>();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    purchaseOrderController.fetchSummary(
+      isPods: isPods,
+      isSnacks: isSnacks,
+      isLamachour: isLamachour,
+      dealer: dealer,
+    );
+
     return Scaffold(
-      appBar: (account.isMobile.value)
+      appBar: (accountController.isMobile.value)
           ? AppBar(
               title: Text(
-                (widget.isLamachour)
+                (isLamachour)
                     ? "SUPPLY ORDER REPORT"
-                    : 'PURCHASE ORDER REPORT${(widget.isPods) ? " (PODs)" : ""}',
+                    : 'PURCHASE ORDER REPORT${(isPods) ? " (PODs)" : ""}',
                 maxLines: 2,
-                style: CustomThemeData.appThemeData.textTheme.labelMedium!
-                    .copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: CupertinoColors.white,
-                    ),
+                style: customThemeData(context).textTheme.labelMedium!.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: CupertinoColors.white,
+                ),
               ),
             )
           : null,
-      floatingActionButton: (account.isMobile.value)
+      floatingActionButton: (accountController.isMobile.value)
           ? IconButton(
-              onPressed: () => purchaseOrder.fetchSummary(
-                isPods: widget.isPods,
-                isSnacks: widget.isSnacks,
-                isLamachour: widget.isLamachour,
+              onPressed: () => purchaseOrderController.fetchSummary(
+                isPods: isPods,
+                isSnacks: isSnacks,
+                isLamachour: isLamachour,
               ),
               icon: Icon(CupertinoIcons.refresh),
             )
@@ -133,7 +119,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          if (!account.isMobile.value)
+                          if (!accountController.isMobile.value)
                             Row(
                               spacing: 10,
                               children: [
@@ -142,20 +128,19 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                   icon: Icon(CupertinoIcons.back),
                                 ),
                                 Text(
-                                  (widget.isLamachour)
+                                  (isLamachour)
                                       ? "SUPPLY ORDER REPORT"
-                                      : 'PURCHASE ORDER REPORT${(widget.isPods) ? " (PODs)" : ""}',
+                                      : 'PURCHASE ORDER REPORT${(isPods) ? " (PODs)" : ""}',
                                   maxLines: 2,
-                                  style: CustomThemeData
-                                      .appThemeData
+                                  style: customThemeData(context)
                                       .textTheme
                                       .displaySmall!
                                       .copyWith(fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),
-                          if (widget.dealer == null)
-                            (account.isMobile.value)
+                          if (dealer == null)
+                            (accountController.isMobile.value)
                                 ? Row(
                                     spacing: 10,
                                     children: [
@@ -167,30 +152,32 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           ),
                                         ),
                                         onPressed: () {
-                                          purchaseOrder.dateSelected(true);
-
-                                          purchaseOrder.selectedDateRange(
-                                            DateTimeRange(
-                                              start: DateTime(
-                                                DateTime.now().year,
-                                                DateTime.now().month,
-                                                DateTime.now().day,
-                                              ),
-                                              end: DateTime.now(),
-                                            ),
+                                          purchaseOrderController.dateSelected(
+                                            true,
                                           );
 
-                                          purchaseOrder.fetchSummary(
-                                            isPods: widget.isPods,
-                                            isSnacks: widget.isSnacks,
-                                            isLamachour: widget.isLamachour,
+                                          purchaseOrderController
+                                              .selectedDateRange(
+                                                DateTimeRange(
+                                                  start: DateTime(
+                                                    DateTime.now().year,
+                                                    DateTime.now().month,
+                                                    DateTime.now().day,
+                                                  ),
+                                                  end: DateTime.now(),
+                                                ),
+                                              );
+
+                                          purchaseOrderController.fetchSummary(
+                                            isPods: isPods,
+                                            isSnacks: isSnacks,
+                                            isLamachour: isLamachour,
                                             showAll: false,
                                           );
                                         },
                                         child: Text(
                                           'Show for today',
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyMedium!
                                               .copyWith(color: Colors.brown),
@@ -206,22 +193,21 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         ),
                                         child: Text(
                                           'Show All',
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyMedium!
                                               .copyWith(color: Colors.white),
                                         ),
-                                        onPressed: () =>
-                                            purchaseOrder.fetchSummary(
-                                              isPods: widget.isPods,
-                                              isSnacks: widget.isSnacks,
-                                              isLamachour: widget.isLamachour,
+                                        onPressed: () => purchaseOrderController
+                                            .fetchSummary(
+                                              isPods: isPods,
+                                              isSnacks: isSnacks,
+                                              isLamachour: isLamachour,
                                               showAll: true,
                                             ),
                                       ),
                                       IconButton(
-                                        onPressed: show,
+                                        onPressed: () => show(context),
                                         icon: Icon(CupertinoIcons.calendar),
                                       ),
                                     ],
@@ -237,30 +223,32 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           ),
                                         ),
                                         onPressed: () {
-                                          purchaseOrder.dateSelected(true);
-
-                                          purchaseOrder.selectedDateRange(
-                                            DateTimeRange(
-                                              start: DateTime(
-                                                DateTime.now().year,
-                                                DateTime.now().month,
-                                                DateTime.now().day,
-                                              ),
-                                              end: DateTime.now(),
-                                            ),
+                                          purchaseOrderController.dateSelected(
+                                            true,
                                           );
 
-                                          purchaseOrder.fetchSummary(
-                                            isPods: widget.isPods,
-                                            isSnacks: widget.isSnacks,
-                                            isLamachour: widget.isLamachour,
+                                          purchaseOrderController
+                                              .selectedDateRange(
+                                                DateTimeRange(
+                                                  start: DateTime(
+                                                    DateTime.now().year,
+                                                    DateTime.now().month,
+                                                    DateTime.now().day,
+                                                  ),
+                                                  end: DateTime.now(),
+                                                ),
+                                              );
+
+                                          purchaseOrderController.fetchSummary(
+                                            isPods: isPods,
+                                            isSnacks: isSnacks,
+                                            isLamachour: isLamachour,
                                             showAll: false,
                                           );
                                         },
                                         child: Text(
                                           'Show for today',
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyMedium!
                                               .copyWith(color: Colors.brown),
@@ -276,30 +264,29 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         ),
                                         child: Text(
                                           'Show All',
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyMedium!
                                               .copyWith(color: Colors.white),
                                         ),
-                                        onPressed: () =>
-                                            purchaseOrder.fetchSummary(
-                                              isPods: widget.isPods,
-                                              isSnacks: widget.isSnacks,
-                                              isLamachour: widget.isLamachour,
+                                        onPressed: () => purchaseOrderController
+                                            .fetchSummary(
+                                              isPods: isPods,
+                                              isSnacks: isSnacks,
+                                              isLamachour: isLamachour,
                                               showAll: true,
                                             ),
                                       ),
                                       IconButton(
-                                        onPressed: show,
+                                        onPressed: () => show(context),
                                         icon: Icon(CupertinoIcons.calendar),
                                       ),
                                       IconButton(
-                                        onPressed: () =>
-                                            purchaseOrder.fetchSummary(
-                                              isPods: widget.isPods,
-                                              isSnacks: widget.isSnacks,
-                                              isLamachour: widget.isLamachour,
+                                        onPressed: () => purchaseOrderController
+                                            .fetchSummary(
+                                              isPods: isPods,
+                                              isSnacks: isSnacks,
+                                              isLamachour: isLamachour,
                                             ),
                                         icon: Icon(CupertinoIcons.refresh),
                                       ),
@@ -316,21 +303,21 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             () => Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                purchaseOrder.dateSelected.value
+                                purchaseOrderController.dateSelected.value
                                     ? Expanded(
                                         child: Text(
-                                          (purchaseOrder
+                                          (purchaseOrderController
                                                   .selectedDateRange
                                                   .value
                                                   .start
                                                   .isAtSameMomentAs(
-                                                    purchaseOrder
+                                                    purchaseOrderController
                                                         .selectedDateRange
                                                         .value
                                                         .end,
                                                   ))
-                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)}'
-                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrder.selectedDateRange.value.end)}',
+                                              ? 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrderController.selectedDateRange.value.start)}'
+                                              : 'Summary for ${DateFormat.yMMMMd('en_US').format(purchaseOrderController.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(purchaseOrderController.selectedDateRange.value.end)}',
                                           style: TextStyle(fontSize: 18),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -351,8 +338,8 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             spacing: 20,
                             runSpacing: 20,
                             children: [
-                              if (widget.dealer == null)
-                                purchaseOrder.loading.value
+                              if (dealer == null)
+                                purchaseOrderController.loading.value
                                     ? ReportHeaderTileShimmer()
                                     : Card(
                                         margin: EdgeInsets.zero,
@@ -367,7 +354,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                             children: [
                                               Text('Day(s)'),
                                               Text(
-                                                "${purchaseOrder.selectedDateRange.value.end.difference(purchaseOrder.selectedDateRange.value.start).inDays}",
+                                                "${purchaseOrderController.selectedDateRange.value.end.difference(purchaseOrderController.selectedDateRange.value.start).inDays}",
                                                 style: TextStyle(
                                                   fontSize: 20,
                                                   fontWeight: FontWeight.w500,
@@ -377,7 +364,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           ),
                                         ),
                                       ),
-                              purchaseOrder.loading.value
+                              purchaseOrderController.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
                                       margin: EdgeInsets.zero,
@@ -392,7 +379,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           children: [
                                             Text('Net Purchase'),
                                             Text(
-                                              'Rs. ${purchaseOrder.netOut.toStringAsFixed(2)}',
+                                              'Rs. ${purchaseOrderController.netOut.toStringAsFixed(2)}',
                                               style: TextStyle(
                                                 fontSize: 20,
                                                 fontWeight: FontWeight.w500,
@@ -402,7 +389,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         ),
                                       ),
                                     ),
-                              purchaseOrder.loading.value
+                              purchaseOrderController.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
                                       margin: EdgeInsets.zero,
@@ -417,7 +404,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           children: [
                                             Text('Total Items Bought'),
                                             Text(
-                                              '${purchaseOrder.totalItems.toString()} (${purchaseOrder.totalQuantity.toString()})',
+                                              '${purchaseOrderController.totalItems.toString()} (${purchaseOrderController.totalQuantity.toString()})',
 
                                               style: TextStyle(
                                                 fontSize: 20,
@@ -428,7 +415,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                         ),
                                       ),
                                     ),
-                              purchaseOrder.loading.value
+                              purchaseOrderController.loading.value
                                   ? ReportHeaderTileShimmer()
                                   : Card(
                                       margin: EdgeInsets.zero,
@@ -443,7 +430,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                           children: [
                                             Text('Total Purchase Count'),
                                             Text(
-                                              purchaseOrder
+                                              purchaseOrderController
                                                   .filteredPurchaseOrders
                                                   .length
                                                   .toString(),
@@ -474,35 +461,33 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                             ),
 
                             // vendor chips
-                            if (!widget.isLamachour &&
-                                !widget.isPods &&
-                                widget.dealer == null)
+                            if (!isLamachour && !isPods && dealer == null)
                               Wrap(
                                 spacing: 10,
                                 runSpacing: 5,
                                 children: [
-                                  for (var vendor in purchaseOrder.vendorList)
+                                  for (var vendor
+                                      in purchaseOrderController.vendorList)
                                     Obx(
-                                      () => purchaseOrder.loading.value
+                                      () =>
+                                          purchaseOrderController.loading.value
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
                                               label: Text(
                                                 vendor,
-                                                style: CustomThemeData
-                                                    .appThemeData
-                                                    .textTheme
-                                                    .bodyLarge,
+                                                style: customThemeData(
+                                                  context,
+                                                ).textTheme.bodyLarge,
                                               ),
                                               selected:
                                                   vendor ==
-                                                  purchaseOrder
+                                                  purchaseOrderController
                                                       .selectedVendor
                                                       .value,
                                               onSelected: (v) {
-                                                purchaseOrder.selectedVendor(
-                                                  vendor,
-                                                );
-                                                purchaseOrder
+                                                purchaseOrderController
+                                                    .selectedVendor(vendor);
+                                                purchaseOrderController
                                                     .filterPurchaseOrderList(
                                                       add: v,
                                                     );
@@ -513,7 +498,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                               ),
 
                             // purchase list
-                            purchaseOrder.loading.value
+                            purchaseOrderController.loading.value
                                 ? ListView.separated(
                                     physics: NeverScrollableScrollPhysics(),
                                     padding: EdgeInsets.only(bottom: 20),
@@ -533,7 +518,7 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                 : ListView.separated(
                                     physics: NeverScrollableScrollPhysics(),
                                     padding: EdgeInsets.only(bottom: 20),
-                                    itemCount: purchaseOrder
+                                    itemCount: purchaseOrderController
                                         .filteredPurchaseOrders
                                         .length,
                                     shrinkWrap: true,
@@ -541,16 +526,14 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                       return ListTile(
                                         onTap: () => Get.to(
                                           () => screen_purchase_order.PurchaseOrder(
-                                            purchaseOrder: purchaseOrder
+                                            purchaseOrder: purchaseOrderController
                                                 .filteredPurchaseOrders[index],
-                                            isLamachour: widget.isLamachour,
+                                            isLamachour: isLamachour,
                                           ),
                                         ),
-                                        leading:
-                                            (widget.isLamachour ||
-                                                widget.isPods)
+                                        leading: (isLamachour || isPods)
                                             ? null
-                                            : (purchaseOrder
+                                            : (purchaseOrderController
                                                   .filteredPurchaseOrders[index]
                                                   .paid)
                                             ? Icon(
@@ -562,13 +545,13 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                                 color: Colors.red,
                                               ),
                                         title: Text(
-                                          'Bill number: ${purchaseOrder.filteredPurchaseOrders[index].billNumber}',
+                                          'Bill number: ${purchaseOrderController.filteredPurchaseOrders[index].billNumber}',
                                           style: TextStyle(fontSize: 18),
                                         ),
                                         trailing: Text(
-                                          (widget.isLamachour || widget.isPods)
-                                              ? "Supply date\n${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
-                                              : "Invoice date: ${purchaseOrder.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrder.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
+                                          (isLamachour || isPods)
+                                              ? "Supply date\n${purchaseOrderController.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}"
+                                              : "Invoice date: ${purchaseOrderController.filteredPurchaseOrders[index].createdAt.toString().split(' ')[0]}\nDue date: ${purchaseOrderController.filteredPurchaseOrders[index].paymentDate.toString().split(' ')[0]}",
                                           style: TextStyle(
                                             // fontSize: 16,
                                             fontWeight: FontWeight.normal,
@@ -579,17 +562,17 @@ class _PurchaseOrderReportState extends State<PurchaseOrderReport> {
                                               CrossAxisAlignment.start,
                                           spacing: 10,
                                           children: [
-                                            if (!widget.isLamachour)
+                                            if (!isLamachour)
                                               Text(
-                                                purchaseOrder
+                                                purchaseOrderController
                                                     .filteredPurchaseOrders[index]
                                                     .dealer,
                                               ),
                                             Text(
-                                              '${purchaseOrder.filteredPurchaseOrders[index].items.length} item(s)',
+                                              '${purchaseOrderController.filteredPurchaseOrders[index].items.length} item(s)',
                                             ),
                                             Text(
-                                              'Net Total: Rs ${purchaseOrder.filteredPurchaseOrders[index].netTotal}/-',
+                                              'Net Total: Rs ${purchaseOrderController.filteredPurchaseOrders[index].netTotal}/-',
                                             ),
                                           ],
                                         ),

@@ -4,34 +4,23 @@ import 'package:get/get.dart';
 import '../controllers/loyalty.dart' as controller_loyalty;
 import '../models/loyalty.dart' as model_loyalty;
 
-class Loyalty extends StatefulWidget {
-  const Loyalty({super.key, this.customer});
+class Loyalty extends StatelessWidget {
+  Loyalty({super.key, this.customer});
 
   final model_loyalty.Loyalty? customer;
 
-  @override
-  State<Loyalty> createState() => _LoyaltyState();
-}
-
-class _LoyaltyState extends State<Loyalty> {
-  controller_loyalty.Loyalty loyalty = Get.find<controller_loyalty.Loyalty>();
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    if (widget.customer != null) {
-      loyalty.name.value.text = widget.customer!.name;
-      loyalty.phone.value.text = widget.customer!.phone;
-    }
-  }
+  final controller_loyalty.Loyalty loyalty = Get.find<controller_loyalty.Loyalty>();
 
   @override
   Widget build(BuildContext context) {
+    if (customer != null) {
+      loyalty.name.value.text = customer!.name;
+      loyalty.phone.value.text = customer!.phone;
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.customer != null ? 'Update Customer' : 'Add New Customer',
+          customer != null ? 'Update Customer' : 'Add New Customer',
         ),
         centerTitle: true,
       ),
@@ -115,8 +104,8 @@ class _LoyaltyState extends State<Loyalty> {
                               onPressed: () async {
                                 await loyalty
                                     .addCustomer(
-                                      update: widget.customer != null,
-                                      customer: widget.customer,
+                                      update: customer != null,
+                                      customer: customer,
                                     )
                                     .then((response) {
                                       ScaffoldMessenger.of(
@@ -124,7 +113,7 @@ class _LoyaltyState extends State<Loyalty> {
                                       ).showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            (widget.customer != null)
+                                            (customer != null)
                                                 ? 'Customer detail updated!'
                                                 : 'Yay! Loyalty added!',
                                           ),
@@ -145,7 +134,7 @@ class _LoyaltyState extends State<Loyalty> {
                                     });
                               },
                               child: Text(
-                                (widget.customer == null) ? 'Add' : 'Update',
+                                (customer == null) ? 'Add' : 'Update',
                                 style: TextStyle(fontSize: 18),
                               ),
                             ),

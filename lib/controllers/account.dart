@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../models/user_role.dart';
+
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
+import '../models/user_role.dart';
 import '../view/home.dart';
 
 class Account extends GetxController {
@@ -34,18 +35,15 @@ class Account extends GetxController {
     PackageInfo.fromPlatform().then((value) {
       myPackageData(value.data);
     });
+
     processing(false);
   }
 
   // check previous session
-  checkSession({required bool isDesktop}) async {
+  checkSession() async {
     await Future.delayed(const Duration(seconds: 1));
 
     final Session? session = sb.supabase.client.auth.currentSession;
-
-    debugPrint('>> is Desktop: $isDesktop');
-
-    isMobile(!isDesktop);
 
     if (session == null) {
       // reset user roles

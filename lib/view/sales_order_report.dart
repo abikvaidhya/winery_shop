@@ -4,17 +4,18 @@ import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:winery_shop/controllers/account.dart';
 import 'package:winery_shop/misc/custom_theme_data.dart';
+
 import '../controllers/cart.dart';
+import '../controllers/sales_order.dart' as sales_order_controller;
 import '../misc/enums.dart';
-import '../view/components/loading_animations.dart';
-import '../view/credit.dart';
+import '../misc/time_conversion.dart';
 import '../models/chart_data.dart';
 import '../models/sales_order.dart';
-import '../controllers/sales_order.dart' as sales_order_controller;
-import '../misc/time_conversion.dart';
+import '../view/components/loading_animations.dart';
+import '../view/credit.dart';
 
-class SalesOrderReport extends StatefulWidget {
-  const SalesOrderReport({
+class SalesOrderReport extends StatelessWidget {
+  SalesOrderReport({
     super.key,
     this.isPods = false,
     this.isSnacks = false,
@@ -23,32 +24,52 @@ class SalesOrderReport extends StatefulWidget {
 
   final bool isPods, isSnacks, isCredit;
 
-  @override
-  State<SalesOrderReport> createState() => _SalesOrderReportState();
-}
-
-class _SalesOrderReportState extends State<SalesOrderReport> {
-  sales_order_controller.SalesOrder salesOrder = Get.put(
+  final sales_order_controller.SalesOrder salesOrderController = Get.put(
     sales_order_controller.SalesOrder(),
   );
-  Cart cart = Get.find<Cart>();
-  Account account = Get.find<Account>();
 
-  // Inventory inventory = Get.find<Inventory>();
+  final Cart cartController = Get.find<Cart>();
+
+  final Account accountController = Get.find<Account>();
 
   @override
-  initState() {
-    super.initState();
-    salesOrder.dateSelected(false);
-    salesOrder.fetchSummary(
-      isPods: widget.isPods,
-      isSnacks: widget.isSnacks,
-      isCredit: widget.isCredit,
+  Widget build(BuildContext context) {
+    salesOrderController.dateSelected(false);
+    salesOrderController.fetchSummary(
+      isPods: isPods,
+      isSnacks: isSnacks,
+      isCredit: isCredit,
+    );
+
+    return Scaffold(
+      appBar: (accountController.isMobile.value)
+          ? AppBar(
+              title: Text(
+                'SALES ORDER',
+                style: customThemeData(context).textTheme.labelMedium!.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: CupertinoColors.white,
+                ),
+              ),
+            )
+          : null,
+      floatingActionButton: (accountController.isMobile.value)
+          ? IconButton(
+              onPressed: () => salesOrderController.fetchSummary(
+                isPods: isPods,
+                isSnacks: isSnacks,
+                isCredit: isCredit,
+              ),
+
+              icon: Icon(CupertinoIcons.refresh),
+            )
+          : null,
+      body: summaryView(context),
     );
   }
 
   // calendar
-  show() async {
+  show(BuildContext context) async {
     await showDateRangePicker(
           context: context,
           firstDate: DateTime(2025, 9, 25),
@@ -70,15 +91,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
         )
         .then((result) {
           if (result != null) {
-            salesOrder.dateSelected(true);
+            salesOrderController.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.difference(result.end).inDays}',
             );
-            salesOrder.selectedDateRange.value = result;
-            salesOrder.fetchSummary(
-              isPods: widget.isPods,
-              isSnacks: widget.isSnacks,
-              isCredit: widget.isCredit,
+            salesOrderController.selectedDateRange.value = result;
+            salesOrderController.fetchSummary(
+              isPods: isPods,
+              isSnacks: isSnacks,
+              isCredit: isCredit,
             );
           }
         })
@@ -87,44 +108,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
         });
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-    Get.delete<sales_order_controller.SalesOrder>();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: (account.isMobile.value)
-          ? AppBar(
-              title: Text(
-                'SALES ORDER',
-                style: CustomThemeData.appThemeData.textTheme.labelMedium!
-                    .copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: CupertinoColors.white,
-                    ),
-              ),
-            )
-          : null,
-      floatingActionButton: (account.isMobile.value)
-          ? IconButton(
-              onPressed: () => salesOrder.fetchSummary(
-                isPods: widget.isPods,
-                isSnacks: widget.isSnacks,
-                isCredit: widget.isCredit,
-              ),
-
-              icon: Icon(CupertinoIcons.refresh),
-            )
-          : null,
-      body: summaryView(),
-    );
-  }
-
   // summary overview
-  summaryView() {
+  summaryView(BuildContext context) {
     return Card(
       elevation: 10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -140,7 +125,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (!account.isMobile.value)
+                  if (!accountController.isMobile.value)
                     Row(
                       spacing: 10,
                       children: [
@@ -149,11 +134,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           icon: Icon(CupertinoIcons.back),
                         ),
                         Text(
-                          widget.isCredit
+                          isCredit
                               ? 'CREDIT SALES ORDERS'
-                              : 'SALES ORDERS${widget.isPods
+                              : 'SALES ORDERS${isPods
                                     ? " (PODs)"
-                                    : widget.isSnacks
+                                    : isSnacks
                                     ? " (Snacks)"
                                     : ""}',
                           style: TextStyle(
@@ -163,8 +148,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         ),
                       ],
                     ),
-                  if (!widget.isCredit)
-                    (account.isMobile.value)
+                  if (!isCredit)
+                    (accountController.isMobile.value)
                         ? Column(
                             children: [
                               Row(
@@ -179,9 +164,9 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       ),
                                     ),
                                     onPressed: () {
-                                      salesOrder.dateSelected(false);
+                                      salesOrderController.dateSelected(false);
 
-                                      salesOrder.selectedDateRange(
+                                      salesOrderController.selectedDateRange(
                                         DateTimeRange(
                                           start: DateTime(
                                             DateTime.now().year,
@@ -192,17 +177,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         ),
                                       );
 
-                                      salesOrder.fetchSummary(
-                                        isPods: widget.isPods,
-                                        isSnacks: widget.isSnacks,
-                                        isCredit: widget.isCredit,
+                                      salesOrderController.fetchSummary(
+                                        isPods: isPods,
+                                        isSnacks: isSnacks,
+                                        isCredit: isCredit,
                                         showAll: false,
                                       );
                                     },
                                     child: Text(
                                       'Show for today',
-                                      style: CustomThemeData
-                                          .appThemeData
+                                      style: customThemeData(context)
                                           .textTheme
                                           .bodyMedium!
                                           .copyWith(color: Colors.brown),
@@ -216,16 +200,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         horizontal: 30,
                                       ),
                                     ),
-                                    onPressed: () => salesOrder.fetchSummary(
-                                      isPods: widget.isPods,
-                                      isSnacks: widget.isSnacks,
-                                      isCredit: widget.isCredit,
+                                    onPressed: () => salesOrderController.fetchSummary(
+                                      isPods: isPods,
+                                      isSnacks: isSnacks,
+                                      isCredit: isCredit,
                                       showAll: true,
                                     ),
                                     child: Text(
                                       'Show All',
-                                      style: CustomThemeData
-                                          .appThemeData
+                                      style: customThemeData(context)
                                           .textTheme
                                           .bodyMedium!
                                           .copyWith(
@@ -236,7 +219,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
 
                                   IconButton(
                                     icon: Icon(CupertinoIcons.calendar),
-                                    onPressed: show,
+                                    onPressed: () => show(context),
                                   ),
                                 ],
                               ),
@@ -253,9 +236,9 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                   ),
                                 ),
                                 onPressed: () {
-                                  salesOrder.dateSelected(false);
+                                  salesOrderController.dateSelected(false);
 
-                                  salesOrder.selectedDateRange(
+                                  salesOrderController.selectedDateRange(
                                     DateTimeRange(
                                       start: DateTime(
                                         DateTime.now().year,
@@ -266,17 +249,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     ),
                                   );
 
-                                  salesOrder.fetchSummary(
-                                    isPods: widget.isPods,
-                                    isSnacks: widget.isSnacks,
-                                    isCredit: widget.isCredit,
+                                  salesOrderController.fetchSummary(
+                                    isPods: isPods,
+                                    isSnacks: isSnacks,
+                                    isCredit: isCredit,
                                     showAll: false,
                                   );
                                 },
                                 child: Text(
                                   'Show for today',
-                                  style: CustomThemeData
-                                      .appThemeData
+                                  style: customThemeData(context)
                                       .textTheme
                                       .bodyMedium!
                                       .copyWith(color: Colors.brown),
@@ -290,16 +272,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                     horizontal: 30,
                                   ),
                                 ),
-                                onPressed: () => salesOrder.fetchSummary(
-                                  isPods: widget.isPods,
-                                  isSnacks: widget.isSnacks,
-                                  isCredit: widget.isCredit,
+                                onPressed: () => salesOrderController.fetchSummary(
+                                  isPods: isPods,
+                                  isSnacks: isSnacks,
+                                  isCredit: isCredit,
                                   showAll: true,
                                 ),
                                 child: Text(
                                   'Show All',
-                                  style: CustomThemeData
-                                      .appThemeData
+                                  style: customThemeData(context)
                                       .textTheme
                                       .bodyMedium!
                                       .copyWith(color: CupertinoColors.white),
@@ -308,14 +289,14 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
 
                               IconButton(
                                 icon: Icon(CupertinoIcons.calendar),
-                                onPressed: show,
+                                onPressed: () => show(context),
                               ),
                               IconButton(
                                 onPressed: () {
-                                  salesOrder.fetchSummary(
-                                    isPods: widget.isPods,
-                                    isSnacks: widget.isSnacks,
-                                    isCredit: widget.isCredit,
+                                  salesOrderController.fetchSummary(
+                                    isPods: isPods,
+                                    isSnacks: isSnacks,
+                                    isCredit: isCredit,
                                   );
                                 },
 
@@ -327,8 +308,8 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
               ),
 
               // day wise seeker
-              if (salesOrder.selectedDateRange.value.end
-                      .difference(salesOrder.selectedDateRange.value.start)
+              if (salesOrderController.selectedDateRange.value.end
+                      .difference(salesOrderController.selectedDateRange.value.start)
                       .inDays <=
                   1)
                 Row(
@@ -339,19 +320,19 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                     IconButton(
                       icon: Icon(CupertinoIcons.back),
                       onPressed: () {
-                        salesOrder.dateSelected(true);
-                        salesOrder.selectedDateRange(
+                        salesOrderController.dateSelected(true);
+                        salesOrderController.selectedDateRange(
                           DateTimeRange(
-                            start: salesOrder.selectedDateRange.value.start
+                            start: salesOrderController.selectedDateRange.value.start
                                 .subtract(Duration(days: 1)),
-                            end: salesOrder.selectedDateRange.value.start
+                            end: salesOrderController.selectedDateRange.value.start
                                 .subtract(Duration(days: 1)),
                           ),
                         );
-                        salesOrder.fetchSummary(
-                          isPods: widget.isPods,
-                          isSnacks: widget.isSnacks,
-                          isCredit: widget.isCredit,
+                        salesOrderController.fetchSummary(
+                          isPods: isPods,
+                          isSnacks: isSnacks,
+                          isCredit: isCredit,
                           showAll: false,
                         );
                       },
@@ -360,9 +341,9 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                     // selected date
                     Text(
                       utcToNepaliString(
-                        salesOrder.selectedDateRange.value.start.toString(),
+                        salesOrderController.selectedDateRange.value.start.toString(),
                       ).split(' ')[0],
-                      style: CustomThemeData.appThemeData.textTheme.labelSmall,
+                      style: customThemeData(context).textTheme.labelSmall,
                     ),
 
                     // next date
@@ -370,7 +351,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                       icon: Icon(
                         CupertinoIcons.forward,
                         color:
-                            salesOrder.selectedDateRange.value.end.isBefore(
+                            salesOrderController.selectedDateRange.value.end.isBefore(
                               DateTime(
                                 DateTime.now().year,
                                 DateTime.now().month,
@@ -381,27 +362,27 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             : Colors.grey,
                       ),
                       onPressed: () {
-                        if (salesOrder.selectedDateRange.value.end.isBefore(
+                        if (salesOrderController.selectedDateRange.value.end.isBefore(
                           DateTime(
                             DateTime.now().year,
                             DateTime.now().month,
                             DateTime.now().day,
                           ),
                         )) {
-                          salesOrder.dateSelected(true);
-                          salesOrder.selectedDateRange(
+                          salesOrderController.dateSelected(true);
+                          salesOrderController.selectedDateRange(
                             DateTimeRange(
-                              start: salesOrder.selectedDateRange.value.start
+                              start: salesOrderController.selectedDateRange.value.start
                                   .add(Duration(days: 1)),
-                              end: salesOrder.selectedDateRange.value.start.add(
+                              end: salesOrderController.selectedDateRange.value.start.add(
                                 Duration(days: 1),
                               ),
                             ),
                           );
-                          salesOrder.fetchSummary(
-                            isPods: widget.isPods,
-                            isSnacks: widget.isSnacks,
-                            isCredit: widget.isCredit,
+                          salesOrderController.fetchSummary(
+                            isPods: isPods,
+                            isSnacks: isSnacks,
+                            isCredit: isCredit,
                             showAll: false,
                           );
                         }
@@ -416,14 +397,14 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 runSpacing: 20,
                 spacing: 20,
                 children: [
-                  if (!widget.isCredit &&
-                      salesOrder.selectedDateRange.value.end
+                  if (!isCredit &&
+                      salesOrderController.selectedDateRange.value.end
                               .difference(
-                                salesOrder.selectedDateRange.value.start,
+                                salesOrderController.selectedDateRange.value.start,
                               )
                               .inDays >=
                           1)
-                    (salesOrder.loading.value)
+                    (salesOrderController.loading.value)
                         ? ReportHeaderTileShimmer()
                         : Card(
                             margin: EdgeInsets.zero,
@@ -437,17 +418,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                 children: [
                                   Text('DAY(S)'),
                                   Text(
-                                    "${salesOrder.selectedDateRange.value.end.difference(salesOrder.selectedDateRange.value.start).inDays}",
-                                    style: CustomThemeData
-                                        .appThemeData
-                                        .textTheme
-                                        .labelLarge,
+                                    "${salesOrderController.selectedDateRange.value.end.difference(salesOrderController.selectedDateRange.value.start).inDays}",
+                                    style: customThemeData(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                 ],
                               ),
                             ),
                           ),
-                  (salesOrder.loading.value)
+                  (salesOrderController.loading.value)
                       ? ReportHeaderTileShimmer()
                       : Card(
                           margin: EdgeInsets.zero,
@@ -460,22 +440,19 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               spacing: 10,
                               children: [
                                 Text(
-                                  (widget.isCredit)
-                                      ? 'GROSS CREDIT'
-                                      : 'GROSS SALES',
+                                  (isCredit) ? 'GROSS CREDIT' : 'GROSS SALES',
                                 ),
                                 Text(
-                                  'Rs. ${salesOrder.grossSales.toStringAsFixed(2)}',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .labelLarge,
+                                  'Rs. ${salesOrderController.grossSales.toStringAsFixed(2)}',
+                                  style: customThemeData(
+                                    context,
+                                  ).textTheme.labelLarge,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                  (salesOrder.loading.value)
+                  (salesOrderController.loading.value)
                       ? ReportHeaderTileShimmer()
                       : Card(
                           margin: EdgeInsets.zero,
@@ -487,23 +464,18 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               spacing: 10,
                               children: [
+                                Text((isCredit) ? 'NET CREDIT' : 'NET SALES'),
                                 Text(
-                                  (widget.isCredit)
-                                      ? 'NET CREDIT'
-                                      : 'NET SALES',
-                                ),
-                                Text(
-                                  'Rs. ${salesOrder.netSales.toStringAsFixed(2)}',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .labelLarge,
+                                  'Rs. ${salesOrderController.netSales.toStringAsFixed(2)}',
+                                  style: customThemeData(
+                                    context,
+                                  ).textTheme.labelLarge,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                  (salesOrder.loading.value)
+                  (salesOrderController.loading.value)
                       ? ReportHeaderTileShimmer()
                       : Card(
                           margin: EdgeInsets.zero,
@@ -517,17 +489,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               children: [
                                 Text('PROFIT'),
                                 Text(
-                                  'Rs. ${salesOrder.netProfit.toStringAsFixed(2)}',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .labelLarge,
+                                  'Rs. ${salesOrderController.netProfit.toStringAsFixed(2)}',
+                                  style: customThemeData(
+                                    context,
+                                  ).textTheme.labelLarge,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                  (salesOrder.loading.value)
+                  (salesOrderController.loading.value)
                       ? ReportHeaderTileShimmer()
                       : Card(
                           margin: EdgeInsets.zero,
@@ -541,17 +512,16 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               children: [
                                 Text('ITEMS SOLD'),
                                 Text(
-                                  '${salesOrder.totalItems.toString()} (${salesOrder.totalQuantity.toString()})',
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .labelLarge,
+                                  '${salesOrderController.totalItems.toString()} (${salesOrderController.totalQuantity.toString()})',
+                                  style: customThemeData(
+                                    context,
+                                  ).textTheme.labelLarge,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                  (salesOrder.loading.value)
+                  (salesOrderController.loading.value)
                       ? ReportHeaderTileShimmer()
                       : Card(
                           margin: EdgeInsets.zero,
@@ -564,17 +534,14 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               spacing: 10,
                               children: [
                                 Text(
-                                  (widget.isCredit)
-                                      ? 'TOTAL CREDIT'
-                                      : 'TOTAL SALES',
+                                  (isCredit) ? 'TOTAL CREDIT' : 'TOTAL SALES',
                                 ),
                                 Text(
-                                  salesOrder.filteredSalesOrders.length
+                                  salesOrderController.filteredSalesOrders.length
                                       .toString(),
-                                  style: CustomThemeData
-                                      .appThemeData
-                                      .textTheme
-                                      .labelLarge,
+                                  style: customThemeData(
+                                    context,
+                                  ).textTheme.labelLarge,
                                 ),
                               ],
                             ),
@@ -583,7 +550,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                 ],
               ),
 
-              if (!account.isMobile.value)
+              if (!accountController.isMobile.value)
                 Expanded(
                   child: PageView(
                     children: [
@@ -592,64 +559,63 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Divider(endIndent: 10, indent: 10),
-                          (!widget.isCredit)
+                          (!isCredit)
                               ? Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     // remarks chips
-                                    (salesOrder.loading.value)
+                                    (salesOrderController.loading.value)
                                         ? ReportChipsShimmer()
                                         : Wrap(
                                             spacing: 10,
                                             runSpacing: 5,
                                             children: [
                                               for (var r
-                                                  in salesOrder.paymentTypeList)
+                                                  in salesOrderController.paymentTypeList)
                                                 Obx(
                                                   () => ChoiceChip(
                                                     label: Text(
                                                       r,
-                                                      style: CustomThemeData
-                                                          .appThemeData
-                                                          .textTheme
-                                                          .bodySmall,
+                                                      style: customThemeData(
+                                                        context,
+                                                      ).textTheme.bodySmall,
                                                     ),
                                                     selected:
-                                                        salesOrder
+                                                        salesOrderController
                                                             .selectedPayment
                                                             .value ==
                                                         getRemark(r),
                                                     onSelected: (v) {
-                                                      if (salesOrder
+                                                      if (salesOrderController
                                                               .selectedPayment
                                                               .value ==
                                                           null) {
-                                                        salesOrder
+                                                        salesOrderController
                                                                 .selectedPayment =
                                                             (getRemark(r)).obs;
-                                                      } else if (salesOrder
+                                                      } else if (salesOrderController
                                                               .selectedPayment
                                                               .value !=
                                                           getRemark(r)) {
-                                                        salesOrder
+                                                        salesOrderController
                                                             .selectedPayment
                                                             .value = getRemark(
                                                           r,
                                                         );
                                                       } else {
-                                                        salesOrder
+                                                        salesOrderController
                                                                 .selectedPayment =
                                                             null.obs;
                                                       }
 
-                                                      salesOrder
+                                                      salesOrderController
                                                           .filterSalesOrders(
                                                             remove: !v,
                                                           );
 
                                                       debugPrint(
-                                                        '>> filtered list count: ${salesOrder.filteredSalesOrders.length}',
+                                                        '>> filtered list count: ${salesOrderController.filteredSalesOrders.length}',
                                                       );
                                                     },
                                                   ),
@@ -663,119 +629,116 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                         spacing: 10,
                                         runSpacing: 5,
                                         children: [
-                                          (salesOrder.loading.value)
+                                          (salesOrderController.loading.value)
                                               ? ReportChipsShimmer()
                                               : ChoiceChip(
                                                   label: Text(
                                                     Type.store.name,
-                                                    style: CustomThemeData
-                                                        .appThemeData
-                                                        .textTheme
-                                                        .bodyMedium,
+                                                    style: customThemeData(
+                                                      context,
+                                                    ).textTheme.bodyMedium,
                                                   ),
                                                   selected:
-                                                      salesOrder
+                                                      salesOrderController
                                                           .selectedType
                                                           .value ==
                                                       Type.store,
                                                   onSelected: (v) {
-                                                    if (salesOrder
+                                                    if (salesOrderController
                                                             .selectedType
                                                             .value ==
                                                         null) {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           Type.store.obs;
-                                                    } else if (salesOrder
+                                                    } else if (salesOrderController
                                                             .selectedType
                                                             .value !=
                                                         Type.store) {
-                                                      salesOrder
+                                                      salesOrderController
                                                               .selectedType
                                                               .value =
                                                           Type.store;
                                                     } else {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           null.obs;
                                                     }
 
-                                                    salesOrder
+                                                    salesOrderController
                                                         .filterSalesOrders();
                                                   },
                                                 ),
 
-                                          (salesOrder.loading.value)
+                                          (salesOrderController.loading.value)
                                               ? ReportChipsShimmer()
                                               : ChoiceChip(
                                                   label: Text(
                                                     Type.lc.name,
-                                                    style: CustomThemeData
-                                                        .appThemeData
-                                                        .textTheme
-                                                        .bodyMedium,
+                                                    style: customThemeData(
+                                                      context,
+                                                    ).textTheme.bodyMedium,
                                                   ),
                                                   selected:
-                                                      salesOrder
+                                                      salesOrderController
                                                           .selectedType
                                                           .value ==
                                                       Type.lc,
                                                   onSelected: (v) {
-                                                    if (salesOrder
+                                                    if (salesOrderController
                                                             .selectedType
                                                             .value ==
                                                         null) {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           Type.lc.obs;
-                                                    } else if (salesOrder
+                                                    } else if (salesOrderController
                                                             .selectedType
                                                             .value !=
                                                         Type.lc) {
-                                                      salesOrder
+                                                      salesOrderController
                                                               .selectedType
                                                               .value =
                                                           Type.lc;
                                                     } else {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           null.obs;
                                                     }
-                                                    salesOrder
+                                                    salesOrderController
                                                         .filterSalesOrders();
                                                   },
                                                 ),
-                                          (salesOrder.loading.value)
+                                          (salesOrderController.loading.value)
                                               ? ReportChipsShimmer()
                                               : ChoiceChip(
                                                   label: Text(
                                                     Type.delivery.name,
-                                                    style: CustomThemeData
-                                                        .appThemeData
-                                                        .textTheme
-                                                        .bodyMedium,
+                                                    style: customThemeData(
+                                                      context,
+                                                    ).textTheme.bodyMedium,
                                                   ),
                                                   selected:
-                                                      salesOrder
+                                                      salesOrderController
                                                           .selectedType
                                                           .value ==
                                                       Type.delivery,
                                                   onSelected: (v) {
-                                                    if (salesOrder
+                                                    if (salesOrderController
                                                             .selectedType
                                                             .value ==
                                                         null) {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           Type.delivery.obs;
-                                                    } else if (salesOrder
+                                                    } else if (salesOrderController
                                                             .selectedType
                                                             .value !=
                                                         Type.delivery) {
-                                                      salesOrder
+                                                      salesOrderController
                                                               .selectedType
                                                               .value =
                                                           Type.delivery;
                                                     } else {
-                                                      salesOrder.selectedType =
+                                                      salesOrderController.selectedType =
                                                           null.obs;
                                                     }
-                                                    salesOrder
+                                                    salesOrderController
                                                         .filterSalesOrders();
                                                   },
                                                 ),
@@ -789,68 +752,66 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                   () => Wrap(
                                     spacing: 10,
                                     children: [
-                                      (salesOrder.loading.value)
+                                      (salesOrderController.loading.value)
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
                                               label: Text(
                                                 'Cleared',
-                                                style: CustomThemeData
-                                                    .appThemeData
-                                                    .textTheme
-                                                    .bodyMedium,
+                                                style: customThemeData(
+                                                  context,
+                                                ).textTheme.bodyMedium,
                                               ),
                                               selected:
-                                                  salesOrder
+                                                  salesOrderController
                                                           .selectedCredit
                                                           .value !=
                                                       null &&
-                                                  salesOrder
+                                                  salesOrderController
                                                           .selectedCredit
                                                           .value ==
                                                       Credits.paid,
                                               onSelected: (v) {
                                                 if (v) {
-                                                  salesOrder.selectedCredit =
+                                                  salesOrderController.selectedCredit =
                                                       Credits.paid.obs;
                                                 } else {
-                                                  salesOrder.selectedCredit =
+                                                  salesOrderController.selectedCredit =
                                                       null.obs;
                                                 }
 
-                                                salesOrder.filterSalesOrders(
+                                                salesOrderController.filterSalesOrders(
                                                   remove: !v,
                                                   isCredit: true,
                                                 );
                                               },
                                             ),
-                                      (salesOrder.loading.value)
+                                      (salesOrderController.loading.value)
                                           ? ReportChipsShimmer()
                                           : ChoiceChip(
                                               label: Text(
                                                 'Pending',
-                                                style: CustomThemeData
-                                                    .appThemeData
-                                                    .textTheme
-                                                    .bodyMedium,
+                                                style: customThemeData(
+                                                  context,
+                                                ).textTheme.bodyMedium,
                                               ),
                                               selected:
-                                                  salesOrder
+                                                  salesOrderController
                                                           .selectedCredit
                                                           .value !=
                                                       null &&
-                                                  salesOrder
+                                                  salesOrderController
                                                           .selectedCredit
                                                           .value ==
                                                       Credits.pending,
                                               onSelected: (v) {
                                                 if (v) {
-                                                  salesOrder.selectedCredit =
+                                                  salesOrderController.selectedCredit =
                                                       Credits.pending.obs;
                                                 } else {
-                                                  salesOrder.selectedCredit =
+                                                  salesOrderController.selectedCredit =
                                                       null.obs;
                                                 }
-                                                salesOrder.filterSalesOrders(
+                                                salesOrderController.filterSalesOrders(
                                                   remove: !v,
                                                   isCredit: true,
                                                 );
@@ -862,16 +823,14 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
 
                           // report title
                           Text(
-                            (widget.isCredit)
-                                ? 'Credit Sales Orders'
-                                : 'Sales Orders',
+                            (isCredit) ? 'Credit Sales Orders' : 'Sales Orders',
                             style: TextStyle(fontSize: 18),
                           ),
 
                           // sales order list
                           Expanded(
                             child: Obx(
-                              () => (salesOrder.loading.value)
+                              () => (salesOrderController.loading.value)
                                   ? ListView.separated(
                                       physics: NeverScrollableScrollPhysics(),
                                       shrinkWrap: true,
@@ -894,25 +853,25 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                       child: ListView.separated(
                                         physics: NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
-                                        itemCount: salesOrder
+                                        itemCount: salesOrderController
                                             .filteredSalesOrders
                                             .length,
                                         itemBuilder: (BuildContext context, int orderIndex) {
                                           SalesOrder
-                                          salesOrderRecord = salesOrder
+                                          salesOrderRecord = salesOrderController
                                               .filteredSalesOrders[orderIndex];
                                           return ListTile(
                                             minTileHeight: 40,
                                             onTap: () {
-                                              if (widget.isCredit) {
-                                                salesOrder.payment(
+                                              if (isCredit) {
+                                                salesOrderController.payment(
                                                   getRemark(
                                                     salesOrderRecord.remarks,
                                                   ),
                                                 );
-                                                if (salesOrder.payment.value ==
+                                                if (salesOrderController.payment.value ==
                                                     Remarks.others) {
-                                                  salesOrder
+                                                  salesOrderController
                                                           .remarksController
                                                           .value
                                                           .text =
@@ -924,15 +883,15 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                         salesOrderRecord,
                                                   ),
                                                 )!.whenComplete(() {
-                                                  salesOrder.fetchSummary(
-                                                    isPods: widget.isPods,
-                                                    isSnacks: widget.isSnacks,
-                                                    isCredit: widget.isCredit,
+                                                  salesOrderController.fetchSummary(
+                                                    isPods: isPods,
+                                                    isSnacks: isSnacks,
+                                                    isCredit: isCredit,
                                                   );
                                                 });
                                               }
                                             },
-                                            leading: (widget.isCredit)
+                                            leading: (isCredit)
                                                 ? Icon(
                                                     (salesOrderRecord.paid)
                                                         ? Icons.done
@@ -940,7 +899,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                   )
                                                 : null,
                                             title: Text(
-                                              widget.isCredit
+                                              isCredit
                                                   ? 'Order number : ${salesOrderRecord.id} || ${salesOrderRecord.customerDetail}'
                                                   : 'Order number : ${salesOrderRecord.id}',
                                             ),
@@ -954,7 +913,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                 ),
 
                                                 ListView.builder(
-                                                  itemCount: salesOrder
+                                                  itemCount: salesOrderController
                                                       .filteredSalesOrders[orderIndex]
                                                       .products
                                                       .keys
@@ -972,7 +931,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                                                         );
                                                       },
                                                 ),
-                                                if (!widget.isCredit)
+                                                if (!isCredit)
                                                   Text(
                                                     'Remarks : ${salesOrderRecord.remarks}',
                                                   ),
@@ -1006,7 +965,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                           ),
                         ],
                       ),
-                      if (!account.isMobile.value) graphView(),
+                      if (!accountController.isMobile.value) graphView(context),
                     ],
                   ),
                 ),
@@ -1020,7 +979,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
   }
 
   // graph overview
-  graphView() {
+  graphView(BuildContext context) {
     return Column(
       children: [
         Expanded(
@@ -1039,7 +998,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
             ],
             series: <CircularSeries<ChartData, String>>[
               PieSeries<ChartData, String>(
-                dataSource: salesOrder.salesOrderItemChartData,
+                dataSource: salesOrderController.salesOrderItemChartData,
                 dataLabelSettings: DataLabelSettings(
                   isVisible: true,
                   useSeriesColor: true,
@@ -1061,8 +1020,9 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
             ],
             title: ChartTitle(
               text: 'ITEMS SUMMARY',
-              textStyle: CustomThemeData.appThemeData.textTheme.labelMedium!
-                  .copyWith(fontWeight: FontWeight.w500),
+              textStyle: customThemeData(
+                context,
+              ).textTheme.labelMedium!.copyWith(fontWeight: FontWeight.w500),
             ),
             legend: Legend(
               isVisible: true,
@@ -1080,8 +1040,7 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                               Text('${index + 1}.'),
                               Text(
                                 point.x.toString(),
-                                style: CustomThemeData
-                                    .appThemeData
+                                style: customThemeData(context)
                                     .textTheme
                                     .bodyMedium!
                                     .copyWith(fontWeight: FontWeight.w500),
@@ -1092,11 +1051,11 @@ class _SalesOrderReportState extends State<SalesOrderReport> {
                             spacing: 5,
                             children: [
                               Text(
-                                '${salesOrder.salesOrderItemChartData[salesOrder.salesOrderItemChartData.indexWhere((e) => e.name == name)].rate} x',
+                                '${salesOrderController.salesOrderItemChartData[salesOrderController.salesOrderItemChartData.indexWhere((e) => e.name == name)].rate} x',
                               ),
                               Text(point.y.toString()),
                               Text(
-                                ': ${salesOrder.salesOrderItemChartData[salesOrder.salesOrderItemChartData.indexWhere((e) => e.name == name)].price}/-',
+                                ': ${salesOrderController.salesOrderItemChartData[salesOrderController.salesOrderItemChartData.indexWhere((e) => e.name == name)].price}/-',
                               ),
                             ],
                           ),

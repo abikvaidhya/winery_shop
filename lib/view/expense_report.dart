@@ -3,30 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import '../view/components/loading_animations.dart';
+
 import '../controllers/account.dart';
 import '../controllers/expense.dart';
 import '../misc/time_conversion.dart';
+import '../view/components/loading_animations.dart';
 
-class ExpensesReport extends StatefulWidget {
-  const ExpensesReport({super.key});
+class ExpensesReport extends StatelessWidget {
+  ExpensesReport({super.key});
 
-  @override
-  State<ExpensesReport> createState() => _ExpensesReportState();
-}
+  final Expense expenseController = Get.put(Expense());
 
-class _ExpensesReportState extends State<ExpensesReport> {
-  Expense expense = Get.put(Expense());
-  Account account = Get.find<Account>();
+  final Account accountController = Get.find<Account>();
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    expense.fetchExpenseSummary();
-  }
-
-  showCalendar() async {
+  showCalendar(BuildContext context) async {
     await showDateRangePicker(
           context: context,
           firstDate: DateTime(2025, 9, 25),
@@ -36,12 +26,12 @@ class _ExpensesReportState extends State<ExpensesReport> {
         )
         .then((result) {
           if (result != null) {
-            expense.dateSelected(true);
+            expenseController.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
-            expense.selectedDateRange.value = result;
-            expense.fetchExpenseSummary();
+            expenseController.selectedDateRange.value = result;
+            expenseController.fetchExpenseSummary();
           }
         })
         .catchError((e) {
@@ -50,14 +40,9 @@ class _ExpensesReportState extends State<ExpensesReport> {
   }
 
   @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<Expense>();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    expenseController.fetchExpenseSummary();
+
     return Scaffold(
       body: Card(
         elevation: 10,
@@ -98,18 +83,19 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           spacing: 10,
                           children: [
                             GestureDetector(
-                              onTap: () =>
-                                  expense.fetchExpenseSummary(showAll: true),
+                              onTap: () => expenseController
+                                  .fetchExpenseSummary(showAll: true),
                               child: Text('Show All'),
                             ),
                             IconButton(
-                              onPressed: showCalendar,
+                              onPressed: () => showCalendar(context),
                               icon: Icon(CupertinoIcons.calendar),
                             ),
                             IconButton(
-                              onPressed: () => expense.fetchExpenseSummary(
-                                // showAll: true,
-                              ),
+                              onPressed: () =>
+                                  expenseController.fetchExpenseSummary(
+                                    // showAll: true,
+                                  ),
                               icon: Icon(CupertinoIcons.refresh),
                             ),
                           ],
@@ -124,7 +110,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                       spacing: 20,
                       children: [
                         // days count
-                        expense.loading.value
+                        expenseController.loading.value
                             ? ReportHeaderTileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -138,8 +124,8 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                     children: [
                                       Text('Day(s)'),
                                       Text(
-                                        (expense.dateSelected.value)
-                                            ? '${expense.selectedDateRange.value.duration.inDays + 1}'
+                                        (expenseController.dateSelected.value)
+                                            ? '${expenseController.selectedDateRange.value.duration.inDays + 1}'
                                             : '1',
                                         style: TextStyle(
                                           fontSize: 20,
@@ -152,7 +138,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               ),
 
                         // net expense
-                        expense.loading.value
+                        expenseController.loading.value
                             ? ReportHeaderTileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -166,7 +152,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                     children: [
                                       Text('Net Expense'),
                                       Text(
-                                        'Rs. ${expense.netOut.toStringAsFixed(2)}',
+                                        'Rs. ${expenseController.netOut.toStringAsFixed(2)}',
                                         style: TextStyle(
                                           fontSize: 20,
                                           fontWeight: FontWeight.w500,
@@ -178,7 +164,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               ),
 
                         // total payments
-                        expense.loading.value
+                        expenseController.loading.value
                             ? ReportHeaderTileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -192,7 +178,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                     children: [
                                       Text('Total Payments'),
                                       Text(
-                                        expense.totalItems.toString(),
+                                        expenseController.totalItems.toString(),
                                         style: TextStyle(
                                           fontSize: 20,
                                           fontWeight: FontWeight.w500,
@@ -204,7 +190,7 @@ class _ExpensesReportState extends State<ExpensesReport> {
                               ),
 
                         // total expense count
-                        expense.loading.value
+                        expenseController.loading.value
                             ? ReportHeaderTileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -218,7 +204,8 @@ class _ExpensesReportState extends State<ExpensesReport> {
                                     children: [
                                       Text('Total Expense Count'),
                                       Text(
-                                        expense.expenseList.length.toString(),
+                                        expenseController.expenseList.length
+                                            .toString(),
                                         style: TextStyle(
                                           fontSize: 20,
                                           fontWeight: FontWeight.w500,
@@ -236,18 +223,21 @@ class _ExpensesReportState extends State<ExpensesReport> {
                       () => Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          expense.dateSelected.value
+                          expenseController.dateSelected.value
                               ? Expanded(
                                   child: Text(
-                                    (expense.selectedDateRange.value.start
+                                    (expenseController
+                                            .selectedDateRange
+                                            .value
+                                            .start
                                             .isAtSameMomentAs(
-                                              expense
+                                              expenseController
                                                   .selectedDateRange
                                                   .value
                                                   .end,
                                             ))
-                                        ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)}'
-                                        : 'Summary for ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expense.selectedDateRange.value.end)}',
+                                        ? 'Summary for ${DateFormat.yMMMMd('en_US').format(expenseController.selectedDateRange.value.start)}'
+                                        : 'Summary for ${DateFormat.yMMMMd('en_US').format(expenseController.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(expenseController.selectedDateRange.value.end)}',
                                     style: TextStyle(fontSize: 18),
                                   ),
                                 )
@@ -273,22 +263,24 @@ class _ExpensesReportState extends State<ExpensesReport> {
                           Text(' Expenses', style: TextStyle(fontSize: 18)),
                           ListView.separated(
                             physics: NeverScrollableScrollPhysics(),
-                            itemCount: expense.expenseList.length,
+                            itemCount: expenseController.expenseList.length,
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context, int index) {
                               return ListTile(
                                 title: Text(
-                                  'Dealer: ${expense.expenseList[index].dealer}',
+                                  'Dealer: ${expenseController.expenseList[index].dealer}',
                                 ),
                                 trailing: Text(
                                   textAlign: TextAlign.center,
                                   full24To12(
-                                    expense.expenseList[index].createdAt
+                                    expenseController
+                                        .expenseList[index]
+                                        .createdAt
                                         .toString(),
                                   ).replaceFirst(' ', '\n'),
                                 ),
                                 subtitle: Text(
-                                  'Bill number: ${expense.expenseList[index].billNumber}\nNet Total: Rs ${expense.expenseList[index].netTotal}/-',
+                                  'Bill number: ${expenseController.expenseList[index].billNumber}\nNet Total: Rs ${expenseController.expenseList[index].netTotal}/-',
                                 ),
                               );
                             },

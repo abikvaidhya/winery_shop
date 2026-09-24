@@ -7,25 +7,16 @@ import '../controllers/expense.dart' as controller_expense;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../view/home.dart';
 
-class Expense extends StatefulWidget {
-  const Expense({super.key});
+class Expense extends StatelessWidget {
+  Expense({super.key});
 
-  @override
-  State<Expense> createState() => _ExpenseState();
-}
-
-class _ExpenseState extends State<Expense> {
   final _formKey = GlobalKey<FormState>();
-  controller_expense.Expense expense = Get.put(controller_expense.Expense());
-  controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
-  Account account = Get.find<Account>();
 
-  @override
-  void dispose() {
-    super.dispose();
-    Get.delete<controller_expense.Expense>();
-    Get.delete<controller_dealer.Dealer>();
-  }
+  final controller_expense.Expense expenseController = Get.put(controller_expense.Expense());
+
+  final controller_dealer.Dealer dealerController = Get.put(controller_dealer.Dealer());
+
+  final Account accountController = Get.find<Account>();
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +41,7 @@ class _ExpenseState extends State<Expense> {
                     Row(
                       spacing: 10,
                       children: [
-                        if (account.isMobile.value)
+                        if (accountController.isMobile.value)
                           IconButton(
                             onPressed: Get.back,
                             icon: Icon(CupertinoIcons.back),
@@ -88,7 +79,7 @@ class _ExpenseState extends State<Expense> {
                                 ),
                                 keyboardType: TextInputType.text,
                                 textInputAction: TextInputAction.done,
-                                controller: expense.dealer.value,
+                                controller: expenseController.dealer.value,
                                 validator: (String? val) {
                                   if (val == null ||
                                       val.isEmpty ||
@@ -140,7 +131,7 @@ class _ExpenseState extends State<Expense> {
                           Expanded(
                             child: Obx(
                               () => ListView.builder(
-                                itemCount: expense.expense.items.length,
+                                itemCount: expenseController.expense.items.length,
                                 shrinkWrap: true,
                                 physics: AlwaysScrollableScrollPhysics(),
                                 itemBuilder: (BuildContext context, int index) {
@@ -148,18 +139,18 @@ class _ExpenseState extends State<Expense> {
                                     leading: IconButton(
                                       icon: Icon(Icons.delete),
                                       onPressed: () {
-                                        expense.expense.items.removeAt(index);
+                                        expenseController.expense.items.removeAt(index);
                                       },
                                     ),
                                     title: Text(
-                                      expense.expense.items[index].name,
+                                      expenseController.expense.items[index].name,
                                       style: TextStyle(fontSize: 18),
                                     ),
                                     subtitle: Text(
-                                      '${expense.expense.items[index].rate.toStringAsFixed(2)} (x${expense.expense.items[index].qty.toString()})',
+                                      '${expenseController.expense.items[index].rate.toStringAsFixed(2)} (x${expenseController.expense.items[index].qty.toString()})',
                                     ),
                                     trailing: Text(
-                                      expense.expense.items[index].total
+                                      expenseController.expense.items[index].total
                                           .toStringAsFixed(2),
                                       style: TextStyle(fontSize: 18),
                                     ),
@@ -210,7 +201,7 @@ class _ExpenseState extends State<Expense> {
                         child: Obx(
                           () => TextFormField(
                             keyboardType: TextInputType.text,
-                            controller: expense.bill.value,
+                            controller: expenseController.bill.value,
                             textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
                               labelText: 'Bill No',
@@ -243,7 +234,7 @@ class _ExpenseState extends State<Expense> {
                               decimal: true,
                               signed: false,
                             ),
-                            controller: expense.grossTotal.value,
+                            controller: expenseController.grossTotal.value,
                             textInputAction: TextInputAction.next,
                             readOnly: true,
                             decoration: InputDecoration(
@@ -269,7 +260,7 @@ class _ExpenseState extends State<Expense> {
                               decimal: true,
                               signed: false,
                             ),
-                            controller: expense.totalDiscount.value,
+                            controller: expenseController.totalDiscount.value,
                             textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
                               labelText: 'Discount (%)',
@@ -278,7 +269,7 @@ class _ExpenseState extends State<Expense> {
                               contentPadding: EdgeInsets.all(15),
                               border: InputBorder.none,
                             ),
-                            onFieldSubmitted: (v) => expense.calculateSummary(),
+                            onFieldSubmitted: (v) => expenseController.calculateSummary(),
                           ),
                         ),
                       ),
@@ -295,10 +286,10 @@ class _ExpenseState extends State<Expense> {
                               decimal: true,
                               signed: false,
                             ),
-                            controller: expense.totalDiscountAmount.value,
+                            controller: expenseController.totalDiscountAmount.value,
                             textInputAction: TextInputAction.next,
                             readOnly: true,
-                            onTap: expense.calculateSummary,
+                            onTap: expenseController.calculateSummary,
                             decoration: InputDecoration(
                               labelText: 'Discount Amount',
                               hintText: '345',
@@ -319,9 +310,9 @@ class _ExpenseState extends State<Expense> {
                         child: Obx(
                           () => TextFormField(
                             keyboardType: TextInputType.number,
-                            controller: expense.roundOff.value,
+                            controller: expenseController.roundOff.value,
                             textInputAction: TextInputAction.next,
-                            onFieldSubmitted: (v) => expense.calculateSummary(),
+                            onFieldSubmitted: (v) => expenseController.calculateSummary(),
                             decoration: InputDecoration(
                               labelText: 'Round Off',
                               hintText: '265.7',
@@ -341,9 +332,9 @@ class _ExpenseState extends State<Expense> {
                         ),
                         child: Obx(
                           () => TextFormField(
-                            onTap: expense.calculateSummary,
+                            onTap: expenseController.calculateSummary,
                             keyboardType: TextInputType.number,
-                            controller: expense.netTotal.value,
+                            controller: expenseController.netTotal.value,
                             textInputAction: TextInputAction.done,
                             readOnly: true,
                             decoration: InputDecoration(
@@ -361,7 +352,7 @@ class _ExpenseState extends State<Expense> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         spacing: 20,
-                        children: (expense.processing.value)
+                        children: (expenseController.processing.value)
                             ? [CircularProgressIndicator()]
                             : [
                                 ElevatedButton(
@@ -371,7 +362,7 @@ class _ExpenseState extends State<Expense> {
                                       horizontal: 30,
                                     ),
                                   ),
-                                  onPressed: expense.calculateSummary,
+                                  onPressed: expenseController.calculateSummary,
                                   child: Text(
                                     'Summarize',
                                     style: const TextStyle(
@@ -383,8 +374,8 @@ class _ExpenseState extends State<Expense> {
 
                                 ElevatedButton(
                                   onPressed: () async {
-                                    if (expense.expense.items.isNotEmpty) {
-                                      await expense
+                                    if (expenseController.expense.items.isNotEmpty) {
+                                      await expenseController
                                           .postExpense()
                                           .then((e) {
                                             ScaffoldMessenger.of(
@@ -411,7 +402,7 @@ class _ExpenseState extends State<Expense> {
                                           });
                                     } else {
                                       debugPrint(
-                                        '>> ${expense.dealer.value.text}',
+                                        '>> ${expenseController.dealer.value.text}',
                                       );
                                     }
                                   },

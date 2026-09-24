@@ -2,24 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/controllers/saving.dart' as controller_saving;
 
-class Saving extends StatefulWidget {
-  const Saving({super.key});
+class Saving extends StatelessWidget {
+  Saving({super.key});
 
-  @override
-  State<Saving> createState() => _SavingState();
-}
-
-class _SavingState extends State<Saving> {
   final _formKey = GlobalKey<FormState>();
-  controller_saving.Saving saving = Get.put(controller_saving.Saving());
 
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<controller_saving.Saving>();
-  }
+  final controller_saving.Saving saving = Get.put(controller_saving.Saving());
 
+  // @override
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -88,7 +78,7 @@ class _SavingState extends State<Saving> {
                         contentPadding: EdgeInsets.all(15),
                         border: InputBorder.none,
                       ),
-                      onSubmitted: (value) => submitDepositSlip(),
+                      onSubmitted: (value) => submitDepositSlip(context),
                     ),
                   ),
                 ),
@@ -105,7 +95,7 @@ class _SavingState extends State<Saving> {
                                 horizontal: 30,
                               ),
                             ),
-                            onPressed: submitDepositSlip,
+                            onPressed: () => submitDepositSlip(context),
                             child: Text(
                               'Deposit',
                               style: const TextStyle(
@@ -124,7 +114,7 @@ class _SavingState extends State<Saving> {
     );
   }
 
-  submitDepositSlip() async {
+  submitDepositSlip(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
       await saving
           .depositMoney()

@@ -6,33 +6,24 @@ import '../controllers/assets.dart' as controller_assets;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../view/home.dart';
 
-class Assets extends StatefulWidget {
-  const Assets({super.key, this.isFixed = false});
+class Assets extends StatelessWidget {
+  Assets({super.key, this.isFixed = false});
 
   final bool isFixed;
 
-  @override
-  State<Assets> createState() => _AssetsState();
-}
-
-class _AssetsState extends State<Assets> {
   final _formKey = GlobalKey<FormState>();
-  final FocusNode _focusNode = FocusNode();
-  controller_assets.Assets assets = Get.put(controller_assets.Assets());
-  controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
 
-  @override
-  void dispose() {
-    super.dispose();
-    Get.delete<controller_assets.Assets>();
-    Get.delete<controller_dealer.Dealer>();
-  }
+  final FocusNode _focusNode = FocusNode();
+
+  final controller_assets.Assets assetsController = Get.put(controller_assets.Assets());
+
+  final controller_dealer.Dealer dealerController = Get.put(controller_dealer.Dealer());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text((widget.isFixed) ? 'Fixed Assets' : 'Current Assets'),
+        title: Text((isFixed) ? 'Fixed Assets' : 'Current Assets'),
         centerTitle: true,
       ),
       bottomNavigationBar: Padding(
@@ -42,9 +33,9 @@ class _AssetsState extends State<Assets> {
           children: [
             ElevatedButton(
               onPressed: () async {
-                if (assets.expense.items.isNotEmpty) {
-                  assets.isFixed(widget.isFixed);
-                  await assets
+                if (assetsController.expense.items.isNotEmpty) {
+                  assetsController.isFixed(isFixed);
+                  await assetsController
                       .postAssetPurchase()
                       .then((e) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -62,7 +53,7 @@ class _AssetsState extends State<Assets> {
                         );
                       });
                 } else {
-                  debugPrint('>> ${assets.dealer.value.text}');
+                  debugPrint('>> ${assetsController.dealer.value.text}');
                 }
               },
               child: Text('Save'),
@@ -98,13 +89,13 @@ class _AssetsState extends State<Assets> {
                             ),
                             child: Autocomplete<Dealer>(
                               focusNode: _focusNode,
-                              textEditingController: assets.dealer.value,
+                              textEditingController: assetsController.dealer.value,
                               optionsBuilder:
                                   (TextEditingValue textEditingValue) {
                                     if (textEditingValue.text == '') {
                                       return const Iterable<Dealer>.empty();
                                     }
-                                    return dealer.filteredDealers.where((
+                                    return dealerController.filteredDealers.where((
                                       Dealer dealer,
                                     ) {
                                       return (dealer.name
@@ -117,7 +108,7 @@ class _AssetsState extends State<Assets> {
                               displayStringForOption: (Dealer dealer) =>
                                   dealer.name,
                               onSelected: (Dealer selection) {
-                                assets.expense.dealer = selection.name;
+                                assetsController.expense.dealer = selection.name;
                                 debugPrint(
                                   'You just selected ${selection.name}',
                                 );
@@ -135,7 +126,7 @@ class _AssetsState extends State<Assets> {
                             child: Obx(
                               () => TextFormField(
                                 keyboardType: TextInputType.text,
-                                controller: assets.bill.value,
+                                controller: assetsController.bill.value,
                                 textInputAction: TextInputAction.next,
                                 decoration: InputDecoration(
                                   labelText: 'Bill No',
@@ -186,7 +177,7 @@ class _AssetsState extends State<Assets> {
                                 Expanded(
                                   child: Obx(
                                     () => ListView.builder(
-                                      itemCount: assets.expense.items.length,
+                                      itemCount: assetsController.expense.items.length,
                                       shrinkWrap: true,
                                       physics: AlwaysScrollableScrollPhysics(),
                                       itemBuilder:
@@ -195,23 +186,23 @@ class _AssetsState extends State<Assets> {
                                               leading: IconButton(
                                                 icon: Icon(Icons.delete),
                                                 onPressed: () {
-                                                  assets.expense.items.removeAt(
+                                                  assetsController.expense.items.removeAt(
                                                     index,
                                                   );
                                                 },
                                               ),
                                               title: Text(
-                                                assets
+                                                assetsController
                                                     .expense
                                                     .items[index]
                                                     .name,
                                                 style: TextStyle(fontSize: 18),
                                               ),
                                               subtitle: Text(
-                                                '${assets.expense.items[index].rate.toStringAsFixed(2)} (x${assets.expense.items[index].qty.toString()})',
+                                                '${assetsController.expense.items[index].rate.toStringAsFixed(2)} (x${assetsController.expense.items[index].qty.toString()})',
                                               ),
                                               trailing: Text(
-                                                assets
+                                                assetsController
                                                     .expense
                                                     .items[index]
                                                     .total
@@ -243,7 +234,7 @@ class _AssetsState extends State<Assets> {
                                             decimal: true,
                                             signed: false,
                                           ),
-                                      controller: assets.grossTotal.value,
+                                      controller: assetsController.grossTotal.value,
                                       textInputAction: TextInputAction.next,
                                       readOnly: true,
                                       decoration: InputDecoration(
@@ -271,7 +262,7 @@ class _AssetsState extends State<Assets> {
                                             decimal: true,
                                             signed: false,
                                           ),
-                                      controller: assets.totalDiscount.value,
+                                      controller: assetsController.totalDiscount.value,
                                       textInputAction: TextInputAction.next,
                                       decoration: InputDecoration(
                                         labelText: 'Discount (%)',
@@ -283,7 +274,7 @@ class _AssetsState extends State<Assets> {
                                         border: InputBorder.none,
                                       ),
                                       onFieldSubmitted: (v) =>
-                                          assets.calculateSummary(),
+                                          assetsController.calculateSummary(),
                                     ),
                                   ),
                                 ),
@@ -301,10 +292,10 @@ class _AssetsState extends State<Assets> {
                                             signed: false,
                                           ),
                                       controller:
-                                          assets.totalDiscountAmount.value,
+                                          assetsController.totalDiscountAmount.value,
                                       textInputAction: TextInputAction.next,
                                       readOnly: true,
-                                      onTap: assets.calculateSummary,
+                                      onTap: assetsController.calculateSummary,
                                       decoration: InputDecoration(
                                         labelText: 'Discount Amount',
                                         hintText: '345',
@@ -326,10 +317,10 @@ class _AssetsState extends State<Assets> {
                                   child: Obx(
                                     () => TextFormField(
                                       keyboardType: TextInputType.number,
-                                      controller: assets.roundOff.value,
+                                      controller: assetsController.roundOff.value,
                                       textInputAction: TextInputAction.next,
                                       onFieldSubmitted: (v) =>
-                                          assets.calculateSummary(),
+                                          assetsController.calculateSummary(),
                                       decoration: InputDecoration(
                                         labelText: 'Round Off',
                                         hintText: '265.7',
@@ -350,9 +341,9 @@ class _AssetsState extends State<Assets> {
                                   ),
                                   child: Obx(
                                     () => TextFormField(
-                                      onTap: assets.calculateSummary,
+                                      onTap: assetsController.calculateSummary,
                                       keyboardType: TextInputType.number,
-                                      controller: assets.netTotal.value,
+                                      controller: assetsController.netTotal.value,
                                       textInputAction: TextInputAction.done,
                                       readOnly: true,
                                       decoration: InputDecoration(
@@ -376,7 +367,7 @@ class _AssetsState extends State<Assets> {
                                       horizontal: 30,
                                     ),
                                   ),
-                                  onPressed: assets.calculateSummary,
+                                  onPressed: assetsController.calculateSummary,
                                   child: Text(
                                     'Summarize',
                                     style: const TextStyle(

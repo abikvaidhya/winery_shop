@@ -2,33 +2,33 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../../controllers/account.dart';
 import '../../../controllers/supabase_storage.dart';
-import '../../../models/product.dart';
 import '../../../misc/constants.dart';
 import '../../../misc/custom_theme_data.dart';
+import '../../../models/product.dart';
 
-class CustomerProductDetail extends StatefulWidget {
-  const CustomerProductDetail({super.key, required this.product});
+class CustomerProductDetail extends StatelessWidget {
+  CustomerProductDetail({super.key, required this.product});
 
+  // product model
   final Product product;
 
-  @override
-  State<CustomerProductDetail> createState() => _CustomerProductDetailState();
-}
+  // account controller
+  final Account accountController = Get.find<Account>();
 
-class _CustomerProductDetailState extends State<CustomerProductDetail> {
-  Account account = Get.find<Account>(); // account controller
-  SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
+  // supabase storage controller
+  final SupabaseStorage supabaseStorage = Get.find<SupabaseStorage>();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: account.isMobile.value
+      appBar: accountController.isMobile.value
           ? AppBar(
               title: Text(
-                widget.product.name,
-                style: CustomThemeData.appThemeData.textTheme.labelMedium!
+                product.name,
+                style: customThemeData(context).textTheme.labelMedium!
                     .copyWith(
                       fontWeight: FontWeight.w600,
                       color: CupertinoColors.white,
@@ -47,7 +47,7 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
             mainAxisAlignment: MainAxisAlignment.start,
             spacing: 20,
             children: [
-              if (!account.isMobile.value)
+              if (!accountController.isMobile.value)
                 Row(
                   spacing: 10,
                   children: [
@@ -57,7 +57,7 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                     ),
                     Expanded(
                       child: Text(
-                        widget.product.name,
+                        product.name,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
                         style: TextStyle(
@@ -84,7 +84,7 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                       return Image.asset(logoNoBg);
                     },
                     imageUrl: supabaseStorage.getInventoryImage(
-                      filePathName: '${widget.product.name.toLowerCase()}.jpg',
+                      filePathName: '${product.name.toLowerCase()}.jpg',
                     ),
                   ),
                   Column(
@@ -93,9 +93,8 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                     spacing: 20,
                     children: [
                       Text(
-                        widget.product.name,
-                        style: CustomThemeData
-                            .appThemeData
+                        product.name,
+                        style: customThemeData(context)
                             .textTheme
                             .displaySmall!
                             .copyWith(
@@ -108,16 +107,14 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                         children: [
                           Text(
                             'Category:',
-                            style: CustomThemeData
-                                .appThemeData
+                            style: customThemeData(context)
                                 .textTheme
                                 .labelMedium!
                                 .copyWith(fontWeight: FontWeight.normal),
                           ),
                           Text(
-                            widget.product.category,
-                            style: CustomThemeData
-                                .appThemeData
+                            product.category,
+                            style: customThemeData(context)
                                 .textTheme
                                 .labelSmall!
                                 .copyWith(fontWeight: FontWeight.normal),
@@ -129,16 +126,14 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                         children: [
                           Text(
                             'Amount:',
-                            style: CustomThemeData
-                                .appThemeData
+                            style: customThemeData(context)
                                 .textTheme
                                 .labelMedium!
                                 .copyWith(fontWeight: FontWeight.normal),
                           ),
                           Text(
-                            '${widget.product.unitAmount} ${widget.product.unit}',
-                            style: CustomThemeData
-                                .appThemeData
+                            '${product.unitAmount} ${product.unit}',
+                            style: customThemeData(context)
                                 .textTheme
                                 .labelSmall!
                                 .copyWith(fontWeight: FontWeight.normal),
@@ -147,20 +142,17 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                       ),
 
                       Text(
-                        widget.product.stock < 3
-                            ? widget.product.stock < 1
+                        product.stock < 3
+                            ? product.stock < 1
                                   ? 'Out of Stock'
                                   : 'Low stock'
-                            : '${widget.product.stock.toInt()} left',
-                        style: CustomThemeData
-                            .appThemeData
+                            : '${product.stock.toInt()} left',
+                        style: customThemeData(context)
                             .textTheme
                             .labelSmall!
                             .copyWith(
                               fontWeight: FontWeight.normal,
-                              color: widget.product.stock < 3
-                                  ? Colors.red
-                                  : null,
+                              color: product.stock < 3 ? Colors.red : null,
                             ),
                       ),
                       Row(
@@ -168,8 +160,7 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                         children: [
                           Text(
                             'Price:',
-                            style: CustomThemeData
-                                .appThemeData
+                            style: customThemeData(context)
                                 .textTheme
                                 .displayLarge!
                                 .copyWith(
@@ -178,9 +169,8 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                                 ),
                           ),
                           Text(
-                            'Rs. ${widget.product.mrp}',
-                            style: CustomThemeData
-                                .appThemeData
+                            'Rs. ${product.mrp}',
+                            style: customThemeData(context)
                                 .textTheme
                                 .displayLarge!
                                 .copyWith(
@@ -190,8 +180,7 @@ class _CustomerProductDetailState extends State<CustomerProductDetail> {
                           ),
                           Text(
                             '/-',
-                            style: CustomThemeData
-                                .appThemeData
+                            style: customThemeData(context)
                                 .textTheme
                                 .displaySmall!
                                 .copyWith(

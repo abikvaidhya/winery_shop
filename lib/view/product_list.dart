@@ -166,7 +166,7 @@ class _ProductListState extends State<ProductList> {
                   ),
                   Text(
                     widget.productQuery,
-                    style: CustomThemeData.appThemeData.textTheme.labelMedium!
+                    style: customThemeData(context).textTheme.labelMedium!
                         .copyWith(
                           fontWeight: FontWeight.w600,
                           // color: CupertinoColors.white,

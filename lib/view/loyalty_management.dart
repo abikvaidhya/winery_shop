@@ -1,23 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/loyalty.dart' as controller_loyalty;
 import '../view/loyalty.dart';
 
-class LoyaltyManagement extends StatefulWidget {
-  const LoyaltyManagement({super.key});
+class LoyaltyManagement extends StatelessWidget {
+  LoyaltyManagement({super.key});
 
-  @override
-  State<LoyaltyManagement> createState() => _LoyaltyManagementState();
-}
-
-class _LoyaltyManagementState extends State<LoyaltyManagement> {
-  controller_loyalty.Loyalty loyalty = Get.put(controller_loyalty.Loyalty());
-
-  @override
-  void dispose() {
-    super.dispose();
-    Get.delete<controller_loyalty.Loyalty>();
-  }
+  final controller_loyalty.Loyalty loyalty = Get.put(
+    controller_loyalty.Loyalty(),
+  );
 
   @override
   Widget build(BuildContext context) {

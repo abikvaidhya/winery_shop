@@ -2,21 +2,21 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/view/components/barcode_scanner_page.dart';
+
 import '../../controllers/account.dart';
 import '../../controllers/inventory.dart';
 
-class ProductSearchBar extends StatefulWidget {
-  const ProductSearchBar({super.key});
+class ProductSearchBar extends StatelessWidget {
+  ProductSearchBar({super.key});
 
-  @override
-  State<ProductSearchBar> createState() => _ProductSearchBarState();
-}
-
-class _ProductSearchBarState extends State<ProductSearchBar> {
+  // search key
   final searchKey = GlobalKey<FormState>();
 
-  Inventory inventory = Get.find<Inventory>();
-  Account account = Get.find<Account>();
+  // inventory controller
+  final Inventory inventoryController = Get.find<Inventory>();
+
+  // account controller
+  final Account accountController = Get.find<Account>();
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class _ProductSearchBarState extends State<ProductSearchBar> {
             child: Form(
               key: searchKey,
               child: TextFormField(
-                controller: inventory.searchController.value,
+                controller: inventoryController.searchController.value,
                 decoration: InputDecoration(
                   maintainHintSize: false,
                   labelText: 'Search',
@@ -46,24 +46,26 @@ class _ProductSearchBarState extends State<ProductSearchBar> {
                   suffix: IconButton(
                     onPressed: () {
                       FocusManager.instance.primaryFocus?.unfocus();
-                      inventory.resetInventory();
+                      inventoryController.resetInventory();
                     },
                     icon: Icon(Icons.clear),
                   ),
                 ),
                 onFieldSubmitted: (v) {
                   if (v.trim().isNotEmpty) {
-                    inventory.fetchProducts();
+                    inventoryController.fetchProducts();
                   } else {
-                    inventory.resetInventory();
+                    inventoryController.resetInventory();
                   }
                 },
-                onTap: inventory.resetInventory,
+                onTap: inventoryController.resetInventory,
                 onTapOutside: (v) {
-                  if (inventory.searchController.value.text.trim().isNotEmpty) {
-                    inventory.fetchProducts();
+                  if (inventoryController.searchController.value.text
+                      .trim()
+                      .isNotEmpty) {
+                    inventoryController.fetchProducts();
                   } else {
-                    inventory.resetInventory();
+                    inventoryController.resetInventory();
                   }
                 },
               ),
@@ -71,12 +73,12 @@ class _ProductSearchBarState extends State<ProductSearchBar> {
           ),
 
           // barcode scanner
-          if (account.isMobile.value)
+          if (accountController.isMobile.value)
             IconButton(
               onPressed: () {
                 Get.to(() => BarcodeScannerPage())!.whenComplete(() {
-                  if (inventory.barcodeScan.value.isNotEmpty) {
-                    inventory.fetchProducts(isBarcode: true);
+                  if (inventoryController.barcodeScan.value.isNotEmpty) {
+                    inventoryController.fetchProducts(isBarcode: true);
                   }
                 });
               },

@@ -1,38 +1,23 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../view/components/dealer_tile.dart';
-import '../view/components/loading_animations.dart';
+
 import '../controllers/dealer.dart' as controller_dealer;
 import '../controllers/inventory.dart';
 import '../misc/enums.dart';
+import '../view/components/dealer_tile.dart';
+import '../view/components/loading_animations.dart';
 
-class DealerList extends StatefulWidget {
-  const DealerList({super.key});
+class DealerList extends StatelessWidget {
+  DealerList({super.key});
 
-  @override
-  State<DealerList> createState() => _DealerListState();
-}
+  final controller_dealer.Dealer dealersController = Get.put(
+    controller_dealer.Dealer(),
+  );
 
-class _DealerListState extends State<DealerList> {
-  controller_dealer.Dealer dealers = Get.put(controller_dealer.Dealer());
-  Inventory inventory = Get.find<Inventory>();
+  final Inventory inventoryController = Get.find<Inventory>();
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    dealers.getDealers();
-  }
-
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<controller_dealer.Dealer>();
-  }
-
-  _showSortSheet() {
+  _showSortSheet(BuildContext context) {
     Get.bottomSheet(
       backgroundColor: Colors.white,
       SizedBox(
@@ -43,70 +28,64 @@ class _DealerListState extends State<DealerList> {
             SizedBox.shrink(),
             Text('Sort by', style: TextStyle(fontSize: 18)),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 15),
-                children: [
-                  Obx(
-                    () => ListTile(
+              child: Obx(
+                () => ListView(
+                  padding: EdgeInsets.symmetric(horizontal: 15),
+                  children: [
+                    ListTile(
                       onTap: () {
-                        dealers.filterBy(Filter.stockAsc);
-                        dealers.sortList();
+                        dealersController.filterBy(Filter.stockAsc);
+                        dealersController.sortList();
                       },
                       leading: Icon(
-                        (dealers.filterBy.value != Filter.stockAsc)
+                        (dealersController.filterBy.value != Filter.stockAsc)
                             ? Icons.check_box_outline_blank
                             : Icons.check_box,
                       ),
                       title: Text('QTY ascendant'),
                       trailing: Icon(Icons.arrow_downward),
                     ),
-                  ),
-                  Obx(
-                    () => ListTile(
+                    ListTile(
                       onTap: () {
-                        dealers.filterBy(Filter.stockDesc);
-                        dealers.sortList();
+                        dealersController.filterBy(Filter.stockDesc);
+                        dealersController.sortList();
                       },
                       leading: Icon(
-                        (dealers.filterBy.value != Filter.stockDesc)
+                        (dealersController.filterBy.value != Filter.stockDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
                       title: Text('QTY descendant'),
                       trailing: Icon(Icons.arrow_upward),
                     ),
-                  ),
-                  Obx(
-                    () => ListTile(
+                    ListTile(
                       onTap: () {
-                        dealers.filterBy(Filter.nameAsc);
-                        dealers.sortList();
+                        dealersController.filterBy(Filter.nameAsc);
+                        dealersController.sortList();
                       },
                       leading: Icon(
-                        (dealers.filterBy.value != Filter.nameAsc)
+                        (dealersController.filterBy.value != Filter.nameAsc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
                       title: Text('Name ascendant'),
                       trailing: Icon(Icons.arrow_downward),
                     ),
-                  ),
-                  Obx(
-                    () => ListTile(
+                    ListTile(
                       onTap: () {
-                        dealers.filterBy(Filter.mrpDesc);
-                        dealers.sortList();
+                        dealersController.filterBy(Filter.mrpDesc);
+                        dealersController.sortList();
                       },
                       leading: Icon(
-                        (dealers.filterBy.value != Filter.mrpDesc)
+                        (dealersController.filterBy.value != Filter.mrpDesc)
                             ? Icons.check_box_outline_blank
                             : (Icons.check_box),
                       ),
                       title: Text('Name descendant'),
                       trailing: Icon(Icons.arrow_upward),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -124,6 +103,8 @@ class _DealerListState extends State<DealerList> {
 
   @override
   Widget build(BuildContext context) {
+    dealersController.getDealers();
+
     return Scaffold(
       body: Card(
         elevation: 10,
@@ -157,13 +138,13 @@ class _DealerListState extends State<DealerList> {
                     ),
 
                     IconButton(
-                      onPressed: _showSortSheet,
+                      onPressed: () => _showSortSheet(context),
                       icon: Icon(Icons.filter_alt_outlined),
                     ),
                   ],
                 ),
                 Obx(
-                  () => (dealers.loadingDealers.value)
+                  () => (dealersController.loadingDealers.value)
                       ? ListView.builder(
                           physics: NeverScrollableScrollPhysics(),
                           itemCount: 7,
@@ -173,22 +154,23 @@ class _DealerListState extends State<DealerList> {
                         )
                       : ListView.separated(
                           physics: NeverScrollableScrollPhysics(),
-                          itemCount: dealers.filteredDealers.length,
+                          itemCount: dealersController.filteredDealers.length,
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context, int index) {
-                            dealers.filteredDealers[index].stock = inventory
-                                .productBox
-                                .values
-                                .where(
-                                  (p) =>
-                                      p.dealer.toLowerCase() ==
-                                      dealers.filteredDealers[index].name
-                                          .toLowerCase(),
-                                )
-                                .toList()
-                                .length;
+                            dealersController.filteredDealers[index].stock =
+                                inventoryController.productBox.values
+                                    .where(
+                                      (p) =>
+                                          p.dealer.toLowerCase() ==
+                                          dealersController
+                                              .filteredDealers[index]
+                                              .name
+                                              .toLowerCase(),
+                                    )
+                                    .toList()
+                                    .length;
                             return DealerTile(
-                              dealer: dealers.filteredDealers[index],
+                              dealer: dealersController.filteredDealers[index],
                             );
                           },
                           separatorBuilder: (BuildContext context, int index) {

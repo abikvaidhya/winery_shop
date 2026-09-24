@@ -332,8 +332,7 @@ class _CreditState extends State<Credit> {
                                           Icon(Icons.save),
                                           Text(
                                             'Save',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall,
                                           ),
@@ -357,8 +356,7 @@ class _CreditState extends State<Credit> {
                                           ),
                                           Text(
                                             'Complete Order',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall!
                                                 .copyWith(color: Colors.green),

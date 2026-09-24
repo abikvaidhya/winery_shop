@@ -12,122 +12,109 @@ import '../controllers/purchase_order.dart' as controller_purchase_order;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../view/home.dart';
 
-class PurchaseOrder extends StatefulWidget {
-  const PurchaseOrder({
+class PurchaseOrder extends StatelessWidget {
+   PurchaseOrder({
     super.key,
     this.purchaseOrder,
-    // this.isPods = false,
-    // this.isSnacks = false,
     this.isLamachour = false,
     this.isReturn = false,
   });
 
   final bool
-      // isPods, isSnacks,
       isLamachour,
       isReturn;
   final model_purchase_order.PurchaseOrder? purchaseOrder;
 
-  @override
-  State<PurchaseOrder> createState() => _PurchaseOrderState();
-}
-
-class _PurchaseOrderState extends State<PurchaseOrder> {
   final _formKey = GlobalKey<FormState>();
-  controller_purchase_order.PurchaseOrder purchaseOrder = Get.put(
+
+  final controller_purchase_order.PurchaseOrder purchaseOrderController = Get.put(
     controller_purchase_order.PurchaseOrder(),
   );
-  Inventory inventory = Get.find<Inventory>();
-  Account account = Get.find<Account>();
-  controller_dealer.Dealer dealer = Get.put(controller_dealer.Dealer());
+
+  final Inventory inventoryController = Get.find<Inventory>();
+
+  final Account accountController = Get.find<Account>();
+
+  final controller_dealer.Dealer dealerController = Get.put(controller_dealer.Dealer());
 
   bool isWO = false;
 
+  initialize() async {
+    await dealerController.getDealers();
+    inventoryController.selectedDealer = null.obs;
+    await inventoryController.fetchProducts();
+
+    inventoryController.searchController.value.clear();
+  }
+
+  // @override
   @override
-  void initState() {
-    super.initState();
+  Widget build(BuildContext context) {
 
-    if (widget.purchaseOrder == null || widget.isReturn) {
+
+    if (purchaseOrder == null || isReturn) {
       initialize();
-    } else {
-      debugPrint('>> bill number: ${widget.purchaseOrder!.billNumber}');
-      purchaseOrder.purchaseOrder.value.billNumber =
-          (widget.purchaseOrder!.billNumber);
-      purchaseOrder.bill.value.text =
-          purchaseOrder.purchaseOrder.value.billNumber;
+    }
+    else {
+      debugPrint('>> bill number: ${purchaseOrder!.billNumber}');
+      purchaseOrderController.purchaseOrder.value.billNumber =
+      (purchaseOrder!.billNumber);
+      purchaseOrderController.bill.value.text =
+          purchaseOrderController.purchaseOrder.value.billNumber;
 
-      purchaseOrder.purchaseOrder.value.dealer = (widget.purchaseOrder!.dealer);
+      purchaseOrderController.purchaseOrder.value.dealer = (purchaseOrder!.dealer);
 
-      purchaseOrder.purchaseOrder.value.cheque = (widget.purchaseOrder!.cheque);
-      purchaseOrder.cheque.value.text =
-          purchaseOrder.purchaseOrder.value.cheque;
-      purchaseOrder.purchaseOrder.value.chequed = widget.purchaseOrder!.chequed;
-      purchaseOrder.purchaseOrder.value.paid = widget.purchaseOrder!.paid;
+      purchaseOrderController.purchaseOrder.value.cheque = (purchaseOrder!.cheque);
+      purchaseOrderController.cheque.value.text =
+          purchaseOrderController.purchaseOrder.value.cheque;
+      purchaseOrderController.purchaseOrder.value.chequed = purchaseOrder!.chequed;
+      purchaseOrderController.purchaseOrder.value.paid = purchaseOrder!.paid;
 
-      purchaseOrder.purchaseOrder.value.items = (widget.purchaseOrder!.items);
+      purchaseOrderController.purchaseOrder.value.items = (purchaseOrder!.items);
 
-      purchaseOrder.purchaseOrder.value.netTotal =
-          (widget.purchaseOrder!.netTotal);
-      purchaseOrder.netTotal.value.text = purchaseOrder
+      purchaseOrderController.purchaseOrder.value.netTotal =
+      (purchaseOrder!.netTotal);
+      purchaseOrderController.netTotal.value.text = purchaseOrderController
           .purchaseOrder
           .value
           .netTotal
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.vat = (widget.purchaseOrder!.vat);
-      purchaseOrder.vatAmount.value.text = purchaseOrder.purchaseOrder.value.vat
+      purchaseOrderController.purchaseOrder.value.vat = (purchaseOrder!.vat);
+      purchaseOrderController.vatAmount.value.text = purchaseOrderController.purchaseOrder.value.vat
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.grossTotal =
-          (widget.purchaseOrder!.grossTotal);
-      purchaseOrder.grossTotal.value.text = purchaseOrder
+      purchaseOrderController.purchaseOrder.value.grossTotal =
+      (purchaseOrder!.grossTotal);
+      purchaseOrderController.grossTotal.value.text = purchaseOrderController
           .purchaseOrder
           .value
           .grossTotal
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.discount =
-          (widget.purchaseOrder!.discount);
-      purchaseOrder.totalDiscount.value.text = purchaseOrder
+      purchaseOrderController.purchaseOrder.value.discount =
+      (purchaseOrder!.discount);
+      purchaseOrderController.totalDiscount.value.text = purchaseOrderController
           .purchaseOrder
           .value
           .discountAmount
           .toStringAsFixed(2);
 
-      purchaseOrder.purchaseOrder.value.discountAmount =
-          (widget.purchaseOrder!.discountAmount);
-      purchaseOrder.totalDiscountAmount.value.text = purchaseOrder
+      purchaseOrderController.purchaseOrder.value.discountAmount =
+      (purchaseOrder!.discountAmount);
+      purchaseOrderController.totalDiscountAmount.value.text = purchaseOrderController
           .purchaseOrder
           .value
           .discountAmount
           .toStringAsFixed(2);
     }
+
+    return (purchaseOrder == null)
+        ? poUI(context)
+        : Scaffold(backgroundColor: Colors.brown.shade100, body: poUI(context));
   }
 
-  initialize() async {
-    await dealer.getDealers();
-    inventory.selectedDealer = null.obs;
-    await inventory.fetchProducts();
-
-    inventory.searchController.value.clear();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-    inventory.selectedDealer = null.obs;
-    Get.delete<controller_purchase_order.PurchaseOrder>();
-    Get.delete<controller_dealer.Dealer>();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return (widget.purchaseOrder == null)
-        ? poUI()
-        : Scaffold(backgroundColor: Colors.brown.shade100, body: poUI());
-  }
-
-  Widget poUI() {
+  Widget poUI(BuildContext context) {
     return Column(
       children: [
         Expanded(
@@ -137,7 +124,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
               () => Row(
                 children: [
                   // header
-                  if (!widget.isLamachour)
+                  if (!isLamachour)
                     Expanded(
                       flex: 2,
                       child: Card(
@@ -156,8 +143,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               Row(
                                 spacing: 10,
                                 children: [
-                                  if (account.isMobile.value ||
-                                      widget.purchaseOrder != null)
+                                  if (accountController.isMobile.value ||
+                                      purchaseOrder != null)
                                     IconButton(
                                       onPressed: Get.back,
                                       icon: Icon(CupertinoIcons.back),
@@ -176,24 +163,24 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               // vendor
                               Row(
                                 children: [
-                                  if (account.isMobile.value)
+                                  if (accountController.isMobile.value)
                                     IconButton(
                                       onPressed: Get.back,
                                       icon: Icon(CupertinoIcons.back),
                                     ),
-                                  if (account.isMobile.value)
+                                  if (accountController.isMobile.value)
                                     IconButton(
                                       onPressed: Get.back,
                                       icon: Icon(CupertinoIcons.back),
                                     ),
                                   Expanded(
                                     child: Container(
-                                      padding: widget.purchaseOrder == null
+                                      padding: purchaseOrder == null
                                           ? null
                                           : EdgeInsets.symmetric(
                                               horizontal: 10,
                                             ),
-                                      decoration: widget.purchaseOrder == null
+                                      decoration: purchaseOrder == null
                                           ? BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(20),
@@ -206,20 +193,20 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          (widget.purchaseOrder == null)
+                                          (purchaseOrder == null)
                                               ? DropdownButtonHideUnderline(
                                                   child: Obx(
                                                     () => DropdownButton(
                                                       focusColor:
                                                           Colors.transparent,
                                                       value:
-                                                          purchaseOrder
+                                                          purchaseOrderController
                                                               .purchaseOrder
                                                               .value
                                                               .dealer
                                                               .isEmpty
                                                           ? null
-                                                          : purchaseOrder
+                                                          : purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value
                                                                 .dealer,
@@ -230,8 +217,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       isExpanded: true,
                                                       hint: Text(
                                                         'Select vendor',
-                                                        style: CustomThemeData
-                                                            .appThemeData
+                                                        style: customThemeData(context)
                                                             .textTheme
                                                             .bodyMedium,
                                                       ),
@@ -239,7 +225,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                         Icons
                                                             .keyboard_arrow_down,
                                                       ),
-                                                      items: dealer.filteredDealers.map((
+                                                      items: dealerController.filteredDealers.map((
                                                         Dealer dealer,
                                                       ) {
                                                         return DropdownMenuItem(
@@ -247,15 +233,14 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           child: Text(
                                                             dealer.name,
                                                             style:
-                                                                CustomThemeData
-                                                                    .appThemeData
+                                                            customThemeData(context)
                                                                     .textTheme
                                                                     .bodyMedium,
                                                           ),
                                                         );
                                                       }).toList(),
                                                       onChanged: (String? newValue) async {
-                                                        purchaseOrder
+                                                        purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value =
                                                             model_purchase_order.PurchaseOrder(
@@ -281,27 +266,27 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                               chequed: false,
                                                             );
 
-                                                        purchaseOrder
+                                                        purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value
                                                                 .dealer =
                                                             newValue!;
                                                         debugPrint(
-                                                          '>> selected vendor: ${purchaseOrder.purchaseOrder.value.dealer}',
+                                                          '>> selected vendor: ${purchaseOrderController.purchaseOrder.value.dealer}',
                                                         );
 
-                                                        purchaseOrder
+                                                        purchaseOrderController
                                                             .purchaseOrder
                                                             .refresh();
 
-                                                        inventory
-                                                            .selectedDealer = dealer
+                                                        inventoryController
+                                                            .selectedDealer = dealerController
                                                             .filteredDealers
                                                             .firstWhere(
                                                               (d) =>
                                                                   d.name
                                                                       .toLowerCase() ==
-                                                                  purchaseOrder
+                                                                  purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .dealer
@@ -309,17 +294,17 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             )
                                                             .obs;
 
-                                                        await inventory
+                                                        await inventoryController
                                                             .fetchProducts();
 
                                                         // set WO value for the selected dealer
                                                         isWO =
-                                                            inventory
+                                                            inventoryController
                                                                     .selectedDealer
                                                                     .value!
                                                                     .type ==
                                                                 'pods' ||
-                                                            inventory
+                                                            inventoryController
                                                                     .selectedDealer
                                                                     .value!
                                                                     .type ==
@@ -334,7 +319,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           .spaceBetween,
                                                   children: [
                                                     Text(
-                                                      purchaseOrder
+                                                      purchaseOrderController
                                                           .purchaseOrder
                                                           .value
                                                           .dealer,
@@ -342,18 +327,18 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                         fontSize: 22,
                                                       ),
                                                     ),
-                                                    if (!purchaseOrder
+                                                    if (!purchaseOrderController
                                                         .purchaseOrder
                                                         .value
                                                         .paid)
-                                                      (purchaseOrder
+                                                      (purchaseOrderController
                                                               .processing
                                                               .value)
                                                           ? ReportChipsShimmer()
                                                           : Row(
                                                               children: [
                                                                 Checkbox(
-                                                                  value: purchaseOrder
+                                                                  value: purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .chequed,
@@ -361,7 +346,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                     debugPrint(
                                                                       '>> changing purchase order chequed status to $value ',
                                                                     );
-                                                                    await purchaseOrder
+                                                                    await purchaseOrderController
                                                                         .updatePurchaseOrderStatus(
                                                                           status:
                                                                               value ??
@@ -400,8 +385,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                 ),
                                                               ],
                                                             ),
-                                                    if (widget
-                                                        .purchaseOrder!
+                                                    if (purchaseOrder!
                                                         .paid)
                                                       Row(
                                                         spacing: 10,
@@ -430,7 +414,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               ),
 
                               // product detail labels
-                              if (purchaseOrder
+                              if (purchaseOrderController
                                   .purchaseOrder
                                   .value
                                   .dealer
@@ -444,10 +428,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         Expanded(
                                           flex: 2,
                                           child: Text(
-                                            'PRODUCT NAME (${purchaseOrder.purchaseOrder.value.items.length})',
-                                            style: CustomThemeData
-                                                .appThemeData
-                                                .textTheme
+                                            'PRODUCT NAME (${purchaseOrderController.purchaseOrder.value.items.length})',
+                                            style: customThemeData(context).textTheme
                                                 .labelSmall!
                                                 .copyWith(
                                                   fontWeight: FontWeight.w600,
@@ -457,8 +439,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         Expanded(
                                           child: Text(
                                             'COST',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall!
                                                 .copyWith(
@@ -469,9 +450,8 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         ),
                                         Expanded(
                                           child: Text(
-                                            'QTY (${purchaseOrder.totalQuantity.value})',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            'QTY (${purchaseOrderController.totalQuantity.value})',
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall!
                                                 .copyWith(
@@ -483,8 +463,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         Expanded(
                                           child: Text(
                                             'BULK',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall!
                                                 .copyWith(
@@ -496,8 +475,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         Expanded(
                                           child: Text(
                                             'TOTAL',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .labelSmall!
                                                 .copyWith(
@@ -514,7 +492,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 ),
 
                               // purchase order items
-                              if (purchaseOrder
+                              if (purchaseOrderController
                                   .purchaseOrder
                                   .value
                                   .dealer
@@ -522,9 +500,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 Expanded(
                                   child: Obx(
                                     () => ListView.separated(
-                                      itemCount: widget.purchaseOrder == null
-                                          ? inventory.filteredList.length
-                                          : purchaseOrder
+                                      itemCount: purchaseOrder == null
+                                          ? inventoryController.filteredList.length
+                                          : purchaseOrderController
                                                 .purchaseOrder
                                                 .value
                                                 .items
@@ -532,15 +510,15 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                       shrinkWrap: true,
                                       physics: AlwaysScrollableScrollPhysics(),
                                       itemBuilder: (BuildContext context, int index) {
-                                        if (widget.purchaseOrder == null) {
-                                          int idx = purchaseOrder
+                                        if (purchaseOrder == null) {
+                                          int idx = purchaseOrderController
                                               .purchaseOrder
                                               .value
                                               .items
                                               .indexWhere(
                                                 (e) =>
                                                     e.id.value ==
-                                                    inventory
+                                                    inventoryController
                                                         .filteredList[index]
                                                         .id,
                                               );
@@ -558,11 +536,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                     spacing: 5,
                                                     children: [
                                                       Text(
-                                                        inventory
+                                                        inventoryController
                                                             .filteredList[index]
                                                             .name,
-                                                        style: CustomThemeData
-                                                            .appThemeData
+                                                        style: customThemeData(context)
                                                             .textTheme
                                                             .labelSmall!
                                                             .copyWith(
@@ -572,7 +549,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                             ),
                                                       ),
                                                       Text(
-                                                        '(${inventory.filteredList[index].unitAmount} ${inventory.filteredList[index].unit})',
+                                                        '(${inventoryController.filteredList[index].unitAmount} ${inventoryController.filteredList[index].unit})',
                                                         style: TextStyle(
                                                           fontWeight:
                                                               FontWeight.w500,
@@ -588,7 +565,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 // rate
                                                 Expanded(
                                                   child: Text(
-                                                    inventory
+                                                    inventoryController
                                                         .filteredList[index]
                                                         .retailPrice
                                                         .toStringAsFixed(2),
@@ -609,60 +586,60 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           if (idx == -1) {
                                                             PurchaseOrderProduct
                                                             product = PurchaseOrderProduct(
-                                                              id: inventory
+                                                              id: inventoryController
                                                                   .filteredList[index]
                                                                   .id
                                                                   .obs,
-                                                              name: inventory
+                                                              name: inventoryController
                                                                   .filteredList[index]
                                                                   .name
                                                                   .obs,
                                                               qty: 1.obs,
-                                                              stock: inventory
+                                                              stock: inventoryController
                                                                   .filteredList[index]
                                                                   .stock
                                                                   .obs,
-                                                              rate: inventory
+                                                              rate: inventoryController
                                                                   .filteredList[index]
                                                                   .retailPrice
                                                                   .obs,
                                                               discount: 0.0.obs,
-                                                              total: inventory
+                                                              total: inventoryController
                                                                   .filteredList[index]
                                                                   .retailPrice
                                                                   .obs,
-                                                              bulk: inventory
+                                                              bulk: inventoryController
                                                                   .filteredList[index]
                                                                   .unitConversion
                                                                   .obs,
                                                             );
 
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value
                                                                 .items
                                                                 .add(product);
                                                           } else {
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value
                                                                 .items[idx]
                                                                 .qty++;
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .purchaseOrder
                                                                 .value
                                                                 .items[idx]
                                                                 .total
-                                                                .value += inventory
+                                                                .value += inventoryController
                                                                 .filteredList[index]
                                                                 .retailPrice;
                                                           }
 
-                                                          purchaseOrder
+                                                          purchaseOrderController
                                                               .purchaseOrder
                                                               .refresh();
 
-                                                          purchaseOrder
+                                                          purchaseOrderController
                                                               .calculateSummary(
                                                                 wo: isWO,
                                                               );
@@ -677,7 +654,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       Expanded(
                                                         child: Text(
                                                           idx >= 0
-                                                              ? purchaseOrder
+                                                              ? purchaseOrderController
                                                                     .purchaseOrder
                                                                     .value
                                                                     .items[idx]
@@ -697,48 +674,48 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       IconButton(
                                                         onPressed: () {
                                                           if (idx > -1) {
-                                                            if (purchaseOrder
+                                                            if (purchaseOrderController
                                                                     .purchaseOrder
                                                                     .value
                                                                     .items[idx]
                                                                     .qty
                                                                     .value >
                                                                 1) {
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .value
                                                                   .items[idx]
                                                                   .qty--;
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .value
                                                                   .items[idx]
                                                                   .total
-                                                                  .value -= inventory
+                                                                  .value -= inventoryController
                                                                   .filteredList[index]
                                                                   .retailPrice;
                                                             } else {
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .totalQuantity
                                                                   .value--;
 
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .value
                                                                   .items
                                                                   .remove(
-                                                                    purchaseOrder
+                                                                    purchaseOrderController
                                                                         .purchaseOrder
                                                                         .value
                                                                         .items[idx],
                                                                   );
                                                             }
 
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .purchaseOrder
                                                                 .refresh();
 
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .calculateSummary(
                                                                   wo: isWO,
                                                                 );
@@ -761,70 +738,70 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       IconButton(
                                                         onPressed: () {
                                                           debugPrint(
-                                                            inventory
+                                                            inventoryController
                                                                 .filteredList[index]
                                                                 .unitConversion
                                                                 .toString(),
                                                           );
-                                                          if (inventory
+                                                          if (inventoryController
                                                                   .filteredList[index]
                                                                   .unitConversion >
                                                               1) {
                                                             if (idx == -1) {
                                                               PurchaseOrderProduct
                                                               product = PurchaseOrderProduct(
-                                                                id: inventory
+                                                                id: inventoryController
                                                                     .filteredList[index]
                                                                     .id
                                                                     .obs,
-                                                                name: inventory
+                                                                name: inventoryController
                                                                     .filteredList[index]
                                                                     .name
                                                                     .obs,
-                                                                qty: inventory
+                                                                qty: inventoryController
                                                                     .filteredList[index]
                                                                     .unitConversion
                                                                     .toInt()
                                                                     .obs,
-                                                                stock: inventory
+                                                                stock: inventoryController
                                                                     .filteredList[index]
                                                                     .stock
                                                                     .obs,
-                                                                rate: inventory
+                                                                rate: inventoryController
                                                                     .filteredList[index]
                                                                     .retailPrice
                                                                     .obs,
                                                                 discount:
                                                                     0.0.obs,
                                                                 total:
-                                                                    (inventory.filteredList[index].retailPrice *
-                                                                            inventory.filteredList[index].qty)
+                                                                    (inventoryController.filteredList[index].retailPrice *
+                                                                            inventoryController.filteredList[index].qty)
                                                                         .obs,
-                                                                bulk: inventory
+                                                                bulk: inventoryController
                                                                     .filteredList[index]
                                                                     .unitConversion
                                                                     .obs,
                                                               );
 
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .value
                                                                   .items
                                                                   .add(product);
                                                             } else {
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .value
                                                                   .items[idx]
-                                                                  .qty += inventory
+                                                                  .qty += inventoryController
                                                                   .filteredList[index]
                                                                   .unitConversion;
                                                             }
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .purchaseOrder
                                                                 .refresh();
 
-                                                            purchaseOrder
+                                                            purchaseOrderController
                                                                 .calculateSummary(
                                                                   wo: isWO,
                                                                 );
@@ -839,7 +816,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       // bulk qty
                                                       Expanded(
                                                         child: Text(
-                                                          inventory
+                                                          inventoryController
                                                               .filteredList[index]
                                                               .unitConversion
                                                               .toString(),
@@ -854,44 +831,44 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                       // decrease qty
                                                       IconButton(
                                                         onPressed: () {
-                                                          if (inventory
+                                                          if (inventoryController
                                                                   .filteredList[index]
                                                                   .unitConversion >
                                                               1) {
                                                             if (idx > -1) {
-                                                              if (purchaseOrder
+                                                              if (purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .items[idx]
                                                                       .qty
                                                                       .value >=
-                                                                  inventory
+                                                                  inventoryController
                                                                       .filteredList[index]
                                                                       .unitConversion) {
-                                                                purchaseOrder
+                                                                purchaseOrderController
                                                                     .purchaseOrder
                                                                     .value
                                                                     .items[idx]
-                                                                    .qty -= inventory
+                                                                    .qty -= inventoryController
                                                                     .filteredList[index]
                                                                     .unitConversion;
                                                               } else {
-                                                                purchaseOrder
+                                                                purchaseOrderController
                                                                     .totalQuantity
-                                                                    .value -= inventory
+                                                                    .value -= inventoryController
                                                                     .filteredList[index]
                                                                     .unitConversion;
 
-                                                                if (purchaseOrder
+                                                                if (purchaseOrderController
                                                                         .totalQuantity
                                                                         .value ==
                                                                     0) {
-                                                                  purchaseOrder
+                                                                  purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .items
                                                                       .remove(
-                                                                        purchaseOrder
+                                                                        purchaseOrderController
                                                                             .purchaseOrder
                                                                             .value
                                                                             .items[idx],
@@ -899,11 +876,11 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                                 }
                                                               }
 
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .purchaseOrder
                                                                   .refresh();
 
-                                                              purchaseOrder
+                                                              purchaseOrderController
                                                                   .calculateSummary(
                                                                     wo: isWO,
                                                                   );
@@ -923,13 +900,13 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                 Expanded(
                                                   child: Text(
                                                     idx >= 0
-                                                        ? (purchaseOrder
+                                                        ? (purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .items[idx]
                                                                       .qty
                                                                       .value *
-                                                                  purchaseOrder
+                                                                  purchaseOrderController
                                                                       .purchaseOrder
                                                                       .value
                                                                       .items[idx]
@@ -950,7 +927,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           );
                                         } else {
                                           PurchaseOrderProduct product =
-                                              purchaseOrder
+                                              purchaseOrderController
                                                   .purchaseOrder
                                                   .value
                                                   .items[index];
@@ -1049,7 +1026,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                     ),
 
                   // purchase order detail content
-                  if (purchaseOrder.purchaseOrder.value.dealer.isNotEmpty)
+                  if (purchaseOrderController.purchaseOrder.value.dealer.isNotEmpty)
                     Expanded(
                       child: Card(
                         elevation: 10,
@@ -1064,7 +1041,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                             spacing: 10,
                             children: [
                               // bill details
-                              if (!widget.isReturn && !widget.isLamachour)
+                              if (!isReturn && !isLamachour)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -1077,10 +1054,10 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                       child: Obx(
                                         () => TextFormField(
                                           keyboardType: TextInputType.text,
-                                          controller: purchaseOrder.bill.value,
+                                          controller: purchaseOrderController.bill.value,
                                           textInputAction: TextInputAction.next,
                                           readOnly:
-                                              widget.purchaseOrder != null,
+                                              purchaseOrder != null,
                                           decoration: InputDecoration(
                                             labelText: 'Bill No',
                                             hintText: 'SH-0356',
@@ -1104,9 +1081,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         () => TextFormField(
                                           keyboardType: TextInputType.number,
                                           controller:
-                                              purchaseOrder.cheque.value,
+                                              purchaseOrderController.cheque.value,
                                           textInputAction: TextInputAction.next,
-                                          readOnly: purchaseOrder
+                                          readOnly: purchaseOrderController
                                               .purchaseOrder
                                               .value
                                               .chequed,
@@ -1145,7 +1122,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 child: Obx(
                                   () => TextFormField(
                                     keyboardType: TextInputType.number,
-                                    controller: purchaseOrder.grossTotal.value,
+                                    controller: purchaseOrderController.grossTotal.value,
                                     textInputAction: TextInputAction.next,
                                     readOnly: true,
                                     decoration: InputDecoration(
@@ -1161,7 +1138,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 ),
                               ),
 
-                              if (!widget.isReturn)
+                              if (!isReturn)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -1182,31 +1159,31 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               () => TextFormField(
                                                 keyboardType:
                                                     TextInputType.number,
-                                                controller: purchaseOrder
+                                                controller: purchaseOrderController
                                                     .totalDiscount
                                                     .value,
                                                 textInputAction:
                                                     TextInputAction.next,
                                                 readOnly:
-                                                    widget.purchaseOrder !=
+                                                    purchaseOrder !=
                                                     null,
                                                 onFieldSubmitted: (v) {
-                                                  if (widget.purchaseOrder ==
+                                                  if (purchaseOrder ==
                                                       null) {
-                                                    purchaseOrder
+                                                    purchaseOrderController
                                                             .totalDiscountAmount
                                                             .value
                                                             .text =
                                                         ((double.parse(v) /
                                                                     100) *
                                                                 double.parse(
-                                                                  purchaseOrder
+                                                                  purchaseOrderController
                                                                       .grossTotal
                                                                       .value
                                                                       .text,
                                                                 ))
                                                             .toStringAsFixed(2);
-                                                    purchaseOrder
+                                                    purchaseOrderController
                                                         .calculateSummary(
                                                           wo: isWO,
                                                         );
@@ -1223,7 +1200,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                   border: InputBorder.none,
                                                 ),
                                                 // onFieldSubmitted: (v) =>
-                                                //     purchaseOrder.calculateSummary,
+                                                //     purchaseOrderController.calculateSummary,
                                               ),
                                             ),
                                           ),
@@ -1243,31 +1220,31 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                               () => TextFormField(
                                                 keyboardType:
                                                     TextInputType.number,
-                                                controller: purchaseOrder
+                                                controller: purchaseOrderController
                                                     .totalDiscountAmount
                                                     .value,
                                                 textInputAction:
                                                     TextInputAction.next,
                                                 readOnly:
-                                                    widget.purchaseOrder !=
+                                                    purchaseOrder !=
                                                     null,
                                                 onFieldSubmitted: (v) {
-                                                  if (widget.purchaseOrder ==
+                                                  if (purchaseOrder ==
                                                       null) {
-                                                    purchaseOrder
+                                                    purchaseOrderController
                                                             .totalDiscount
                                                             .value
                                                             .text =
                                                         ((double.parse(v) /
                                                                     double.parse(
-                                                                      purchaseOrder
+                                                                      purchaseOrderController
                                                                           .grossTotal
                                                                           .value
                                                                           .text,
                                                                     )) *
                                                                 100)
                                                             .toStringAsFixed(2);
-                                                    purchaseOrder
+                                                    purchaseOrderController
                                                         .calculateSummary(
                                                           wo: isWO,
                                                         );
@@ -1305,13 +1282,13 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                           () => TextFormField(
                                             keyboardType: TextInputType.number,
                                             controller:
-                                                purchaseOrder.vatAmount.value,
+                                                purchaseOrderController.vatAmount.value,
                                             readOnly:
-                                                widget.purchaseOrder != null,
+                                                purchaseOrder != null,
                                             textInputAction:
                                                 TextInputAction.next,
                                             onFieldSubmitted: (v) =>
-                                                purchaseOrder.calculateSummary(
+                                                purchaseOrderController.calculateSummary(
                                                   wo: isWO,
                                                 ),
                                             decoration: InputDecoration(
@@ -1339,11 +1316,11 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                         () => TextFormField(
                                           keyboardType: TextInputType.number,
                                           controller:
-                                              purchaseOrder.roundOff.value,
+                                              purchaseOrderController.roundOff.value,
                                           readOnly:
-                                              widget.purchaseOrder != null,
+                                              purchaseOrder != null,
                                           textInputAction: TextInputAction.next,
-                                          onFieldSubmitted: (v) => purchaseOrder
+                                          onFieldSubmitted: (v) => purchaseOrderController
                                               .calculateSummary(wo: isWO),
                                           decoration: InputDecoration(
                                             labelText: 'Round Off',
@@ -1369,14 +1346,14 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                 child: Obx(
                                   () => TextFormField(
                                     onTap: () {
-                                      if (widget.purchaseOrder == null) {
-                                        purchaseOrder.calculateSummary(
+                                      if (purchaseOrder == null) {
+                                        purchaseOrderController.calculateSummary(
                                           wo: isWO,
                                         );
                                       }
                                     },
                                     keyboardType: TextInputType.number,
-                                    controller: purchaseOrder.netTotal.value,
+                                    controller: purchaseOrderController.netTotal.value,
                                     textInputAction: TextInputAction.done,
                                     readOnly: true,
                                     decoration: InputDecoration(
@@ -1393,13 +1370,13 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                               ),
 
                               // action buttons
-                              (widget.purchaseOrder == null)
+                              (purchaseOrder == null)
                                   ? Padding(
                                       padding: const EdgeInsets.only(
                                         bottom: 10.0,
                                       ),
                                       child: Obx(
-                                        () => (purchaseOrder.processing.value)
+                                        () => (purchaseOrderController.processing.value)
                                             ? Center(
                                                 child:
                                                     CircularProgressIndicator(),
@@ -1420,29 +1397,27 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                           ),
                                                     ),
                                                     onPressed: () async {
-                                                      if (purchaseOrder
+                                                      if (purchaseOrderController
                                                           .purchaseOrder
                                                           .value
                                                           .items
                                                           .isNotEmpty) {
-                                                        await purchaseOrder
+                                                        await purchaseOrderController
                                                             .postSummary(
                                                               isPod:
-                                                                  inventory
+                                                                  inventoryController
                                                                       .selectedDealer
                                                                       .value!
                                                                       .type ==
                                                                   'pods',
                                                               isSnacks:
-                                                                  inventory
+                                                                  inventoryController
                                                                       .selectedDealer
                                                                       .value!
                                                                       .type ==
                                                                   'snacks',
-                                                              isLamachour: widget
-                                                                  .isLamachour,
-                                                              isReturn: widget
-                                                                  .isReturn,
+                                                              isLamachour: isLamachour,
+                                                              isReturn: isReturn,
                                                             )
                                                             .then((e) {
                                                               ScaffoldMessenger.of(
@@ -1450,10 +1425,9 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                               ).showSnackBar(
                                                                 SnackBar(
                                                                   content: Text(
-                                                                    (widget.isLamachour)
+                                                                    (isLamachour)
                                                                         ? 'Products added for Lamachour.'
-                                                                        : (widget
-                                                                              .isReturn)
+                                                                        : (isReturn)
                                                                         ? "Return bill created."
                                                                         : 'Order summary posted!',
                                                                   ),
@@ -1503,7 +1477,7 @@ class _PurchaseOrderState extends State<PurchaseOrder> {
                                                   //         ),
                                                   //   ),
                                                   //   onPressed: () =>
-                                                  //       purchaseOrder
+                                                  //       purchaseOrderController
                                                   //           .calculateSummary(
                                                   //             wo: isWO,
                                                   //           ),

@@ -1,45 +1,45 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/account.dart' as controller_account;
+import '../controllers/cart.dart' as controller_cart;
 import '../controllers/loyalty.dart' as controller_loyalty;
+import '../controllers/sales_order.dart' as sales_order_controller;
 import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
-import '../controllers/sales_order.dart' as sales_order_controller;
-import '../controllers/cart.dart' as controller_cart;
 import '../models/cart.dart';
 import '../models/loyalty.dart' as models_loyalty;
 import 'components/pop_up_components.dart';
 
-class SalesOrder extends StatefulWidget {
-  const SalesOrder({super.key});
+class SalesOrder extends StatelessWidget {
+  SalesOrder({super.key});
 
-  @override
-  State<SalesOrder> createState() => _SalesOrderState();
-}
+  final controller_account.Account accountController =
+      Get.find<controller_account.Account>();
 
-class _SalesOrderState extends State<SalesOrder> {
-  controller_account.Account account = Get.find<controller_account.Account>();
-  sales_order_controller.SalesOrder salesOrder = Get.put(
+  final sales_order_controller.SalesOrder salesOrderController = Get.put(
     sales_order_controller.SalesOrder(),
   );
-  controller_cart.Cart cart = Get.put(controller_cart.Cart());
-  controller_loyalty.Loyalty loyalty = Get.put(controller_loyalty.Loyalty());
 
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<sales_order_controller.SalesOrder>();
-    Get.delete<controller_cart.Cart>();
-    Get.delete<controller_loyalty.Loyalty>();
-  }
+  final controller_cart.Cart cartController = Get.put(controller_cart.Cart());
 
+  final controller_loyalty.Loyalty loyaltyController = Get.put(
+    controller_loyalty.Loyalty(),
+  );
+
+  // @override
   @override
   Widget build(BuildContext context) {
-    salesOrder.discountPerc.value.text = cart.cart.value.discount
+    salesOrderController.discountPerc.value.text = cartController
+        .cart
+        .value
+        .discount
         .toStringAsFixed(2);
-    salesOrder.discountAmount.value.text = cart.cart.value.discountAmount
+    salesOrderController.discountAmount.value.text = cartController
+        .cart
+        .value
+        .discountAmount
         .toStringAsFixed(2);
 
     return Scaffold(
@@ -47,16 +47,16 @@ class _SalesOrderState extends State<SalesOrder> {
         backgroundColor: Colors.transparent,
         title: Text(
           'Checkout',
-          style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
+          style: customThemeData(context).textTheme.labelMedium!.copyWith(
             // color: Colors.white70,
           ),
         ),
         centerTitle: true,
-        actions: (cart.cart.value.products.isNotEmpty)
+        actions: (cartController.cart.value.products.isNotEmpty)
             ? [
                 IconButton(
                   onPressed: () {
-                    cart.clearCart();
+                    cartController.clearCart();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: const Text('Cart cleared')),
                     );
@@ -73,7 +73,7 @@ class _SalesOrderState extends State<SalesOrder> {
             children: [
               // cart summary
               Container(
-                width: account.isMobile.value
+                width: accountController.isMobile.value
                     ? null
                     : MediaQuery.sizeOf(context).width - 400,
                 padding: EdgeInsets.all(20),
@@ -87,11 +87,10 @@ class _SalesOrderState extends State<SalesOrder> {
                         children: [
                           Icon(CupertinoIcons.cart_fill),
                           Text(
-                            'ORDER ITEMS (${cart.cart.value.products.length})',
-                            style: CustomThemeData
-                                .appThemeData
-                                .textTheme
-                                .labelMedium!,
+                            'ORDER ITEMS (${cartController.cart.value.products.length})',
+                            style: customThemeData(
+                              context,
+                            ).textTheme.labelMedium!,
                             // .copyWith(color: Colors.grey),
                           ),
                         ],
@@ -101,7 +100,7 @@ class _SalesOrderState extends State<SalesOrder> {
                     // cart items
                     Obx(
                       () => ListView.builder(
-                        itemCount: cart.cart.value.products.length,
+                        itemCount: cartController.cart.value.products.length,
                         physics: NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
@@ -125,7 +124,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          cart
+                                          cartController
                                               .cart
                                               .value
                                               .products[index]
@@ -133,8 +132,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                               .capitalizeFirst!,
                                           overflow: TextOverflow.ellipsis,
                                           maxLines: 2,
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .bodyMedium!
                                               .copyWith(
@@ -143,9 +141,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                         ),
                                       ),
                                       Text(
-                                        'Rs. ${(cart.cart.value.products[index].mrp * cart.cart.value.products[index].qty).toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
+                                        'Rs. ${(cartController.cart.value.products[index].mrp * cartController.cart.value.products[index].qty).toStringAsFixed(2)}',
+                                        style: customThemeData(context)
                                             .textTheme
                                             .bodyMedium!
                                             .copyWith(
@@ -159,7 +156,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
-                                        cart
+                                        cartController
                                             .cart
                                             .value
                                             .products[index]
@@ -167,7 +164,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                             .capitalizeFirst!,
                                       ),
                                       Text(
-                                        'Rs. ${cart.cart.value.products[index].mrp.toStringAsFixed(2)} / unit',
+                                        'Rs. ${cartController.cart.value.products[index].mrp.toStringAsFixed(2)} / unit',
                                       ),
                                     ],
                                   ),
@@ -211,42 +208,44 @@ class _SalesOrderState extends State<SalesOrder> {
                                         spacing: 5,
                                         children: [
                                           GestureDetector(
-                                            onTap: () => cart.updateCart(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                            ),
+                                            onTap: () =>
+                                                cartController.updateCart(
+                                                  product: cartController
+                                                      .cart
+                                                      .value
+                                                      .products[index],
+                                                ),
                                             child: Icon(
                                               Icons.add_circle_outline,
                                             ),
                                           ),
                                           Text(
-                                            '${cart.cart.value.products[index].qty}',
-                                            style: CustomThemeData
-                                                .appThemeData
-                                                .textTheme
-                                                .labelMedium,
+                                            '${cartController.cart.value.products[index].qty}',
+                                            style: customThemeData(
+                                              context,
+                                            ).textTheme.labelMedium,
                                           ),
                                           GestureDetector(
-                                            onTap: () => cart.updateCart(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                              add: false,
-                                            ),
+                                            onTap: () =>
+                                                cartController.updateCart(
+                                                  product: cartController
+                                                      .cart
+                                                      .value
+                                                      .products[index],
+                                                  add: false,
+                                                ),
                                             child: Icon(
                                               Icons.remove_circle_outline,
                                             ),
                                           ),
                                           IconButton(
-                                            onPressed: () => cart.removeItem(
-                                              product: cart
-                                                  .cart
-                                                  .value
-                                                  .products[index],
-                                            ),
+                                            onPressed: () =>
+                                                cartController.removeItem(
+                                                  product: cartController
+                                                      .cart
+                                                      .value
+                                                      .products[index],
+                                                ),
                                             icon: Icon(
                                               Icons.delete,
                                               color: Colors.red,
@@ -283,16 +282,15 @@ class _SalesOrderState extends State<SalesOrder> {
                             Icon(CupertinoIcons.ticket),
                             Text(
                               'PAYMENT DETAILS',
-                              style: CustomThemeData
-                                  .appThemeData
-                                  .textTheme
-                                  .labelMedium,
+                              style: customThemeData(
+                                context,
+                              ).textTheme.labelMedium,
                             ),
                           ],
                         ),
 
                         // QR
-                        if (!account.userRole.value.customer)
+                        if (!accountController.userRole.value.customer)
                           IconButton(
                             onPressed: PopUpComponents().showQR,
                             icon: Icon(Icons.qr_code),
@@ -301,9 +299,9 @@ class _SalesOrderState extends State<SalesOrder> {
                     ),
 
                     // loyalty customer selection option
-                    if (cart.cart.value.netTotal >= 1100 &&
-                        cart.cart.value.discountAmount.value == 0.0 &&
-                        !account.userRole.value.customer)
+                    if (cartController.cart.value.netTotal >= 1100 &&
+                        cartController.cart.value.discountAmount.value == 0.0 &&
+                        !accountController.userRole.value.customer)
                       Obx(
                         () => Card(
                           elevation: 2,
@@ -323,8 +321,9 @@ class _SalesOrderState extends State<SalesOrder> {
                               children: [
                                 Expanded(
                                   child: Autocomplete<models_loyalty.Loyalty>(
-                                    textEditingController: loyalty.name.value,
-                                    focusNode: loyalty.focusNode,
+                                    textEditingController:
+                                        loyaltyController.name.value,
+                                    focusNode: loyaltyController.focusNode,
                                     optionsBuilder:
                                         (TextEditingValue textEditingValue) {
                                           if (textEditingValue.text == '') {
@@ -332,22 +331,24 @@ class _SalesOrderState extends State<SalesOrder> {
                                               models_loyalty.Loyalty
                                             >.empty();
                                           }
-                                          return loyalty.allLoyalties.where((
-                                            models_loyalty.Loyalty customer,
-                                          ) {
-                                            return (customer.name
-                                                .toLowerCase()
-                                                .contains(
-                                                  textEditingValue.text
-                                                      .toLowerCase(),
-                                                ));
-                                          });
+                                          return loyaltyController.allLoyalties
+                                              .where((
+                                                models_loyalty.Loyalty customer,
+                                              ) {
+                                                return (customer.name
+                                                    .toLowerCase()
+                                                    .contains(
+                                                      textEditingValue.text
+                                                          .toLowerCase(),
+                                                    ));
+                                              });
                                         },
                                     displayStringForOption:
                                         (models_loyalty.Loyalty customer) =>
                                             customer.name,
                                     onSelected: (models_loyalty.Loyalty selection) {
-                                      loyalty.salesCustomer = selection
+                                      loyaltyController
+                                          .salesCustomer = selection
                                           .obs; // set selected customer for loyalty bonus
 
                                       debugPrint(
@@ -355,25 +356,39 @@ class _SalesOrderState extends State<SalesOrder> {
                                       );
 
                                       // clearing discount to enable loyalty
-                                      salesOrder.discountPerc.value.text =
+                                      salesOrderController
+                                              .discountPerc
+                                              .value
+                                              .text =
                                           '0.0';
-                                      cart.cart.value.discount(0.0);
-                                      salesOrder.discountAmount.value.text =
+                                      cartController.cart.value.discount(0.0);
+                                      salesOrderController
+                                              .discountAmount
+                                              .value
+                                              .text =
                                           '0.0';
-                                      cart.cart.value.discountAmount(0.0);
+                                      cartController.cart.value.discountAmount(
+                                        0.0,
+                                      );
 
-                                      cart.updateTotal();
-                                      salesOrder.discountAmount.value.text =
-                                          cart.cart.value.discountAmount
-                                              .toStringAsFixed(1);
+                                      cartController.updateTotal();
+                                      salesOrderController
+                                          .discountAmount
+                                          .value
+                                          .text = cartController
+                                          .cart
+                                          .value
+                                          .discountAmount
+                                          .toStringAsFixed(1);
                                     },
                                   ),
                                 ),
-                                if (loyalty.salesCustomer.value != null)
+                                if (loyaltyController.salesCustomer.value !=
+                                    null)
                                   IconButton(
                                     onPressed: () {
-                                      loyalty.salesCustomer(null);
-                                      loyalty.name.value.clear();
+                                      loyaltyController.salesCustomer(null);
+                                      loyaltyController.name.value.clear();
                                     },
                                     icon: Icon(Icons.remove_circle_outline),
                                   ),
@@ -418,7 +433,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                     Obx(
                                       () => Text(
-                                        (cart.cart.value.discount)
+                                        (cartController.cart.value.discount)
                                             .toStringAsFixed(1),
                                         textAlign: TextAlign.end,
                                         style: TextStyle(
@@ -429,8 +444,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                   ],
                                 ),
-                                if (account.userRole.value.admin ||
-                                    account.userRole.value.staff)
+                                if (accountController.userRole.value.admin ||
+                                    accountController.userRole.value.staff)
                                   Obx(
                                     () => Wrap(
                                       spacing: 10,
@@ -447,13 +462,12 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '0%',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .bodyMedium!
                                                 .copyWith(
                                                   color:
-                                                      (salesOrder
+                                                      (salesOrderController
                                                               .discountPerc
                                                               .value
                                                               .text ==
@@ -463,20 +477,25 @@ class _SalesOrderState extends State<SalesOrder> {
                                                 ),
                                           ),
                                           selected:
-                                              (salesOrder
+                                              (salesOrderController
                                                   .discountPerc
                                                   .value
                                                   .text ==
                                               '0'),
                                           onSelected: (v) {
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '0';
-                                            cart.cart.value.discount(0);
-                                            cart.updateTotal();
-                                            salesOrder
+                                            cartController.cart.value.discount(
+                                              0,
+                                            );
+                                            cartController.updateTotal();
+                                            salesOrderController
                                                 .discountAmount
                                                 .value
-                                                .text = cart
+                                                .text = cartController
                                                 .cart
                                                 .value
                                                 .discountAmount
@@ -497,13 +516,12 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '1.5%',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .bodyMedium!
                                                 .copyWith(
                                                   color:
-                                                      (salesOrder
+                                                      (salesOrderController
                                                               .discountPerc
                                                               .value
                                                               .text ==
@@ -513,26 +531,31 @@ class _SalesOrderState extends State<SalesOrder> {
                                                 ),
                                           ),
                                           selected:
-                                              (salesOrder
+                                              (salesOrderController
                                                   .discountPerc
                                                   .value
                                                   .text ==
                                               '1.5'),
                                           onSelected: (v) {
                                             // check discount policy
-                                            if (cart.checkDiscountPolicy(
-                                              perc: 1.5,
-                                            )) {
-                                              cart.cart.value.discount(1.5);
+                                            if (cartController
+                                                .checkDiscountPolicy(
+                                                  perc: 1.5,
+                                                )) {
+                                              cartController.cart.value
+                                                  .discount(1.5);
                                             }
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '1.5';
 
-                                            cart.updateTotal();
-                                            salesOrder
+                                            cartController.updateTotal();
+                                            salesOrderController
                                                 .discountAmount
                                                 .value
-                                                .text = cart
+                                                .text = cartController
                                                 .cart
                                                 .value
                                                 .discountAmount
@@ -552,13 +575,12 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '2%',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .bodyMedium!
                                                 .copyWith(
                                                   color:
-                                                      (salesOrder
+                                                      (salesOrderController
                                                               .discountPerc
                                                               .value
                                                               .text ==
@@ -568,27 +590,33 @@ class _SalesOrderState extends State<SalesOrder> {
                                                 ),
                                           ),
                                           selected:
-                                              (salesOrder
+                                              (salesOrderController
                                                   .discountPerc
                                                   .value
                                                   .text ==
                                               '2'),
                                           onSelected: (v) {
                                             // check discount policy
-                                            if (cart.checkDiscountPolicy(
-                                              perc: 2,
-                                            )) {
-                                              cart.cart.value.discount(2);
+                                            if (cartController
+                                                .checkDiscountPolicy(perc: 2)) {
+                                              cartController.cart.value
+                                                  .discount(2);
                                             }
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '2';
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '2';
-                                            cart.updateTotal();
-                                            salesOrder
+                                            cartController.updateTotal();
+                                            salesOrderController
                                                 .discountAmount
                                                 .value
-                                                .text = cart
+                                                .text = cartController
                                                 .cart
                                                 .value
                                                 .discountAmount
@@ -608,13 +636,12 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                           label: Text(
                                             '2.5%',
-                                            style: CustomThemeData
-                                                .appThemeData
+                                            style: customThemeData(context)
                                                 .textTheme
                                                 .bodyMedium!
                                                 .copyWith(
                                                   color:
-                                                      (salesOrder
+                                                      (salesOrderController
                                                               .discountPerc
                                                               .value
                                                               .text ==
@@ -624,27 +651,35 @@ class _SalesOrderState extends State<SalesOrder> {
                                                 ),
                                           ),
                                           selected:
-                                              (salesOrder
+                                              (salesOrderController
                                                   .discountPerc
                                                   .value
                                                   .text ==
                                               '2.5'),
                                           onSelected: (v) {
                                             // check discount policy
-                                            if (cart.checkDiscountPolicy(
-                                              perc: 2.5,
-                                            )) {
-                                              cart.cart.value.discount(2.5);
+                                            if (cartController
+                                                .checkDiscountPolicy(
+                                                  perc: 2.5,
+                                                )) {
+                                              cartController.cart.value
+                                                  .discount(2.5);
                                             }
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '2.5';
-                                            salesOrder.discountPerc.value.text =
+                                            salesOrderController
+                                                    .discountPerc
+                                                    .value
+                                                    .text =
                                                 '2.5';
-                                            cart.updateTotal();
-                                            salesOrder
+                                            cartController.updateTotal();
+                                            salesOrderController
                                                 .discountAmount
                                                 .value
-                                                .text = cart
+                                                .text = cartController
                                                 .cart
                                                 .value
                                                 .discountAmount
@@ -671,7 +706,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                     Obx(
                                       () => Text(
-                                        'Rs. ${(cart.cart.value.discountAmount / 1.13).toStringAsFixed(1)}',
+                                        'Rs. ${(cartController.cart.value.discountAmount / 1.13).toStringAsFixed(1)}',
                                         textAlign: TextAlign.end,
                                         style: TextStyle(
                                           // fontSize: 36,
@@ -698,7 +733,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                     Obx(
                                       () => Text(
-                                        'Rs. ${(cart.cart.value.netTotal / 1.13).toStringAsFixed(1)}',
+                                        'Rs. ${(cartController.cart.value.netTotal / 1.13).toStringAsFixed(1)}',
                                         textAlign: TextAlign.end,
                                         style: TextStyle(
                                           // fontSize: 36,
@@ -725,7 +760,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                     Obx(
                                       () => Text(
-                                        'Rs. ${(cart.cart.value.netTotal * 0.13).toStringAsFixed(1)}',
+                                        'Rs. ${(cartController.cart.value.netTotal * 0.13).toStringAsFixed(1)}',
                                         textAlign: TextAlign.end,
                                         style: TextStyle(
                                           // fontSize: 36,
@@ -752,7 +787,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                     ),
                                     Obx(
                                       () => Text(
-                                        'Rs. ${cart.cart.value.netTotal.toStringAsFixed(1)}',
+                                        'Rs. ${cartController.cart.value.netTotal.toStringAsFixed(1)}',
                                         textAlign: TextAlign.end,
                                         style: TextStyle(
                                           fontSize: 28,
@@ -782,11 +817,11 @@ class _SalesOrderState extends State<SalesOrder> {
                             spacing: 20,
                             children: [
                               // customer details
-                              if (account.userRole.value.customer)
+                              if (accountController.userRole.value.customer)
                                 Container(
                                   padding: EdgeInsets.all(10),
                                   child: Form(
-                                    key: salesOrder.customerFormKey,
+                                    key: salesOrderController.customerFormKey,
                                     child: Column(
                                       spacing: 20,
                                       children: [
@@ -809,8 +844,9 @@ class _SalesOrderState extends State<SalesOrder> {
                                             ),
                                           ),
                                           child: TextFormField(
-                                            controller:
-                                                salesOrder.customerName.value,
+                                            controller: salesOrderController
+                                                .customerName
+                                                .value,
                                             keyboardType: TextInputType.name,
                                             decoration: const InputDecoration(
                                               labelText: 'Full Name',
@@ -839,7 +875,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                             ),
                                           ),
                                           child: TextFormField(
-                                            controller: salesOrder
+                                            controller: salesOrderController
                                                 .customerContact
                                                 .value,
                                             keyboardType: TextInputType.phone,
@@ -865,15 +901,16 @@ class _SalesOrderState extends State<SalesOrder> {
                                 ),
 
                               // remarks
-                              if (!account.userRole.value.customer)
+                              if (!accountController.userRole.value.customer)
                                 Card(
                                   child: Container(
                                     padding: EdgeInsets.all(10),
                                     width: 300,
                                     child: RadioGroup<Remarks>(
-                                      groupValue: salesOrder.payment.value,
+                                      groupValue:
+                                          salesOrderController.payment.value,
                                       onChanged: (Remarks? value) {
-                                        salesOrder.payment(value);
+                                        salesOrderController.payment(value);
                                       },
                                       child: Column(
                                         crossAxisAlignment:
@@ -902,17 +939,19 @@ class _SalesOrderState extends State<SalesOrder> {
                                             title: TextFormField(
                                               maxLength: 15,
                                               readOnly:
-                                                  salesOrder.payment.value !=
+                                                  salesOrderController
+                                                      .payment
+                                                      .value !=
                                                   Remarks.others,
-                                              controller: salesOrder
+                                              controller: salesOrderController
                                                   .remarksController
                                                   .value,
                                               onTap: () {
-                                                salesOrder
+                                                salesOrderController
                                                     .remarksController
                                                     .value
                                                     .clear();
-                                                salesOrder.payment(
+                                                salesOrderController.payment(
                                                   Remarks.others,
                                                 );
                                               },
@@ -939,8 +978,9 @@ class _SalesOrderState extends State<SalesOrder> {
                                 ),
 
                               // cash return
-                              if (salesOrder.payment.value == Remarks.cash &&
-                                  !account.userRole.value.customer)
+                              if (salesOrderController.payment.value ==
+                                      Remarks.cash &&
+                                  !accountController.userRole.value.customer)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -956,8 +996,9 @@ class _SalesOrderState extends State<SalesOrder> {
                                         ),
                                         Expanded(
                                           child: TextFormField(
-                                            controller:
-                                                cart.customerAmount.value,
+                                            controller: cartController
+                                                .customerAmount
+                                                .value,
 
                                             keyboardType: TextInputType.number,
                                             textInputAction:
@@ -970,14 +1011,14 @@ class _SalesOrderState extends State<SalesOrder> {
                                             onChanged: (value) {
                                               double val = double.parse(value);
 
-                                              cart.returnAmount(
+                                              cartController.returnAmount(
                                                 (val -
-                                                        (cart
+                                                        (cartController
                                                                 .cart
                                                                 .value
                                                                 .netTotal
                                                                 .value -
-                                                            cart
+                                                            cartController
                                                                 .cart
                                                                 .value
                                                                 .discountAmount
@@ -1003,7 +1044,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                         ),
                                         Text(
-                                          cart.returnAmount.value.toString(),
+                                          cartController.returnAmount.value
+                                              .toString(),
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w500,
@@ -1015,14 +1057,20 @@ class _SalesOrderState extends State<SalesOrder> {
                                 ),
 
                               // action buttons
-                              salesOrder.processing.value
+                              salesOrderController.processing.value
                                   ? Center(child: CircularProgressIndicator())
                                   : Wrap(
                                       spacing: 10,
                                       children: [
                                         // credit button
-                                        if (account.userRole.value.admin ||
-                                            account.userRole.value.staff)
+                                        if (accountController
+                                                .userRole
+                                                .value
+                                                .admin ||
+                                            accountController
+                                                .userRole
+                                                .value
+                                                .staff)
                                           ElevatedButton(
                                             style: ElevatedButton.styleFrom(
                                               padding: EdgeInsets.symmetric(
@@ -1032,7 +1080,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                             ),
                                             onPressed: () async {
                                               displayBottomSheet(
-                                                cart: cart.cart.value,
+                                                context,
+                                                cart: cartController.cart.value,
                                               );
                                             },
                                             child: Text(
@@ -1054,22 +1103,25 @@ class _SalesOrderState extends State<SalesOrder> {
                                             ),
                                           ),
                                           onPressed: () async {
-                                            if (account
+                                            if (accountController
                                                 .userRole
                                                 .value
                                                 .customer) {
-                                              if (salesOrder
+                                              if (salesOrderController
                                                   .customerFormKey
                                                   .currentState!
                                                   .validate()) {
                                                 // place customer order
-                                                await salesOrder
+                                                await salesOrderController
                                                     .createCreditOrder(
-                                                      cart: cart.cart.value,
-                                                      custDetail: salesOrder
-                                                          .customerName
-                                                          .value
-                                                          .text,
+                                                      cart: cartController
+                                                          .cart
+                                                          .value,
+                                                      custDetail:
+                                                          salesOrderController
+                                                              .customerName
+                                                              .value
+                                                              .text,
                                                       isCustomer: true,
                                                     )
                                                     .then((response) async {
@@ -1083,7 +1135,8 @@ class _SalesOrderState extends State<SalesOrder> {
                                                         ),
                                                       );
 
-                                                      cart.clearCart();
+                                                      cartController
+                                                          .clearCart();
                                                     })
                                                     .catchError((e) {
                                                       ScaffoldMessenger.of(
@@ -1099,23 +1152,25 @@ class _SalesOrderState extends State<SalesOrder> {
                                               }
                                             } else {
                                               // place sales order
-                                              await salesOrder
+                                              await salesOrderController
                                                   .confirmOrder(
-                                                    cart: cart.cart.value,
+                                                    cart: cartController
+                                                        .cart
+                                                        .value,
                                                   )
                                                   .then((response) async {
-                                                    if (loyalty
+                                                    if (loyaltyController
                                                                 .salesCustomer
                                                                 .value !=
                                                             null &&
-                                                        cart
+                                                        cartController
                                                                 .cart
                                                                 .value
                                                                 .discountAmount
                                                                 .value ==
                                                             0.0) {
                                                       // applying loyalty
-                                                      await loyalty
+                                                      await loyaltyController
                                                           .updateCustomerSalesPoint()
                                                           .then((e) {
                                                             ScaffoldMessenger.of(
@@ -1139,7 +1194,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                                         ),
                                                       );
                                                     }
-                                                    cart.clearCart();
+                                                    cartController.clearCart();
                                                   })
                                                   .catchError((e) {
                                                     ScaffoldMessenger.of(
@@ -1155,7 +1210,10 @@ class _SalesOrderState extends State<SalesOrder> {
                                             }
                                           },
                                           child: Text(
-                                            account.userRole.value.customer
+                                            accountController
+                                                    .userRole
+                                                    .value
+                                                    .customer
                                                 ? 'CONFIRM'
                                                 : 'COMPLETE',
                                             style: TextStyle(
@@ -1166,9 +1224,9 @@ class _SalesOrderState extends State<SalesOrder> {
                                         ),
                                       ],
                                     ),
-                              if (!account.userRole.value.customer)
+                              if (!accountController.userRole.value.customer)
                                 Text(
-                                  (cart.cart.value.grossTotal * 1.13)
+                                  (cartController.cart.value.grossTotal * 1.13)
                                       .toStringAsFixed(1),
                                   style: TextStyle(fontSize: 12),
                                 ),
@@ -1188,7 +1246,7 @@ class _SalesOrderState extends State<SalesOrder> {
   }
 
   // bottomsheet for credit information
-  displayBottomSheet({required Cart cart}) {
+  displayBottomSheet(BuildContext context, {required Cart cart}) {
     final formKey = GlobalKey<FormState>();
     Rx<TextEditingController> custDetails = TextEditingController().obs;
 
@@ -1288,7 +1346,7 @@ class _SalesOrderState extends State<SalesOrder> {
                                           ),
                                         ),
                                       );
-                                      this.cart.clearCart();
+                                      this.cartController.clearCart();
                                     })
                                     .catchError((e) {
                                       ScaffoldMessenger.of(

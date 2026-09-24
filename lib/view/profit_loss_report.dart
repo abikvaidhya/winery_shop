@@ -6,33 +6,22 @@ import 'package:responsive_builder/responsive_builder.dart';
 import 'package:winery_shop/view/expense_report.dart';
 import 'package:winery_shop/view/purchase_order_report.dart';
 import 'package:winery_shop/view/sales_order_report.dart';
+
 import '../controllers/profit_loss.dart' as controller_pl;
 import '../misc/custom_theme_data.dart';
 import '../view/purchase_order.dart';
 import 'components/loading_animations.dart';
 
-class ProfitLossReport extends StatefulWidget {
-  const ProfitLossReport({super.key, this.isPods = false});
+class ProfitLossReport extends StatelessWidget {
+  ProfitLossReport({super.key, this.isPods = false});
 
   final bool isPods;
 
-  @override
-  State<ProfitLossReport> createState() => _ProfitLossReportState();
-}
-
-class _ProfitLossReportState extends State<ProfitLossReport> {
-  controller_pl.ProfitLoss profitLossReport = Get.put(
+  final controller_pl.ProfitLoss profitLossReportController = Get.put(
     controller_pl.ProfitLoss(),
   );
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    profitLossReport.createSummary(isPods: widget.isPods);
-  }
-
-  show() async {
+  show(BuildContext context) async {
     await showDateRangePicker(
           context: context,
           initialEntryMode: DatePickerEntryMode.calendarOnly,
@@ -55,12 +44,12 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
         )
         .then((result) {
           if (result != null) {
-            profitLossReport.dateSelected(true);
+            profitLossReportController.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.toString()} - ${result.end.toString()}',
             );
-            profitLossReport.selectedDateRange.value = result;
-            profitLossReport.createSummary(isPods: widget.isPods);
+            profitLossReportController.selectedDateRange.value = result;
+            profitLossReportController.createSummary(isPods: isPods);
           }
         })
         .catchError((e) {
@@ -69,14 +58,9 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
   }
 
   @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<controller_pl.ProfitLoss>();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    profitLossReportController.createSummary(isPods: isPods);
+
     return ResponsiveBuilder(
       builder: (BuildContext context, SizingInformation screen) => Card(
         elevation: 10,
@@ -109,7 +93,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                         children: [
                           IconButton(
                             icon: Icon(CupertinoIcons.calendar),
-                            onPressed: show,
+                            onPressed: () => show(context),
                           ),
                           // option menu pop-up
                           MenuAnchor(
@@ -135,9 +119,9 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               ListTile(
                                 title: Text(' Show for today '),
                                 onTap: () {
-                                  profitLossReport.dateSelected(true);
+                                  profitLossReportController.dateSelected(true);
 
-                                  profitLossReport.selectedDateRange(
+                                  profitLossReportController.selectedDateRange(
                                     DateTimeRange(
                                       start: DateTime(
                                         DateTime.now().year,
@@ -148,8 +132,8 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                     ),
                                   );
 
-                                  profitLossReport.createSummary(
-                                    isPods: widget.isPods,
+                                  profitLossReportController.createSummary(
+                                    isPods: isPods,
                                     showAll: false,
                                   );
                                 },
@@ -178,10 +162,11 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               // ),
                               ListTile(
                                 title: Text(' Show All '),
-                                onTap: () => profitLossReport.createSummary(
-                                  isPods: widget.isPods,
-                                  showAll: true,
-                                ),
+                                onTap: () =>
+                                    profitLossReportController.createSummary(
+                                      isPods: isPods,
+                                      showAll: true,
+                                    ),
                               ),
                               // ListTile(onTap: show, title: Text(' Pick date ')),
                             ],
@@ -210,11 +195,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                 Text('DAYS'),
                                 Obx(
                                   () => Text(
-                                    '${profitLossReport.selectedDateRange.value.end.difference(profitLossReport.selectedDateRange.value.start).inDays}',
-                                    style: CustomThemeData
-                                        .appThemeData
-                                        .textTheme
-                                        .labelLarge,
+                                    '${profitLossReportController.selectedDateRange.value.end.difference(profitLossReportController.selectedDateRange.value.start).inDays}',
+                                    style: customThemeData(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                 ),
                               ],
@@ -222,7 +206,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                           ),
                         ),
                       Obx(
-                        () => (profitLossReport.loadingPurchase.value)
+                        () => (profitLossReportController.loadingPurchase.value)
                             ? TileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -239,20 +223,20 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                         // style: TextStyle(fontSize: 12),
                                       ),
                                       Text(
-                                        'Rs. ${profitLossReport.netPurchase.toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
+                                        'Rs. ${profitLossReportController.netPurchase.toStringAsFixed(2)}',
+                                        style: customThemeData(
+                                          context,
+                                        ).textTheme.labelLarge,
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
                       ),
-                      if (!widget.isPods)
+                      if (!isPods)
                         Obx(
-                          () => (profitLossReport.loadingExpenses.value)
+                          () =>
+                              (profitLossReportController.loadingExpenses.value)
                               ? TileShimmer()
                               : Card(
                                   margin: EdgeInsets.zero,
@@ -270,11 +254,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                           // style: TextStyle(fontSize: 12),
                                         ),
                                         Text(
-                                          'Rs. ${profitLossReport.netExpense.toStringAsFixed(2)}',
-                                          style: CustomThemeData
-                                              .appThemeData
-                                              .textTheme
-                                              .labelLarge,
+                                          'Rs. ${profitLossReportController.netExpense.toStringAsFixed(2)}',
+                                          style: customThemeData(
+                                            context,
+                                          ).textTheme.labelLarge,
                                         ),
                                       ],
                                     ),
@@ -282,7 +265,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                 ),
                         ),
                       Obx(
-                        () => (profitLossReport.loadingSales.value)
+                        () => (profitLossReportController.loadingSales.value)
                             ? TileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -299,11 +282,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                         // style: TextStyle(fontSize: 12),
                                       ),
                                       Text(
-                                        'Rs. ${profitLossReport.netSales.value.toStringAsFixed(2)}',
-                                        style: CustomThemeData
-                                            .appThemeData
-                                            .textTheme
-                                            .labelLarge,
+                                        'Rs. ${profitLossReportController.netSales.value.toStringAsFixed(2)}',
+                                        style: customThemeData(
+                                          context,
+                                        ).textTheme.labelLarge,
                                       ),
                                     ],
                                   ),
@@ -311,7 +293,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                               ),
                       ),
                       Obx(
-                        () => (profitLossReport.loadingSales.value)
+                        () => (profitLossReportController.loadingSales.value)
                             ? TileShimmer()
                             : Card(
                                 margin: EdgeInsets.zero,
@@ -329,15 +311,14 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                       ),
                                       Obx(
                                         () => Text(
-                                          'Rs. ${profitLossReport.netProfit.value.toStringAsFixed(2)}',
+                                          'Rs. ${profitLossReportController.netProfit.value.toStringAsFixed(2)}',
 
-                                          style: CustomThemeData
-                                              .appThemeData
+                                          style: customThemeData(context)
                                               .textTheme
                                               .labelLarge!
                                               .copyWith(
                                                 color:
-                                                    (profitLossReport
+                                                    (profitLossReportController
                                                         .netProfit
                                                         .value
                                                         .isLowerThan(500))
@@ -361,17 +342,20 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
-                      profitLossReport.dateSelected.value
-                          ? profitLossReport.selectedDateRange.value.start
+                      profitLossReportController.dateSelected.value
+                          ? profitLossReportController
+                                        .selectedDateRange
+                                        .value
+                                        .start
                                         .difference(
-                                          profitLossReport
+                                          profitLossReportController
                                               .selectedDateRange
                                               .value
                                               .end,
                                         ) <
                                     Duration(days: 1)
-                                ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)}'
-                                : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReport.selectedDateRange.value.end)}'
+                                ? 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReportController.selectedDateRange.value.start)}'
+                                : 'Summary for ${DateFormat.yMMMMd('en_US').format(profitLossReportController.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(profitLossReportController.selectedDateRange.value.end)}'
                           : 'Summary for this month',
                       style: TextStyle(
                         // fontSize: 18,
@@ -419,8 +403,8 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                 ],
                               ),
                             ),
-                            if (!widget.isPods) VerticalDivider(),
-                            if (!widget.isPods)
+                            if (!isPods) VerticalDivider(),
+                            if (!isPods)
                               Expanded(
                                 child: Row(
                                   children: [
@@ -478,12 +462,15 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                             // purchase orders
                             Expanded(
                               child: Obx(
-                                () => (profitLossReport.loadingPurchase.value)
+                                () =>
+                                    (profitLossReportController
+                                        .loadingPurchase
+                                        .value)
                                     ? Center(child: CircularProgressIndicator())
                                     : ListView.separated(
                                         // physics: NeverScrollableScrollPhysics(),
                                         padding: EdgeInsets.only(bottom: 20),
-                                        itemCount: profitLossReport
+                                        itemCount: profitLossReportController
                                             .purchaseOrders
                                             .length,
                                         shrinkWrap: true,
@@ -491,16 +478,17 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                           return ListTile(
                                             onTap: () => Get.to(
                                               () => PurchaseOrder(
-                                                purchaseOrder: profitLossReport
-                                                    .purchaseOrders[index],
+                                                purchaseOrder:
+                                                    profitLossReportController
+                                                        .purchaseOrders[index],
                                               ),
                                             ),
                                             title: Text(
-                                              'Bill number : ${profitLossReport.purchaseOrders[index].billNumber}',
+                                              'Bill number : ${profitLossReportController.purchaseOrders[index].billNumber}',
                                               style: TextStyle(fontSize: 18),
                                             ),
                                             trailing: Text(
-                                              profitLossReport
+                                              profitLossReportController
                                                   .purchaseOrders[index]
                                                   .createdAt
                                                   .toString()
@@ -512,15 +500,15 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                               spacing: 10,
                                               children: [
                                                 Text(
-                                                  profitLossReport
+                                                  profitLossReportController
                                                       .purchaseOrders[index]
                                                       .dealer,
                                                 ),
                                                 Text(
-                                                  '${profitLossReport.purchaseOrders[index].items.length} item(s)',
+                                                  '${profitLossReportController.purchaseOrders[index].items.length} item(s)',
                                                 ),
                                                 Text(
-                                                  'Net Total: Rs ${profitLossReport.purchaseOrders[index].netTotal}/-',
+                                                  'Net Total: Rs ${profitLossReportController.purchaseOrders[index].netTotal}/-',
                                                 ),
                                               ],
                                             ),
@@ -538,17 +526,21 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                             ),
 
                             // expenses
-                            if (!widget.isPods)
+                            if (!isPods)
                               Expanded(
                                 child: Obx(
-                                  () => (profitLossReport.loadingExpenses.value)
+                                  () =>
+                                      (profitLossReportController
+                                          .loadingExpenses
+                                          .value)
                                       ? Center(
                                           child: CircularProgressIndicator(),
                                         )
                                       : ListView.separated(
                                           // physics: NeverScrollableScrollPhysics(),
-                                          itemCount:
-                                              profitLossReport.expenses.length,
+                                          itemCount: profitLossReportController
+                                              .expenses
+                                              .length,
                                           shrinkWrap: true,
                                           itemBuilder:
                                               (
@@ -557,7 +549,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                               ) {
                                                 return ListTile(
                                                   title: Text(
-                                                    'Dealer : ${profitLossReport.expenses[index].dealer}',
+                                                    'Dealer : ${profitLossReportController.expenses[index].dealer}',
                                                     style: TextStyle(
                                                       fontSize: 18,
                                                     ),
@@ -568,7 +560,7 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                                             .start,
                                                     children: [
                                                       Text(
-                                                        'Bill number: ${profitLossReport.expenses[index].billNumber}\nNet Total: Rs ${profitLossReport.expenses[index].netTotal}/-',
+                                                        'Bill number: ${profitLossReportController.expenses[index].billNumber}\nNet Total: Rs ${profitLossReportController.expenses[index].netTotal}/-',
                                                       ),
                                                     ],
                                                   ),
@@ -591,18 +583,22 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                             // sales orders
                             Expanded(
                               child: Obx(
-                                () => (profitLossReport.loadingSales.value)
+                                () =>
+                                    (profitLossReportController
+                                        .loadingSales
+                                        .value)
                                     ? Center(child: CircularProgressIndicator())
                                     : ListView.separated(
                                         // physics: NeverScrollableScrollPhysics(),
                                         shrinkWrap: true,
-                                        itemCount:
-                                            profitLossReport.salesOrders.length,
+                                        itemCount: profitLossReportController
+                                            .salesOrders
+                                            .length,
                                         itemBuilder: (BuildContext context, int orderIndex) {
                                           return ListTile(
                                             minTileHeight: 50,
                                             title: Text(
-                                              'Order number : ${profitLossReport.salesOrders[orderIndex].id}',
+                                              'Order number : ${profitLossReportController.salesOrders[orderIndex].id}',
                                               style: TextStyle(fontSize: 18),
                                             ),
                                             subtitle: Column(
@@ -611,10 +607,10 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                               spacing: 10,
                                               children: [
                                                 Text(
-                                                  'Gross total : Rs. ${profitLossReport.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${profitLossReport.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(profitLossReport.salesOrders[orderIndex].netTotal - profitLossReport.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
+                                                  'Gross total : Rs. ${profitLossReportController.salesOrders[orderIndex].grossTotal.toStringAsFixed(2)}\nNet total : Rs. ${profitLossReportController.salesOrders[orderIndex].netTotal.toStringAsFixed(2)}\nProfit : Rs. ${(profitLossReportController.salesOrders[orderIndex].netTotal - profitLossReportController.salesOrders[orderIndex].grossTotal).toStringAsFixed(2)}/-',
                                                 ),
                                                 Text(
-                                                  'Remarks : ${profitLossReport.salesOrders[orderIndex].remarks} | ${profitLossReport.salesOrders[orderIndex].type}',
+                                                  'Remarks : ${profitLossReportController.salesOrders[orderIndex].remarks} | ${profitLossReportController.salesOrders[orderIndex].type}',
                                                 ),
                                               ],
                                             ),
@@ -625,16 +621,16 @@ class _ProfitLossReportState extends State<ProfitLossReport> {
                                               children: [
                                                 Text(
                                                   textAlign: TextAlign.center,
-                                                  '${(profitLossReport.salesOrders[orderIndex].createdAt).day}/${(profitLossReport.salesOrders[orderIndex].createdAt).month}/${(profitLossReport.salesOrders[orderIndex].createdAt).year}\n${(profitLossReport.salesOrders[orderIndex].createdAt).hour}:${(profitLossReport.salesOrders[orderIndex].createdAt).minute}',
+                                                  '${(profitLossReportController.salesOrders[orderIndex].createdAt).day}/${(profitLossReportController.salesOrders[orderIndex].createdAt).month}/${(profitLossReportController.salesOrders[orderIndex].createdAt).year}\n${(profitLossReportController.salesOrders[orderIndex].createdAt).hour}:${(profitLossReportController.salesOrders[orderIndex].createdAt).minute}',
 
-                                                  style: CustomThemeData
-                                                      .appThemeData
-                                                      .textTheme
-                                                      .bodySmall!
-                                                      .copyWith(
-                                                        fontStyle:
-                                                            FontStyle.italic,
-                                                      ),
+                                                  style:
+                                                      customThemeData(context)
+                                                          .textTheme
+                                                          .bodySmall!
+                                                          .copyWith(
+                                                            fontStyle: FontStyle
+                                                                .italic,
+                                                          ),
                                                 ),
                                               ],
                                             ),

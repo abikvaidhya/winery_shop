@@ -5,15 +5,11 @@ import 'package:get/get.dart';
 import '../../controllers/supabase_storage.dart';
 
 class PopUpComponents {
-  SupabaseStorage supbaseStorage = Get.put(
+  SupabaseStorage supabaseStorage = Get.put(
     SupabaseStorage(),
   ); // storage controller
 
   showQR() async {
-    // String imageUrl = await supbaseStorage.getStoreImage(
-    //   filePathName: 'qr.jpg',
-    // );
-
     Get.defaultDialog(
       title: "",
       textCancel: "Back",
@@ -27,7 +23,7 @@ class PopUpComponents {
             Column(
               children: [
                 CachedNetworkImage(
-                  imageUrl: await supbaseStorage.getStoreImage(
+                  imageUrl: await supabaseStorage.getStoreImage(
                     filePathName: 'qr.jpg',
                   ),
                   height: 400,
@@ -40,7 +36,7 @@ class PopUpComponents {
             Column(
               children: [
                 CachedNetworkImage(
-                  imageUrl: await supbaseStorage.getStoreImage(
+                  imageUrl: await supabaseStorage.getStoreImage(
                     filePathName: 'pod_qr.jpg',
                   ),
                   height: 400,

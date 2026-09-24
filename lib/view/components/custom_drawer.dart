@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:winery_shop/misc/shared_functions.dart';
+
 import '../../controllers/account.dart' as controller_account;
 import '../../controllers/cart.dart' as controller_cart;
 import '../../controllers/categories.dart' as controller_category;
@@ -13,24 +14,26 @@ import '../dealer_list.dart';
 import '../sales_order_report.dart';
 
 // for POS view in web/web app
-class CustomDrawer extends StatefulWidget {
-  const CustomDrawer({super.key});
+class CustomDrawer extends StatelessWidget {
+  CustomDrawer({super.key});
 
-  @override
-  State<CustomDrawer> createState() => _CustomDrawerState();
-}
+  // home controller
+  final controller_home.Home homeController = Get.find<controller_home.Home>();
 
-class _CustomDrawerState extends State<CustomDrawer> {
-  controller_home.Home home =
-      Get.find<controller_home.Home>(); // home controller
-  controller_account.Account account =
-      Get.find<controller_account.Account>(); // account controller
-  controller_inventory.Inventory inventory =
-      Get.find<controller_inventory.Inventory>(); // inventory controller
-  controller_category.Categories categories =
-      Get.find<controller_category.Categories>(); // categories controller
-  controller_cart.Cart cart =
-      Get.find<controller_cart.Cart>(); // cart controller
+  // account controller
+  final controller_account.Account accountController =
+      Get.find<controller_account.Account>();
+
+  // inventory controller
+  final controller_inventory.Inventory inventoryController =
+      Get.find<controller_inventory.Inventory>();
+
+  // categories controller
+  final controller_category.Categories categoriesController =
+      Get.find<controller_category.Categories>();
+
+  // cart controller
+  final controller_cart.Cart cartController = Get.find<controller_cart.Cart>();
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
         () => Column(
           children: [
             Image.asset(logoNoBg),
-            if (!account.userRole.value.customer)
+            if (!accountController.userRole.value.customer)
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -53,16 +56,18 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              home.homeState(HomeState.home);
-                              inventory.filterList();
+                              homeController.homeState(HomeState.home);
+                              inventoryController.selectedDealer(null);
+                              inventoryController.filterList();
                             },
                             child: CircleAvatar(
                               child: Icon(
-                                home.homeState.value == HomeState.home
+                                homeController.homeState.value == HomeState.home
                                     ? CupertinoIcons.cart_fill
                                     : CupertinoIcons.cart,
                                 fontWeight:
-                                    home.homeState.value == HomeState.home
+                                    homeController.homeState.value ==
+                                        HomeState.home
                                     ? FontWeight.w600
                                     : null,
                               ),
@@ -71,7 +76,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           Text(
                             'POS',
                             style: TextStyle(
-                              fontWeight: home.homeState.value == HomeState.home
+                              fontWeight:
+                                  homeController.homeState.value ==
+                                      HomeState.home
                                   ? FontWeight.w600
                                   : null,
                             ),
@@ -83,16 +90,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       Column(
                         children: [
                           GestureDetector(
-                            onTap: () =>
-                                home.homeState(HomeState.inventoryReport),
+                            onTap: () => homeController.homeState(
+                              HomeState.inventoryReport,
+                            ),
                             child: CircleAvatar(
                               child: Icon(
-                                home.homeState.value ==
+                                homeController.homeState.value ==
                                         HomeState.inventoryReport
                                     ? CupertinoIcons.cube_box_fill
                                     : CupertinoIcons.cube_box,
                                 fontWeight:
-                                    home.homeState.value ==
+                                    homeController.homeState.value ==
                                         HomeState.inventoryReport
                                     ? FontWeight.w600
                                     : null,
@@ -103,7 +111,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             'Stock',
                             style: TextStyle(
                               fontWeight:
-                                  home.homeState.value ==
+                                  homeController.homeState.value ==
                                       HomeState.inventoryReport
                                   ? FontWeight.w600
                                   : null,
@@ -146,12 +154,14 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       Column(
                         children: [
                           GestureDetector(
-                            onTap: () => home.homeState(HomeState.expenses),
+                            onTap: () =>
+                                homeController.homeState(HomeState.expenses),
                             child: CircleAvatar(
                               child: Icon(
                                 CupertinoIcons.add,
                                 fontWeight:
-                                    home.homeState.value == HomeState.expenses
+                                    homeController.homeState.value ==
+                                        HomeState.expenses
                                     ? FontWeight.w600
                                     : null,
                               ),
@@ -161,7 +171,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             'Expenses',
                             style: TextStyle(
                               fontWeight:
-                                  home.homeState.value == HomeState.expenses
+                                  homeController.homeState.value ==
+                                      HomeState.expenses
                                   ? FontWeight.w600
                                   : null,
                             ),
@@ -173,12 +184,14 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       Column(
                         children: [
                           GestureDetector(
-                            onTap: () => home.homeState(HomeState.savings),
+                            onTap: () =>
+                                homeController.homeState(HomeState.savings),
                             child: CircleAvatar(
                               child: Icon(
                                 CupertinoIcons.money_dollar,
                                 fontWeight:
-                                    home.homeState.value == HomeState.savings
+                                    homeController.homeState.value ==
+                                        HomeState.savings
                                     ? FontWeight.w600
                                     : null,
                               ),
@@ -188,7 +201,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             'Savings',
                             style: TextStyle(
                               fontWeight:
-                                  home.homeState.value == HomeState.savings
+                                  homeController.homeState.value ==
+                                      HomeState.savings
                                   ? FontWeight.w600
                                   : null,
                             ),
@@ -213,15 +227,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       Column(
                         children: [
                           GestureDetector(
-                            onTap: () =>
-                                home.homeState(HomeState.purchaseOrders),
+                            onTap: () => homeController.homeState(
+                              HomeState.purchaseOrders,
+                            ),
                             child: CircleAvatar(
                               child: Icon(
-                                home.homeState.value == HomeState.purchaseOrders
+                                homeController.homeState.value ==
+                                        HomeState.purchaseOrders
                                     ? CupertinoIcons.purchased_circle_fill
                                     : CupertinoIcons.purchased,
                                 fontWeight:
-                                    home.homeState.value ==
+                                    homeController.homeState.value ==
                                         HomeState.purchaseOrders
                                     ? FontWeight.w600
                                     : null,
@@ -233,7 +249,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontWeight:
-                                  home.homeState.value ==
+                                  homeController.homeState.value ==
                                       HomeState.purchaseOrders
                                   ? FontWeight.w600
                                   : null,
@@ -246,14 +262,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       Column(
                         children: [
                           GestureDetector(
-                            onTap: () => home.homeState(HomeState.analytics),
+                            onTap: () =>
+                                homeController.homeState(HomeState.analytics),
                             child: CircleAvatar(
                               child: Icon(
-                                home.homeState.value == HomeState.analytics
+                                homeController.homeState.value ==
+                                        HomeState.analytics
                                     ? CupertinoIcons.chart_bar_fill
                                     : CupertinoIcons.chart_bar,
                                 fontWeight:
-                                    home.homeState.value == HomeState.analytics
+                                    homeController.homeState.value ==
+                                        HomeState.analytics
                                     ? FontWeight.w600
                                     : null,
                               ),
@@ -263,7 +282,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             'Analytics',
                             style: TextStyle(
                               fontWeight:
-                                  home.homeState.value == HomeState.analytics
+                                  homeController.homeState.value ==
+                                      HomeState.analytics
                                   ? FontWeight.w600
                                   : null,
                             ),
@@ -278,7 +298,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
             IconButton(
               icon: Icon(CupertinoIcons.person_alt),
               onPressed: () {
-                if (account.userRole.value.customer) {
+                if (accountController.userRole.value.customer) {
                   SharedFunctions().loginPopUp(context: context);
                 } else {
                   SharedFunctions().accountPopUp();
@@ -290,5 +310,4 @@ class _CustomDrawerState extends State<CustomDrawer> {
       ),
     );
   }
-
 }

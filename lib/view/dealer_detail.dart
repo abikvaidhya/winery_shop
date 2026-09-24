@@ -33,7 +33,7 @@ class _DealerDetailState extends State<DealerDetail> {
       appBar: AppBar(
         title: Text(
           widget.dealer.name,
-          style: CustomThemeData.appThemeData.textTheme.labelMedium!.copyWith(
+          style: customThemeData(context).textTheme.labelMedium!.copyWith(
             fontWeight: FontWeight.w600,
             color: CupertinoColors.white,
           ),

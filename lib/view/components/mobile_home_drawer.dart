@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+
 import '../../controllers/account.dart';
 import '../../controllers/cart.dart';
 import '../../controllers/categories.dart';
@@ -15,20 +16,26 @@ import '../purchase_order_report.dart';
 import '../sales_order_report.dart';
 import 'pop_up_components.dart';
 
-class MobileHomeDrawer extends StatefulWidget {
-  const MobileHomeDrawer({super.key});
+class MobileHomeDrawer extends StatelessWidget {
+  MobileHomeDrawer({super.key});
 
-  @override
-  State<MobileHomeDrawer> createState() => _MobileHomeDrawerState();
-}
+  // supabase instance
+  final sb = SB.instance.supabase.client;
 
-class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
-  final sb = SB.instance.supabase.client; // supabase instance
-  Home home = Get.find<Home>(); // home controller
-  Account account = Get.find<Account>(); // account controller
-  Inventory inventory = Get.find<Inventory>(); // inventory controller
-  Categories categories = Get.find<Categories>(); // categories controller
-  Cart cart = Get.find<Cart>(); // cart controller
+  // home controller
+  final Home homeController = Get.find<Home>();
+
+  // account controller
+  final Account accountController = Get.find<Account>();
+
+  // inventory controller
+  final Inventory inventoryController = Get.find<Inventory>();
+
+  // categories controller
+  final Categories categoriesController = Get.find<Categories>();
+
+  // cart controller
+  final Cart cartController = Get.find<Cart>();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,8 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
       child: ResponsiveBuilder(
         builder: (BuildContext context, SizingInformation screen) => Column(
           children: [
-            (!account.userRole.value.customer && !account.userRole.value.sales)
+            (!accountController.userRole.value.customer &&
+                    !accountController.userRole.value.sales)
                 ? Expanded(
                     child: ListView(
                       shrinkWrap: true,
@@ -51,8 +59,8 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                           ),
                           trailing: IconButton(
                             onPressed: () {
-                              categories.fetchAllCategories();
-                              inventory.resetInventory(fetch: true);
+                              categoriesController.fetchAllCategories();
+                              inventoryController.resetInventory(fetch: true);
                               Get.back();
                             },
                             icon: Icon(Icons.download),
@@ -69,8 +77,8 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                         ListTile(
                           title: Text('POS'),
                           onTap: () {
-                            home.homeState(HomeState.home);
-                            inventory.filterList();
+                            homeController.homeState(HomeState.home);
+                            inventoryController.filterList();
                             Get.back();
                           },
                         ),
@@ -82,7 +90,9 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                             ListTile(
                               title: Text('Inventory Report'),
                               onTap: () {
-                                home.homeState(HomeState.inventoryReport);
+                                homeController.homeState(
+                                  HomeState.inventoryReport,
+                                );
                                 Get.back();
                               },
                             ),
@@ -90,8 +100,8 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                         ),
 
                         // sales order
-                        if (!account.userRole.value.customer &&
-                            !account.userRole.value.sales)
+                        if (!accountController.userRole.value.customer &&
+                            !accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Sales Orders'),
                             children: <Widget>[
@@ -109,8 +119,8 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                           ),
 
                         // purchase order
-                        if (!account.userRole.value.customer &&
-                            !account.userRole.value.sales)
+                        if (!accountController.userRole.value.customer &&
+                            !accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Purchase Orders'),
                             children: <Widget>[
@@ -123,15 +133,15 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                           ),
 
                         // profit loss
-                        if (!account.userRole.value.customer &&
-                            !account.userRole.value.sales)
+                        if (!accountController.userRole.value.customer &&
+                            !accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Profit/Loss Statements'),
                             children: <Widget>[
                               ListTile(
                                 title: Text('P/L Report'),
                                 onTap: () {
-                                  home.homeState(HomeState.analytics);
+                                  homeController.homeState(HomeState.analytics);
                                   Get.back();
                                 },
                                 // => Get.to(() => ProfitLossReport()),
@@ -146,12 +156,12 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                (account.userRole.value.customer ||
-                        account.userRole.value.sales)
+                (accountController.userRole.value.customer ||
+                        accountController.userRole.value.sales)
                     ? IconButton(
                         icon: Icon(CupertinoIcons.person_alt),
                         onPressed: () {
-                          if (account.userRole.value.customer) {
+                          if (accountController.userRole.value.customer) {
                             SharedFunctions().loginPopUp(context: context);
                           } else {
                             SharedFunctions().accountPopUp();
@@ -161,14 +171,14 @@ class _MobileHomeDrawerState extends State<MobileHomeDrawer> {
                     : IconButton(
                         icon: Icon(Icons.logout),
                         onPressed: () {
-                          account.logout();
-                          setState(() {
-                            categories.fetchAllCategories();
-                            inventory.initializeInventoryHiveBox();
-                            cart.clearCart(home: true);
-                            account.userId.value.clear();
-                            account.password.value.clear();
-                          });
+                          accountController.logout();
+                          // setState(() {
+                          categoriesController.fetchAllCategories();
+                          inventoryController.initializeInventoryHiveBox();
+                          cartController.clearCart(home: true);
+                          accountController.userId.value.clear();
+                          accountController.password.value.clear();
+                          // });
                           Get.back();
                         },
                       ),

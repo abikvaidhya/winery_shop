@@ -5,26 +5,14 @@ import 'package:responsive_builder/responsive_builder.dart';
 import '../controllers/assets.dart' as controller_assets;
 import '../misc/time_conversion.dart';
 
-class AssetsReport extends StatefulWidget {
-  const AssetsReport({super.key, this.isFixed = false});
+class AssetsReport extends StatelessWidget {
+   AssetsReport({super.key, this.isFixed = false});
 
   final bool isFixed;
 
-  @override
-  State<AssetsReport> createState() => _AssetsReportState();
-}
+  final controller_assets.Assets assetsController = Get.put(controller_assets.Assets());
 
-class _AssetsReportState extends State<AssetsReport> {
-  controller_assets.Assets assets = Get.put(controller_assets.Assets());
-
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    assets.fetchAssetsSummary(isFixed: widget.isFixed);
-  }
-
-  show() async {
+  show(BuildContext context) async {
     await showDateRangePicker(
           context: context,
           firstDate: DateTime(2025, 9, 01),
@@ -34,12 +22,12 @@ class _AssetsReportState extends State<AssetsReport> {
         )
         .then((result) {
           if (result != null) {
-            assets.dateSelected(true);
+            assetsController.dateSelected(true);
             debugPrint(
               '>> selected date range: ${result.start.toString().split(' ')[0]} - ${result.end.toString().split(' ')[0]}',
             );
-            assets.selectedDateRange.value = result;
-            assets.fetchAssetsSummary(isFixed: widget.isFixed);
+            assetsController.selectedDateRange.value = result;
+            assetsController.fetchAssetsSummary(isFixed: isFixed);
           }
         })
         .catchError((e) {
@@ -48,18 +36,13 @@ class _AssetsReportState extends State<AssetsReport> {
   }
 
   @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    Get.delete<controller_assets.Assets>();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    assetsController.fetchAssetsSummary(isFixed: isFixed);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          (widget.isFixed) ? 'Fixed Assets Report' : 'Current Assets Report',
+          (isFixed) ? 'Fixed Assets Report' : 'Current Assets Report',
         ),
         centerTitle: true,
         actions: [
@@ -85,18 +68,18 @@ class _AssetsReportState extends State<AssetsReport> {
             menuChildren: [
               ListTile(
                 title: Text(' Show All '),
-                onTap: () => assets.fetchAssetsSummary(
-                  isFixed: widget.isFixed,
+                onTap: () => assetsController.fetchAssetsSummary(
+                  isFixed: isFixed,
                   showAll: true,
                 ),
               ),
-              ListTile(onTap: show, title: Text(' Pick date ')),
+              ListTile(onTap: ()=>show(context), title: Text(' Pick date ')),
             ],
           ),
         ],
       ),
       body: ResponsiveBuilder(builder: (BuildContext context, SizingInformation screen) => Obx(
-          () => assets.loading.value
+          () => assetsController.loading.value
               ? Center(child: CircularProgressIndicator())
               : Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -111,18 +94,18 @@ class _AssetsReportState extends State<AssetsReport> {
                               () => Row(
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  assets.dateSelected.value
+                                  assetsController.dateSelected.value
                                       ? Expanded(
                                           child: Text(
-                                            (assets.selectedDateRange.value.start
+                                            (assetsController.selectedDateRange.value.start
                                                     .isAtSameMomentAs(
-                                                      assets
+                                                      assetsController
                                                           .selectedDateRange
                                                           .value
                                                           .end,
                                                     ))
-                                                ? 'Summary for ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.start)}'
-                                                : 'Summary for ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(assets.selectedDateRange.value.end)}',
+                                                ? 'Summary for ${DateFormat.yMMMMd('en_US').format(assetsController.selectedDateRange.value.start)}'
+                                                : 'Summary for ${DateFormat.yMMMMd('en_US').format(assetsController.selectedDateRange.value.start)} to ${DateFormat.yMMMMd('en_US').format(assetsController.selectedDateRange.value.end)}',
                                             style: TextStyle(fontSize: 18),
                                           ),
                                         )
@@ -152,8 +135,8 @@ class _AssetsReportState extends State<AssetsReport> {
                                     children: [
                                       Text('Day(s)'),
                                       Text(
-                                        (assets.dateSelected.value)
-                                            ? '${assets.selectedDateRange.value.duration.inDays + 1}'
+                                        (assetsController.dateSelected.value)
+                                            ? '${assetsController.selectedDateRange.value.duration.inDays + 1}'
                                             : '1',
                                       ),
                                     ],
@@ -174,7 +157,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                     children: [
                                       Text('Net Cost'),
                                       Text(
-                                        'Rs. ${assets.netOut.toStringAsFixed(2)}',
+                                        'Rs. ${assetsController.netOut.toStringAsFixed(2)}',
                                       ),
                                     ],
                                   ),
@@ -193,7 +176,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                     spacing: 10,
                                     children: [
                                       Text('Total Assets'),
-                                      Text(assets.totalItems.toString()),
+                                      Text(assetsController.totalItems.toString()),
                                     ],
                                   ),
                                 ),
@@ -211,7 +194,7 @@ class _AssetsReportState extends State<AssetsReport> {
                                     spacing: 10,
                                     children: [
                                       Text('Total Assets Count'),
-                                      Text(assets.expenseList.length.toString()),
+                                      Text(assetsController.expenseList.length.toString()),
                                     ],
                                   ),
                                 ),
@@ -230,22 +213,22 @@ class _AssetsReportState extends State<AssetsReport> {
                               Text('Assets', style: TextStyle(fontSize: 18)),
                               ListView.separated(
                                 physics: NeverScrollableScrollPhysics(),
-                                itemCount: assets.expenseList.length,
+                                itemCount: assetsController.expenseList.length,
                                 shrinkWrap: true,
                                 itemBuilder: (BuildContext context, int index) {
                                   return ListTile(
                                     title: Text(
-                                      'Dealer: ${assets.expenseList[index].dealer}',
+                                      'Dealer: ${assetsController.expenseList[index].dealer}',
                                     ),
                                     trailing: Text(
                                       textAlign: TextAlign.center,
                                       full24To12(
-                                        assets.expenseList[index].createdAt
+                                        assetsController.expenseList[index].createdAt
                                             .toString(),
                                       ).replaceFirst(' ', '\n'),
                                     ),
                                     subtitle: Text(
-                                      'Bill number: ${assets.expenseList[index].billNumber}\nNet Total: Rs ${assets.expenseList[index].netTotal}/-',
+                                      'Bill number: ${assetsController.expenseList[index].billNumber}\nNet Total: Rs ${assetsController.expenseList[index].netTotal}/-',
                                     ),
                                   );
                                 },
