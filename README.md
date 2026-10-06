@@ -4,6 +4,6 @@ Web app + mobile application for Winery Shop, Ranipauw, Pokhara.
 
 ## Description
 
-This application is a POS + customer portal for Winery Shop.
+This application is a POS + Inventory Management and customer portal for Winery Shop.
 
-More coming soon...
+Available in iOS, Android and Web.

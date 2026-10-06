@@ -1,10 +1,10 @@
 name: winery_shop
 
-description: "POS + warehouse management app"
+description: "POS + warehouse management app for Winery Shop"
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.3+2
+version: 1.0.4+3
 
 environment:
   sdk: ^3.8.1
