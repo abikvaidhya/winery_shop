@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../misc/constants.dart' as constants;
 import '../misc/time_conversion.dart';
 import '../models/product.dart' as product_model;
@@ -18,8 +19,11 @@ class PurchaseOrder extends GetxController {
       vatAmount = TextEditingController(text: '0.0').obs,
       netTotal = TextEditingController().obs;
   RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
-  RxList<model_purchase_order.PurchaseOrder> purchaseOrders =
-      <model_purchase_order.PurchaseOrder>[].obs;
+  RxList<model_purchase_order.PurchaseOrder> filteredPurchaseOrders =
+          <model_purchase_order.PurchaseOrder>[].obs,
+      allPurchaseOrders = <model_purchase_order.PurchaseOrder>[].obs;
+  RxList vendorList = [].obs;
+  RxString selectedVendor = ''.obs;
   Rx<model_purchase_order.PurchaseOrder> purchaseOrder =
       model_purchase_order.PurchaseOrder(
         netTotal: 0.0,
@@ -33,9 +37,12 @@ class PurchaseOrder extends GetxController {
         items: <model_purchase_order.PurchaseOrderProduct>[],
         cheque: '',
         createdAt: DateTime.now(),
+        paid: false,
+        paymentDate: DateTime.now(),
+        chequed: false,
       ).obs;
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =
@@ -48,60 +55,141 @@ class PurchaseOrder extends GetxController {
       totalQuantity = 0.obs; // sum of total quantity of each items sold
 
   // get report for purchase orders
-  Future<bool> fetchSummary({bool isPods = false}) async {
+  Future<bool> fetchSummary({
+    bool isPods = false,
+    bool isSnacks = false,
+    bool isLamachour = false,
+    bool showAll = false,
+    String? dealer,
+  }) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
     netTotalSummary(0.0);
+    vendorList.clear();
+    selectedVendor('');
+
+    allPurchaseOrders.clear();
+    filteredPurchaseOrders.clear();
+
     try {
-      if (dateSelected.value) {
+      if (dealer == null) {
+        // showing all
+        if (showAll) {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    // : (isLamachour)
+                    // ? constants.purchaseOrdersLamachour
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .order('created_at', ascending: false)
+              .then((val) {
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+        // date is selected
+        else if (dateSelected.value) {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    // : (isLamachour)
+                    // ? constants.purchaseOrdersLamachour
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .gte(
+                'created_at',
+                nepaliToUtcString(selectedDateRange.value.start.toString()),
+              )
+              .lte(
+                'created_at',
+                nepaliToUtcString(
+                  selectedDateRange.value.end.add(Duration(days: 1)).toString(),
+                ),
+              )
+              .order('created_at', ascending: false)
+              .then((val) {
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+        // initial purchase orders
+        else {
+          await sb.supabase.client
+              .from(
+                (isPods)
+                    ? constants.purchaseOrdersPods
+                    : (isSnacks)
+                    ? constants.purchaseOrdersSnacks
+                    : constants.purchaseOrders,
+              )
+              .select()
+              .gte(
+                'created_at',
+                nepaliToUtcString(
+                  DateTime(
+                    DateTime.now().year,
+                    DateTime.now().month,
+                  ).toString(),
+                ).split('T')[0],
+              )
+              .order('created_at', ascending: false)
+              .then((val) {
+                // debugPrint('>> here\n$val');
+                allPurchaseOrders(
+                  val
+                      .map(
+                        (e) => model_purchase_order.PurchaseOrder.fromJson(e),
+                      )
+                      .toList(),
+                );
+              })
+              .catchError((e) => throw e);
+        }
+      }
+      // dealer wise report
+      else {
         await sb.supabase.client
             .from(
               (isPods)
                   ? constants.purchaseOrdersPods
+                  : (isSnacks)
+                  ? constants.purchaseOrdersSnacks
+                  //     : (isLamachour)
+                  //     ? constants.purchaseOrdersLamachour
                   : constants.purchaseOrders,
             )
             .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(selectedDateRange.value.start.toString()),
-            )
-            .lte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.end.add(Duration(days: 1)).toString(),
-              ),
-            )
+            .ilike('dealer', dealer)
+            .order('created_at', ascending: false)
             .then((val) {
-              purchaseOrders(
+              // debugPrint('>> checkpoint $isPods $isSnacks');
+              allPurchaseOrders(
                 val
                     .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
                     .toList(),
               );
-              createSummary();
-            })
-            .catchError((e) => throw e);
-      } else {
-        await sb.supabase.client
-            .from(
-              (isPods)
-                  ? constants.purchaseOrdersPods
-                  : constants.purchaseOrders,
-            )
-            .select()
-            .gte(
-              'created_at',
-              nepaliToUtcString(
-                selectedDateRange.value.start.toString(),
-              ).split('T')[0],
-            )
-            .then((val) {
-              purchaseOrders(
-                val
-                    .map((e) => model_purchase_order.PurchaseOrder.fromJson(e))
-                    .toList(),
-              );
-              createSummary();
             })
             .catchError((e) => throw e);
       }
@@ -110,25 +198,75 @@ class PurchaseOrder extends GetxController {
     } finally {
       loading(false);
     }
-    debugPrint('>> purchase order list: ${purchaseOrders.length}');
-    if (purchaseOrders.isNotEmpty) {
-      for (var e in purchaseOrders) {
+
+    debugPrint('>> purchase order list: ${allPurchaseOrders.length}');
+
+    if (allPurchaseOrders.isNotEmpty) {
+      filteredPurchaseOrders.value = allPurchaseOrders;
+
+      for (var e in filteredPurchaseOrders) {
         grossTotalSummary.value += e.grossTotal;
         discTotalSummary.value += e.discountAmount;
         netTotalSummary.value += e.netTotal;
       }
+
+      generateSummary();
+      generateVendorMap();
     }
     return true;
   }
 
+  // create dealers list from purchase order
+  generateVendorMap() {
+    List temp = [];
+    vendorList.clear();
+
+    for (var order in filteredPurchaseOrders) {
+      temp.add(order.dealer);
+    }
+
+    vendorList(temp.toSet().toList());
+
+    debugPrint('>> ${vendorList.length} vendor(s) found.');
+  }
+
+  // filter purchase order through vendor
+  filterPurchaseOrderList({bool add = false}) {
+    // filteredPurchaseOrders.clear();
+
+    debugPrint('>> selected vendor: ${selectedVendor.value} $add');
+    debugPrint('>> order count ${allPurchaseOrders.length}');
+
+    if (!add) {
+      filteredPurchaseOrders(allPurchaseOrders);
+      selectedVendor('');
+    } else {
+      for (var e in allPurchaseOrders) {
+        debugPrint('>> ${e.dealer == selectedVendor.value}');
+      }
+      filteredPurchaseOrders.value = allPurchaseOrders
+          .where(
+            (po) =>
+                po.dealer.toLowerCase() == selectedVendor.value.toLowerCase(),
+          )
+          .toList();
+    }
+
+    filteredPurchaseOrders.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+    // debugPrint('>> filtered list: ${filteredPurchaseOrders.length}');
+
+    generateSummary();
+  }
+
   // generate report summary
-  createSummary() {
+  generateSummary() {
     netOut(0.0);
 
     totalItems(0);
     totalQuantity(0);
 
-    for (var o in purchaseOrders) {
+    for (var o in filteredPurchaseOrders) {
       netOut.value += o.netTotal;
 
       totalItems.value += o.items.length;
@@ -139,7 +277,7 @@ class PurchaseOrder extends GetxController {
     }
 
     debugPrint('>> Purchase Order Summary:');
-    debugPrint('>> total orders: ${purchaseOrders.length}');
+    debugPrint('>> total orders: ${filteredPurchaseOrders.length}');
     debugPrint('>> total items: ${totalItems.value}');
     debugPrint('>> total quantity: ${totalQuantity.value}');
     debugPrint('>> net total: ${netOut.value}');
@@ -148,28 +286,72 @@ class PurchaseOrder extends GetxController {
   }
 
   // post purchase order
-  Future<bool> postSummary({bool isPod = false}) async {
+  Future<bool> postSummary({
+    bool isPod = false,
+    bool isSnacks = false,
+    bool isLamachour = false,
+    bool isReturn = false,
+  }) async {
     processing(true);
     try {
-      purchaseOrder.value.billNumber = (bill.value.text);
-      purchaseOrder.value.cheque = (cheque.value.text);
+      purchaseOrder.value.billNumber = isReturn
+          ? '${nepaliToUtcString(DateTime.now().toString())}-WineryStore'
+          : isLamachour
+          ? '${nepaliToUtcString(DateTime.now().toString())}--LC'
+          : bill.value.text;
+      purchaseOrder.value.cheque = isLamachour || isReturn
+          ? 'credit'
+          : cheque.value.text;
       purchaseOrder.value.grossTotal = (double.parse(grossTotal.value.text));
-      purchaseOrder.value.discount = (double.parse(totalDiscount.value.text));
-      purchaseOrder.value.discountAmount = double.parse(
-        totalDiscountAmount.value.text,
-      );
-      purchaseOrder.value.roundOff = (double.parse(roundOff.value.text));
+      purchaseOrder.value.discount = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(totalDiscount.value.text));
+      purchaseOrder.value.discountAmount = isLamachour || isReturn
+          ? 0.0
+          : double.parse(totalDiscountAmount.value.text);
+      purchaseOrder.value.vat = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(vatAmount.value.text));
+      purchaseOrder.value.roundOff = isLamachour || isReturn
+          ? 0.0
+          : (double.parse(roundOff.value.text));
       purchaseOrder.value.netTotal = (double.parse(netTotal.value.text));
 
-      for (var item in purchaseOrder.value.items) {
-        await updateItem(product: item);
+      if (!isLamachour) {
+        for (var product in purchaseOrder.value.items) {
+          await updatePurchaseProduct(product: product);
+        }
+      } else {
+        purchaseOrder.value.dealer = 'Winery Shop';
       }
 
       await sb.supabase.client
           .from(
-            (isPod) ? constants.purchaseOrdersPods : constants.purchaseOrders,
+            isReturn
+                ? constants.purchaseReturn
+                : (isPod)
+                ? constants.purchaseOrdersPods
+                : (isSnacks)
+                ? constants.purchaseOrdersSnacks
+                : (isLamachour)
+                ? constants.purchaseOrdersLamachour
+                : constants.purchaseOrders,
           )
-          .insert(model_purchase_order.purchaseOrderToJson(purchaseOrder.value))
+          .insert(
+            isReturn
+                ? model_purchase_order.purchaseOrderReturnToJson(
+                    purchaseOrder.value,
+                  )
+                : (isPod)
+                ? model_purchase_order.podPurchaseOrderToJson(
+                    purchaseOrder.value,
+                  )
+                : (isSnacks)
+                ? model_purchase_order.snacksPurchaseOrderToJson(
+                    purchaseOrder.value,
+                  )
+                : model_purchase_order.purchaseOrderToJson(purchaseOrder.value),
+          )
           .catchError((e) => throw e);
     } catch (e) {
       debugPrint('>> error placing order summary: ${e.toString()}');
@@ -180,8 +362,26 @@ class PurchaseOrder extends GetxController {
     return true;
   }
 
+  updatePurchaseOrderStatus({required bool status}) async {
+    processing(true);
+    try {
+      await sb.supabase.client
+          .from(constants.purchaseOrders)
+          .update({'chequed': status})
+          .eq('bill_number', purchaseOrder.value.billNumber)
+          .catchError((e) => throw e);
+      purchaseOrder.value.chequed = status;
+    } catch (e) {
+      debugPrint('>> error updating purchase order status: $e');
+      rethrow;
+    } finally {
+      processing(false);
+      purchaseOrder.refresh();
+    }
+  }
+
   // calculate summary for purchase order
-  calculateSummary() {
+  calculateSummary({required wo}) {
     grossTotal.value.clear();
     double temp = 0.0;
     totalItems(0);
@@ -193,15 +393,14 @@ class PurchaseOrder extends GetxController {
 
     grossTotal.value.text = temp.toStringAsFixed(2);
 
-    // totalDiscountAmount.value.text =
-    //     (temp * ((double.parse(totalDiscount.value.text) / 100)))
-    //         .toStringAsFixed(2);
-
     double discountedTotal =
         temp - double.parse(totalDiscountAmount.value.text);
 
-    vatAmount.value.text = (discountedTotal * (13 / 100)).toStringAsFixed(2);
-    double vatAddedTotal = discountedTotal + (discountedTotal * (13 / 100));
+    vatAmount.value.text = (wo)
+        ? (0).toStringAsFixed(2)
+        : (discountedTotal * (13 / 100)).toStringAsFixed(2);
+    double vatAddedTotal =
+        discountedTotal + ((wo) ? (0) : (discountedTotal * (13 / 100)));
 
     netTotal.value.text =
         (vatAddedTotal - (double.tryParse(roundOff.value.text) ?? 0))
@@ -213,44 +412,45 @@ class PurchaseOrder extends GetxController {
     }
   }
 
-  // Future<bool> addNewItem({required Product product}) async {
-  //   processing(true);
-  //   try {
-  //     await sb.supabase.client
-  //         .from(constants.products)
-  //         .insert(productToJson(product))
-  //         .then((val) {
-  //           debugPrint('>> product added successfully!');
-  //           return true;
-  //         })
-  //         .catchError((e) => throw e);
-  //   } catch (e) {
-  //     debugPrint('>> error adding product: ${e.toString()}');
-  //   } finally {
-  //     processing(false);
-  //   }
-  //
-  //   return false;
-  // }
-
   // update item in purchase order
-  Future<bool> updateItem({
+  Future<bool> updatePurchaseProduct({
     required model_purchase_order.PurchaseOrderProduct product,
+    bool isReturn = false,
   }) async {
+    Box<product_model.Product> productBox = Hive.box(
+      constants.products,
+    ); // hive box local storage for product list
+
     processing(true);
     try {
       await sb.supabase.client
           .from((constants.products))
           .update({
-            'name': product.name.toString(),
             'retail': product.rate.toString(),
-            'stock': (product.qty.value + product.stock.value).toString(),
+            'stock':
+                (isReturn
+                        ? product.qty.value - product.stock.value
+                        : product.qty.value + product.stock.value)
+                    .toString(),
           })
           .eq('name', product.name)
           .catchError((e) => throw e);
+
+      int boxProductIndex = productBox.values.toList().indexWhere(
+        (e) => e.name == product.name.value,
+      );
+      int boxProductKey = productBox.keyAt(boxProductIndex);
+
+      productBox.putAt(
+        boxProductKey,
+        productBox.values.toList()[boxProductIndex],
+      );
+
       debugPrint('>> updated successfully!');
     } catch (e) {
-      debugPrint('>> error updating product: ${e.toString()}');
+      debugPrint(
+        '>> error updating product for purchase order: ${e.toString()}',
+      );
       rethrow;
     } finally {
       processing(false);

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:winery_shop/models/cart.dart' as cart_model;
-import 'package:winery_shop/models/product.dart';
+import '../models/cart.dart' as cart_model;
+import '../models/product.dart';
+import '../view/home.dart';
 
 class Cart extends GetxController {
+  Rx<TextEditingController> customerAmount =
+      TextEditingController().obs; // customer provided cash amount
+  RxInt returnAmount = 0.obs; // return amount for cash
   Rx<cart_model.Cart> cart = cart_model.Cart(
     products: <Product>[].obs,
     total: 0.0.obs,
@@ -11,7 +15,13 @@ class Cart extends GetxController {
     netTotal: 0.0.obs,
     discount: 0.0.obs,
     discountAmount: 0.0.obs,
+    vatAmount: 0.0.obs,
   ).obs;
+
+  removeItem({required Product product}) {
+    cart.value.products.remove(product);
+    updateTotal();
+  }
 
   updateCart({required Product product, bool add = true}) {
     try {
@@ -68,16 +78,42 @@ class Cart extends GetxController {
     cart.value.products.refresh();
   }
 
-  removeItem({required Product product}) {
-    cart.value.products.remove(product);
+  // check if discount % is viable or not
+  bool checkDiscountPolicy({required double perc}) {
+    bool hasPod = false;
+    // check if cart has POD
+    for (var product in cart.value.products) {
+      if (product.category.toLowerCase() == 'pods') {
+        hasPod = true;
+      }
+    }
+    if (hasPod) {
+      return perc <= 2;
+    } else if (cart.value.total >= 10000) {
+      return perc <= 2.5;
+    } else {
+      return perc <= 1.5;
+    }
   }
 
-  clearCart() => cart = cart_model.Cart(
-    products: <Product>[].obs,
-    total: 0.0.obs,
-    grossTotal: 0.0.obs,
-    netTotal: 0.0.obs,
-    discount: 0.0.obs,
-    discountAmount: 0.0.obs,
-  ).obs;
+  clearCart({bool home = false}) {
+    cart = cart_model.Cart(
+      products: <Product>[].obs,
+      total: 0.0.obs,
+      grossTotal: 0.0.obs,
+      netTotal: 0.0.obs,
+      discount: 0.0.obs,
+      discountAmount: 0.0.obs,
+      vatAmount: 0.0.obs,
+    ).obs;
+
+    returnAmount(0); // reset return amount
+    customerAmount.value.text = '0'; // reset customer amount
+
+    if (home) {
+      cart.refresh();
+    } else {
+      Get.offAll(() => Home());
+    }
+  }
 }

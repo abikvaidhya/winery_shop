@@ -1,10 +1,10 @@
 name: winery_shop
 
-description: "POS + warehouse management app"
+description: "POS + warehouse management app for Winery Shop"
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.1+1
+version: 1.0.4+3
 
 environment:
   sdk: ^3.8.1
@@ -16,6 +16,9 @@ dependencies:
   intl:
   cupertino_icons: ^1.0.8
   get:
+  animations:
+  flutter_svg:
+  shimmer:
   supabase_flutter:
   flutter_secure_storage:
   local_auth:
@@ -23,13 +26,22 @@ dependencies:
   get_it:
   flutter_device_type:
   responsive_builder:
-  #  fl_chart: ^1.1.1
+  syncfusion_flutter_charts:
   graphic:
-  universal_platform:
+  flutter_dotenv:
   package_info_plus:
   timezone:
+  hive_flutter:
+  flutter_to_pdf:
+  cached_network_image:
+  image_viewer_pro:
+  image_picker:
+  mobile_scanner:
+
 
 dev_dependencies:
+  hive_generator:
+  build_runner:
   flutter_launcher_icons:
   flutter_test:
     sdk: flutter
@@ -42,6 +54,7 @@ flutter:
 
   assets:
     - assets/images/
+    - lib/misc/.credentials
   #   - images/a_dot_ham.jpeg
 
 flutter_icons:

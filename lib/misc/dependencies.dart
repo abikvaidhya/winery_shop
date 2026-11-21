@@ -1,18 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz;
+
 import '../misc/constants.dart';
+import '../models/product.dart';
 
 final services = GetIt.instance;
 
 initializeDependencies() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Run Hive initialization and dotenv loading concurrently
+  await Future.wait([
+    Hive.initFlutter().then((_) async {
+      Hive.registerAdapter(ProductAdapter());
+      await Hive.openBox<Product>(products);
+    }),
+    dotenv.load(fileName: "lib/misc/.credentials"),
+  ]);
+
   // supabase initialization
   final sb = await Supabase.initialize(
-    url: supabaseUrl,
-    anonKey: supabaseAnnonKey,
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
 
   tz.initializeTimeZones(); // timezone adjustment initialization

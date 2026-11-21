@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:universal_platform/universal_platform.dart';
-import 'screens/landing.dart';
+import 'package:winery_shop/misc/custom_theme_data.dart';
+
 import 'misc/dependencies.dart';
+import 'view/landing.dart';
 
 Future<void> main() async {
-  await initializeDependencies();
+  await initializeDependencies(); // initialize singletons and dependencies
 
   runApp(const MyApp());
 }
@@ -19,13 +20,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Winery Shop',
       defaultTransition: Transition.rightToLeft,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
-      ),
+      theme: customThemeData(context),
       initialRoute: '/',
-      home: Landing(
-        isDesktop: UniversalPlatform.isWeb || UniversalPlatform.isDesktopOrWeb,
-      ),
+      home: LandingScreen(),
     );
   }
 }

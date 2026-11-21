@@ -17,7 +17,10 @@ class Expense extends GetxController {
       totalDiscountAmount = TextEditingController(text: '0.0').obs,
       roundOff = TextEditingController(text: '0.0').obs,
       netTotal = TextEditingController().obs;
-  RxBool loading = true.obs, processing = false.obs, dateSelected = false.obs;
+  RxBool loading = true.obs,
+      processing = false.obs,
+      dateSelected = false.obs,
+      isFixed = false.obs;
   RxList<model_expense.Expense> expenseList = <model_expense.Expense>[].obs;
   model_expense.Expense expense = model_expense.Expense(
     netTotal: 0.0,
@@ -31,7 +34,7 @@ class Expense extends GetxController {
     createdAt: DateTime.now(),
   );
   Rx<DateTimeRange> selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
+    start: DateTime(DateTime.now().year, DateTime.now().month),
     end: DateTime.now(),
   ).obs;
   RxDouble netOut =
@@ -39,6 +42,7 @@ class Expense extends GetxController {
       totalQuantity = 0.0.obs; // sum of total quantity of each items sold
   RxInt totalItems = 0.obs; // total of all items, not their quantity
 
+  // post expense summary
   Future<bool> postExpense() async {
     processing(true);
     debugPrint('>> preparing expense model');
@@ -57,16 +61,16 @@ class Expense extends GetxController {
           .catchError((e) => throw e);
       debugPrint('>> expense posted');
     } catch (e) {
-      debugPrint('>> error placing order summary: ${e.toString()}');
+      debugPrint('>> error posting expense: ${e.toString()}');
       rethrow;
     } finally {
       processing(false);
     }
-    debugPrint('>> read response');
     return true;
   }
 
-  calculateExpense() {
+  // calculate summary
+  calculateSummary() {
     grossTotal.value.clear();
     double temp = 0.0;
 
@@ -85,13 +89,26 @@ class Expense extends GetxController {
     netTotal.value.text = discountedTotal.toStringAsFixed(2);
   }
 
-  Future<bool> fetchSummary() async {
+  // expense summary
+  Future<bool> fetchExpenseSummary({bool showAll = false}) async {
     loading(true);
     grossTotalSummary(0.0);
     discTotalSummary(0.0);
     netTotalSummary(0.0);
+
     try {
-      if (dateSelected.value) {
+      if (showAll) {
+        await sb.supabase.client
+            .from(expenses)
+            .select()
+            .then((val) {
+              expenseList(
+                val.map((e) => model_expense.Expense.fromJson(e)).toList(),
+              );
+              generateReportSummary();
+            })
+            .catchError((e) => throw e);
+      } else if (dateSelected.value) {
         await sb.supabase.client
             .from(expenses)
             .select()
@@ -113,7 +130,7 @@ class Expense extends GetxController {
               expenseList(
                 val.map((e) => model_expense.Expense.fromJson(e)).toList(),
               );
-              createSummary();
+              generateReportSummary();
             })
             .catchError((e) => throw e);
       } else {
@@ -123,14 +140,14 @@ class Expense extends GetxController {
             .gte(
               'created_at',
               nepaliToUtcString(
-                selectedDateRange.value!.start.toString(),
+                selectedDateRange.value.start.toString(),
               ).split('T')[0],
             )
             .then((val) {
               expenseList(
                 val.map((e) => model_expense.Expense.fromJson(e)).toList(),
               );
-              createSummary();
+              generateReportSummary();
             })
             .catchError((e) => throw e);
       }
@@ -150,7 +167,8 @@ class Expense extends GetxController {
     return true;
   }
 
-  createSummary() {
+  // generate report summary
+  generateReportSummary() {
     netOut(0.0);
 
     totalItems(0);
@@ -166,10 +184,10 @@ class Expense extends GetxController {
       }
     }
 
-    debugPrint('>> Sales Order Summary:');
-    debugPrint('>> total orders: ${expenseList.length}');
-    debugPrint('>> total items: ${totalItems.value}');
-    debugPrint('>> total quantity: ${totalQuantity.value}');
+    debugPrint('>> Report Summary');
+    debugPrint('>> total payments: ${expenseList.length}');
+    // debugPrint('>> total items: ${totalItems.value}');
+    // debugPrint('>> total quantity: ${totalQuantity.value}');
     debugPrint('>> net total: ${netOut.value}');
   }
 }
