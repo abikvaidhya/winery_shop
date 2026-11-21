@@ -290,18 +290,16 @@ class SalesOrder extends StatelessWidget {
                         ),
 
                         // QR
-                        if (!accountController.userRole.value.customer)
-                          IconButton(
-                            onPressed: PopUpComponents().showQR,
-                            icon: Icon(Icons.qr_code),
-                          ),
+                        IconButton(
+                          onPressed: PopUpComponents().showQR,
+                          icon: Icon(Icons.qr_code),
+                        ),
                       ],
                     ),
 
                     // loyalty customer selection option
                     if (cartController.cart.value.netTotal >= 1100 &&
-                        cartController.cart.value.discountAmount.value == 0.0 &&
-                        !accountController.userRole.value.customer)
+                        cartController.cart.value.discountAmount.value == 0.0)
                       Obx(
                         () => Card(
                           elevation: 2,
@@ -816,97 +814,12 @@ class SalesOrder extends StatelessWidget {
                           () => Column(
                             spacing: 20,
                             children: [
-                              // customer details
-                              if (accountController.userRole.value.customer)
-                                Container(
-                                  padding: EdgeInsets.all(10),
-                                  child: Form(
-                                    key: salesOrderController.customerFormKey,
-                                    child: Column(
-                                      spacing: 20,
-                                      children: [
-                                        Text(
-                                          'Customer Details',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 300,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              width: 1,
-                                              color: Colors.brown.shade200,
-                                            ),
-                                          ),
-                                          child: TextFormField(
-                                            controller: salesOrderController
-                                                .customerName
-                                                .value,
-                                            keyboardType: TextInputType.name,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Full Name',
-                                              contentPadding: EdgeInsets.all(
-                                                15,
-                                              ),
-                                              border: InputBorder.none,
-                                            ),
-                                            validator: (value) {
-                                              if (value == null ||
-                                                  value.isEmpty) {
-                                                return 'Please enter your full name!';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ),
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              20,
-                                            ),
-                                            border: Border.all(
-                                              width: 1,
-                                              color: Colors.brown.shade200,
-                                            ),
-                                          ),
-                                          child: TextFormField(
-                                            controller: salesOrderController
-                                                .customerContact
-                                                .value,
-                                            keyboardType: TextInputType.phone,
-                                            decoration: const InputDecoration(
-                                              labelText: 'Contact No.',
-                                              contentPadding: EdgeInsets.all(
-                                                15,
-                                              ),
-                                              border: InputBorder.none,
-                                            ),
-                                            validator: (value) {
-                                              if (value == null ||
-                                                  value.isEmpty) {
-                                                return 'Please enter your contact number!';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
                               // remarks
-                              if (!accountController.userRole.value.customer)
-                                Card(
-                                  child: Container(
-                                    padding: EdgeInsets.all(10),
-                                    width: 300,
-                                    child: RadioGroup<Remarks>(
+                              Card(
+                                child: Container(
+                                  padding: EdgeInsets.all(10),
+                                  width: 300,
+                                  child: RadioGroup<Remarks>(
                                       groupValue:
                                           salesOrderController.payment.value,
                                       onChanged: (Remarks? value) {
@@ -979,8 +892,7 @@ class SalesOrder extends StatelessWidget {
 
                               // cash return
                               if (salesOrderController.payment.value ==
-                                      Remarks.cash &&
-                                  !accountController.userRole.value.customer)
+                                      Remarks.cash)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -1103,119 +1015,65 @@ class SalesOrder extends StatelessWidget {
                                             ),
                                           ),
                                           onPressed: () async {
-                                            if (accountController
-                                                .userRole
-                                                .value
-                                                .customer) {
-                                              if (salesOrderController
-                                                  .customerFormKey
-                                                  .currentState!
-                                                  .validate()) {
-                                                // place customer order
-                                                await salesOrderController
-                                                    .createCreditOrder(
-                                                      cart: cartController
-                                                          .cart
-                                                          .value,
-                                                      custDetail:
-                                                          salesOrderController
-                                                              .customerName
-                                                              .value
-                                                              .text,
-                                                      isCustomer: true,
-                                                    )
-                                                    .then((response) async {
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: const Text(
-                                                            'Yay! Order Placed!',
-                                                          ),
-                                                        ),
-                                                      );
-
+                                            // place sales order
+                                            await salesOrderController
+                                                .confirmOrder(
+                                                  cart: cartController
+                                                      .cart
+                                                      .value,
+                                                )
+                                                .then((response) async {
+                                                  if (loyaltyController
+                                                              .salesCustomer
+                                                              .value !=
+                                                          null &&
                                                       cartController
-                                                          .clearCart();
-                                                    })
-                                                    .catchError((e) {
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                            'Error! ${e.toString()}',
-                                                          ),
-                                                        ),
-                                                      );
-                                                    });
-                                              }
-                                            } else {
-                                              // place sales order
-                                              await salesOrderController
-                                                  .confirmOrder(
-                                                    cart: cartController
-                                                        .cart
-                                                        .value,
-                                                  )
-                                                  .then((response) async {
-                                                    if (loyaltyController
-                                                                .salesCustomer
-                                                                .value !=
-                                                            null &&
-                                                        cartController
-                                                                .cart
-                                                                .value
-                                                                .discountAmount
-                                                                .value ==
-                                                            0.0) {
-                                                      // applying loyalty
-                                                      await loyaltyController
-                                                          .updateCustomerSalesPoint()
-                                                          .then((e) {
-                                                            ScaffoldMessenger.of(
-                                                              context,
-                                                            ).showSnackBar(
-                                                              SnackBar(
-                                                                content: const Text(
-                                                                  'Yay! Order Completed!',
-                                                                ),
+                                                              .cart
+                                                              .value
+                                                              .discountAmount
+                                                              .value ==
+                                                          0.0) {
+                                                    // applying loyalty
+                                                    await loyaltyController
+                                                        .updateCustomerSalesPoint()
+                                                        .then((e) {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: const Text(
+                                                                'Yay! Order Completed!',
                                                               ),
-                                                            );
-                                                          });
-                                                    } else {
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: const Text(
-                                                            'Yay! Order Completed!',
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }
-                                                    cartController.clearCart();
-                                                  })
-                                                  .catchError((e) {
+                                                            ),
+                                                          );
+                                                        });
+                                                  } else {
                                                     ScaffoldMessenger.of(
                                                       context,
                                                     ).showSnackBar(
                                                       SnackBar(
-                                                        content: Text(
-                                                          'Error! ${e.toString()}',
+                                                        content: const Text(
+                                                          'Yay! Order Completed!',
                                                         ),
                                                       ),
                                                     );
-                                                  });
-                                            }
+                                                  }
+                                                  cartController.clearCart();
+                                                })
+                                                .catchError((e) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Error! ${e.toString()}',
+                                                      ),
+                                                    ),
+                                                  );
+                                                });
                                           },
                                           child: Text(
-                                            accountController
-                                                    .userRole
-                                                    .value
-                                                    .customer
-                                                ? 'CONFIRM'
-                                                : 'COMPLETE',
+                                            'COMPLETE',
                                             style: TextStyle(
                                               fontSize: 18,
                                               color: CupertinoColors.white,
@@ -1224,12 +1082,11 @@ class SalesOrder extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                              if (!accountController.userRole.value.customer)
-                                Text(
-                                  (cartController.cart.value.grossTotal * 1.13)
-                                      .toStringAsFixed(1),
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                              Text(
+                                (cartController.cart.value.grossTotal * 1.13)
+                                    .toStringAsFixed(1),
+                                style: TextStyle(fontSize: 12),
+                              ),
                             ],
                           ),
                         ),

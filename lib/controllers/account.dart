@@ -15,7 +15,6 @@ class Account extends GetxController {
     id: -1,
     admin: false,
     staff: false,
-    customer: true,
     sales: false,
   ).obs;
   Rx<TextEditingController> userId = TextEditingController().obs,
@@ -41,8 +40,6 @@ class Account extends GetxController {
 
   // check previous session
   checkSession() async {
-    await Future.delayed(const Duration(seconds: 1));
-
     final Session? session = sb.supabase.client.auth.currentSession;
 
     if (session == null) {
@@ -51,7 +48,6 @@ class Account extends GetxController {
         id: -1,
         admin: false,
         staff: false,
-        customer: true,
         sales: false,
       ).obs;
       Get.offAll(() => Home());
@@ -121,17 +117,18 @@ class Account extends GetxController {
   }
 
   // login
-  logout() {
+  Future<void> logout() async {
     debugPrint('>> signing out of the session');
-    SB.instance.supabase.client.auth.signOut();
+    await SB.instance.supabase.client.auth.signOut();
     appUser = null;
     appSession = null;
     userRole = UserRole(
       id: -1,
       admin: false,
       staff: false,
-      customer: true,
       sales: false,
     ).obs;
+    userId.value.clear();
+    password.value.clear();
   }
 }

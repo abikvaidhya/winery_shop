@@ -190,11 +190,10 @@ class _CreditState extends State<Credit> {
                             spacing: 20,
                             children: [
                               // QR
-                              if (!account.userRole.value.customer)
-                                IconButton(
-                                  onPressed: PopUpComponents().showQR,
-                                  icon: Icon(Icons.qr_code),
-                                ),
+                              IconButton(
+                                onPressed: PopUpComponents().showQR,
+                                icon: Icon(Icons.qr_code),
+                              ),
                               Text(
                                 'Total amount',
                                 style: TextStyle(fontSize: 18),

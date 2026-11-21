@@ -54,7 +54,7 @@ flutter:
 
   assets:
     - assets/images/
-    - lib/misc/supabase_config.json
+    - lib/misc/.credentials
   #   - images/a_dot_ham.jpeg
 
 flutter_icons:

@@ -43,8 +43,7 @@ class MobileHomeDrawer extends StatelessWidget {
       child: ResponsiveBuilder(
         builder: (BuildContext context, SizingInformation screen) => Column(
           children: [
-            (!accountController.userRole.value.customer &&
-                    !accountController.userRole.value.sales)
+            (!accountController.userRole.value.sales)
                 ? Expanded(
                     child: ListView(
                       shrinkWrap: true,
@@ -100,8 +99,7 @@ class MobileHomeDrawer extends StatelessWidget {
                         ),
 
                         // sales order
-                        if (!accountController.userRole.value.customer &&
-                            !accountController.userRole.value.sales)
+                        if (!accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Sales Orders'),
                             children: <Widget>[
@@ -119,8 +117,7 @@ class MobileHomeDrawer extends StatelessWidget {
                           ),
 
                         // purchase order
-                        if (!accountController.userRole.value.customer &&
-                            !accountController.userRole.value.sales)
+                        if (!accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Purchase Orders'),
                             children: <Widget>[
@@ -133,8 +130,7 @@ class MobileHomeDrawer extends StatelessWidget {
                           ),
 
                         // profit loss
-                        if (!accountController.userRole.value.customer &&
-                            !accountController.userRole.value.sales)
+                        if (!accountController.userRole.value.sales)
                           ExpansionTile(
                             title: Text('Profit/Loss Statements'),
                             children: <Widget>[
@@ -156,13 +152,15 @@ class MobileHomeDrawer extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                (accountController.userRole.value.customer ||
-                        accountController.userRole.value.sales)
+                (accountController.userRole.value.sales)
                     ? IconButton(
                         icon: Icon(CupertinoIcons.person_alt),
                         onPressed: () {
-                          if (accountController.userRole.value.customer) {
-                            SharedFunctions().loginPopUp(context: context);
+                          if (accountController.appSession == null) {
+                            SharedFunctions().loginPopUp(
+                              context: context,
+                              dismissible: false,
+                            );
                           } else {
                             SharedFunctions().accountPopUp();
                           }
@@ -170,16 +168,15 @@ class MobileHomeDrawer extends StatelessWidget {
                       )
                     : IconButton(
                         icon: Icon(Icons.logout),
-                        onPressed: () {
-                          accountController.logout();
-                          // setState(() {
+                        onPressed: () async {
+                          Get.back();
+                          await accountController.logout();
                           categoriesController.fetchAllCategories();
-                          inventoryController.initializeInventoryHiveBox();
+                          inventoryController.resetInventory(fetch: false); // Retain Hive data!
                           cartController.clearCart(home: true);
                           accountController.userId.value.clear();
                           accountController.password.value.clear();
-                          // });
-                          Get.back();
+                          Get.offAll(() => Home());
                         },
                       ),
               ],

@@ -65,35 +65,37 @@ class Inventory extends GetxController {
 
   // get all products
   fetchAllProducts() async {
-    loading(true);
-    productBox.clear();
-    filteredList.clear();
-
-    debugPrint('>> getting all products');
-    try {
-      await sb.supabase.client
-          .from(products)
-          .select()
-          .then((val) {
-            val
-                .map((e) => product_model.Product.fromJson(e))
-                .toList()
-                .forEach(
-                  (e) => productBox.add(e),
-                ); // adding each item to product hive box
-          })
-          .catchError((e) => throw e);
-    } catch (e) {
-      filteredList.clear();
-      debugPrint('>> error getting all products: ${e.toString()}');
-    } finally {
-      debugPrint('>> ${productBox.values.length} products saved to local db');
-      loading(false);
-      // if (Get.find<Account>().userRole.value.customer) {
-      //   filteredList.refresh();
-      // } else {
+    // 1. Instant cache load: if local cache exists, display immediately without blocking startup UI
+    if (productBox.isNotEmpty) {
+      filteredList.assignAll(productBox.values.toList());
       sortList();
-      // }
+      loading(false);
+      debugPrint('>> ${productBox.values.length} products loaded instantly from local cache');
+    } else {
+      loading(true);
+    }
+
+    debugPrint('>> fetching fresh products from network');
+    try {
+      final val = await sb.supabase.client.from(products).select();
+      final newProducts = (val as List)
+          .map((e) => product_model.Product.fromJson(e))
+          .toList();
+
+      // Bulk update Hive box and update list
+      await productBox.clear();
+      await productBox.addAll(newProducts);
+
+      filteredList.assignAll(productBox.values.toList());
+      debugPrint('>> ${productBox.values.length} products saved to local db');
+    } catch (e) {
+      debugPrint('>> error getting all products: ${e.toString()}');
+      if (productBox.isEmpty) {
+        filteredList.clear();
+      }
+    } finally {
+      loading(false);
+      sortList();
     }
   }
 

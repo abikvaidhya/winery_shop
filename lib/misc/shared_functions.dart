@@ -10,17 +10,18 @@ import '../models/product.dart';
 import 'constants.dart';
 
 class SharedFunctions {
-  loginPopUp({required BuildContext context}) {
+  loginPopUp({required BuildContext context, bool dismissible = true}) {
     controller_account.Account account =
-        Get.find<controller_account.Account>(); // account controller\
+        Get.find<controller_account.Account>(); // account controller
 
-    debugPrint('>> login');
+    debugPrint('>> login (dismissible: $dismissible)');
 
     return Get.defaultDialog(
-      title: "",
-      barrierDismissible: true,
+      title: "LOGIN REQUIRED",
+      barrierDismissible: dismissible,
       radius: 20,
-      contentPadding: EdgeInsets.all(20),
+      contentPadding: const EdgeInsets.all(20),
+      onWillPop: () async => dismissible,
       confirm: Obx(
         () => GestureDetector(
           onTap: () => submitLogin(context: context),
@@ -34,8 +35,8 @@ class SharedFunctions {
             ),
             child: Center(
               child: account.processing.value
-                  ? CircularProgressIndicator(color: CupertinoColors.white)
-                  : Text(
+                  ? const CircularProgressIndicator(color: CupertinoColors.white)
+                  : const Text(
                       'Login',
                       style: TextStyle(
                         fontSize: 20,
@@ -47,70 +48,73 @@ class SharedFunctions {
           ),
         ),
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 20,
-          children: [
-            Image.asset(logoNoBg, height: 200),
+      content: PopScope(
+        canPop: dismissible,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 20,
+            children: [
+              Image.asset(logoNoBg, height: 200),
 
-            Container(
-              width: 300,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(width: 1, color: Colors.brown.shade200),
-              ),
-              child: TextField(
-                controller: account.userId.value,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  suffix: IconButton(
-                    onPressed: () => account.userId.value.clear(),
-                    icon: Icon(Icons.clear),
-                  ),
-                  labelText: 'Username',
-                  contentPadding: EdgeInsets.all(15),
-                  border: InputBorder.none,
+              Container(
+                width: 300,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(width: 1, color: Colors.brown.shade200),
                 ),
-              ),
-            ),
-
-            Container(
-              width: 300,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(width: 1, color: Colors.brown.shade200),
-              ),
-              child: Obx(
-                () => TextField(
-                  keyboardType: TextInputType.visiblePassword,
-                  obscureText: account.obscure.value,
-                  controller: account.password.value,
-                  textInputAction: TextInputAction.done,
+                child: TextField(
+                  controller: account.userId.value,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    suffix: IconButton(
-                      onPressed: () => account.password.value.clear(),
-                      icon: Icon(Icons.clear),
+                    suffixIcon: IconButton(
+                      onPressed: () => account.userId.value.clear(),
+                      icon: const Icon(Icons.clear),
                     ),
-                    prefix: GestureDetector(
-                      onTap: () => account.obscure(!account.obscure.value),
-                      child: Icon(
-                        account.obscure.value
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                        size: 16,
-                      ),
-                    ),
-                    labelText: 'Password',
-                    contentPadding: EdgeInsets.all(15),
+                    labelText: 'Username',
+                    contentPadding: const EdgeInsets.all(15),
                     border: InputBorder.none,
                   ),
-                  onSubmitted: (value) => submitLogin(context: context),
                 ),
               ),
-            ),
-          ],
+
+              Container(
+                width: 300,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(width: 1, color: Colors.brown.shade200),
+                ),
+                child: Obx(
+                  () => TextField(
+                    keyboardType: TextInputType.visiblePassword,
+                    obscureText: account.obscure.value,
+                    controller: account.password.value,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      suffixIcon: IconButton(
+                        onPressed: () => account.password.value.clear(),
+                        icon: const Icon(Icons.clear),
+                      ),
+                      prefixIcon: GestureDetector(
+                        onTap: () => account.obscure(!account.obscure.value),
+                        child: Icon(
+                          account.obscure.value
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          size: 16,
+                        ),
+                      ),
+                      labelText: 'Password',
+                      contentPadding: const EdgeInsets.all(15),
+                      border: InputBorder.none,
+                    ),
+                    onSubmitted: (value) => submitLogin(context: context),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -131,19 +135,20 @@ class SharedFunctions {
       title: "EDIT ACCOUNT",
       barrierDismissible: true,
       radius: 20,
-      contentPadding: EdgeInsets.all(20),
+      contentPadding: const EdgeInsets.all(20),
 
       confirm: GestureDetector(
-        onTap: () {
-          account.logout();
-          // setState(() {
+        onTap: () async {
+          if (Get.isDialogOpen ?? false) {
+            Get.back();
+          }
+          await account.logout();
           categories.fetchAllCategories();
-          inventory.initializeInventoryHiveBox();
+          inventory.resetInventory(fetch: false); // Retain Hive data!
           cart.clearCart(home: true);
           account.userId.value.clear();
           account.password.value.clear();
-          // });
-          Get.offAll(() => Home());
+          Get.offAll(() => const Home());
         },
         child: Container(
           width: 120,
@@ -153,7 +158,7 @@ class SharedFunctions {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(width: 1, color: Colors.brown.shade200),
           ),
-          child: Center(
+          child: const Center(
             child: Text(
               'Logout',
               style: TextStyle(
@@ -181,7 +186,7 @@ class SharedFunctions {
               ),
               child: TextField(
                 controller: TextEditingController(
-                  text: account.appUser!.email!,
+                  text: account.appUser?.email ?? '',
                 ),
                 keyboardType: TextInputType.emailAddress,
                 readOnly: true,
@@ -213,21 +218,23 @@ class SharedFunctions {
         .then((e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: const Text('Yay! Login success!')),
+              const SnackBar(content: Text('Yay! Login success!')),
             );
           }
-          // setState(() {
           categories.fetchAllCategories();
-          inventory.initializeInventoryHiveBox();
+          inventory.fetchAllProducts();
           cart.clearCart(home: true);
-          // });
-          Get.back();
-          if (account.isMobile.value) Get.back();
+
+          if (Get.isDialogOpen ?? false) {
+            Get.back();
+          }
         })
         .catchError((e) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
+          if (context.mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Error! ${e.toString()}')));
+          }
         });
   }
 

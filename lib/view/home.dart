@@ -12,12 +12,12 @@ import '../controllers/supabase_storage.dart';
 import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
 import '../models/category.dart';
-import 'customer/customer_home_product_list.dart';
 import '../view/components/mobile_home_drawer.dart';
 import '../view/components/product_search_bar.dart';
 import '../view/components/products_tile.dart';
 import '../view/expense.dart';
 import '../view/profit_loss_report.dart';
+import '../misc/shared_functions.dart';
 import '../view/purchase_order.dart';
 import '../view/sales_order.dart';
 import '../view/saving.dart';
@@ -25,9 +25,14 @@ import 'components/category_chips.dart';
 import 'components/custom_drawer.dart';
 import 'inventory_report.dart';
 
-class Home extends StatelessWidget {
-  Home({super.key});
+class Home extends StatefulWidget {
+  const Home({super.key});
 
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
   // account controller
   final controller_account.Account accountController =
       Get.find<controller_account.Account>();
@@ -58,6 +63,16 @@ class Home extends StatelessWidget {
     controller_cart.Cart(),
     permanent: true,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (accountController.appSession == null) {
+        SharedFunctions().loginPopUp(context: context, dismissible: false);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,10 +154,10 @@ class Home extends StatelessWidget {
                                   HomeState.expenses)
                                 // expenses report
                                 Expanded(child: Expense())
-                              else if (homeController.homeState.value ==
-                                  HomeState.savings)
+                              // else if (homeController.homeState.value ==
+                              //     HomeState.savings)
                                 // savings report
-                                Expanded(child: Saving())
+                                // Expanded(child: Saving())
                               // Spacer()
                               // else if (home.homeState.value ==
                               //     HomeState.creditSalesOrders)
@@ -189,64 +204,59 @@ class Home extends StatelessWidget {
               child: Column(
                 spacing: 20,
                 children: [
-                  (!accountController.userRole.value.customer)
-                      ?
-                        // products
-                        Expanded(
-                          child: Column(
-                            children: [
-                              // search bar
-                              Row(
-                                children: [Expanded(child: ProductSearchBar())],
-                              ),
-                              // category chips
-                              SizedBox(
-                                height: 50,
-                                child: ListView.separated(
-                                  physics: AlwaysScrollableScrollPhysics(),
-                                  scrollDirection: Axis.horizontal,
-                                  shrinkWrap: true,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                        Category i = categoriesController
-                                            .categories
-                                            .where((cat) => cat.show)
-                                            .toList()[index];
-
-                                        return CategoryChips(category: i);
-                                      },
-                                  separatorBuilder:
-                                      (BuildContext context, int index) {
-                                        return SizedBox(width: 10);
-                                      },
-                                  itemCount: categoriesController.categories
+                  // products
+                  Expanded(
+                    child: Column(
+                      children: [
+                        // search bar
+                        Row(
+                          children: [Expanded(child: ProductSearchBar())],
+                        ),
+                        // category chips
+                        SizedBox(
+                          height: 50,
+                          child: ListView.separated(
+                            physics: AlwaysScrollableScrollPhysics(),
+                            scrollDirection: Axis.horizontal,
+                            shrinkWrap: true,
+                            itemBuilder:
+                                (BuildContext context, int index) {
+                                  Category i = categoriesController
+                                      .categories
                                       .where((cat) => cat.show)
-                                      .length,
-                                ),
-                              ),
+                                      .toList()[index];
 
-                              // product list
-                              Expanded(
-                                child: ListView.builder(
-                                  physics: AlwaysScrollableScrollPhysics(),
-                                  itemCount:
-                                      inventoryController.filteredList.length,
-                                  shrinkWrap: true,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                        return ProductsTile(
-                                          product: inventoryController
-                                              .filteredList[index],
-                                        );
-                                      },
-                                ),
-                              ),
-                            ],
+                                  return CategoryChips(category: i);
+                                },
+                            separatorBuilder:
+                                (BuildContext context, int index) {
+                                  return SizedBox(width: 10);
+                                },
+                            itemCount: categoriesController.categories
+                                .where((cat) => cat.show)
+                                .length,
                           ),
-                        )
-                      :
-                        // customer view
-                        Expanded(child: CustomerHomeProductList()),
+                        ),
+
+                        // product list
+                        Expanded(
+                          child: ListView.builder(
+                            physics: AlwaysScrollableScrollPhysics(),
+                            itemCount:
+                                inventoryController.filteredList.length,
+                            shrinkWrap: true,
+                            itemBuilder:
+                                (BuildContext context, int index) {
+                                  return ProductsTile(
+                                    product: inventoryController
+                                        .filteredList[index],
+                                  );
+                                },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

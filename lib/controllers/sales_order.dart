@@ -353,7 +353,6 @@ class SalesOrder extends GetxController {
   Future<bool> createCreditOrder({
     required Cart cart,
     required String custDetail,
-    bool isCustomer = false,
   }) async {
     processing(true);
     try {
@@ -373,11 +372,9 @@ class SalesOrder extends GetxController {
           total: cart.total.value,
           discount: 0.0,
           netTotal: (cart.total.value),
-          remarks: isCustomer
-              ? Remarks.customer.name.toString()
-              : Remarks.credit.name.toString(),
+          remarks: Remarks.credit.name.toString(),
           type: typeController.value.text,
-          userId: isCustomer ? null : sb.supabase.client.auth.currentUser!.id,
+          userId: sb.supabase.client.auth.currentUser!.id,
           createdAt: DateTime.now(),
         );
 
@@ -387,19 +384,9 @@ class SalesOrder extends GetxController {
 
         creditSalesOrders.addAll({'customer_detail': custDetail});
 
-        if (isCustomer) {
-          creditSalesOrders.addAll({
-            'customer_contact': customerContact.value.text,
-          });
-        }
-
-        // post credit sales order or customer order
+        // post credit sales order
         await sb.supabase.client
-            .from(
-              isCustomer
-                  ? constants.customerSalesOrders
-                  : constants.creditSalesOrders,
-            )
+            .from(constants.creditSalesOrders)
             .insert(creditSalesOrders)
             .catchError((e) => throw e);
       }

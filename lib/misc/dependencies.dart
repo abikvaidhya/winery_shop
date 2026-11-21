@@ -13,19 +13,14 @@ final services = GetIt.instance;
 initializeDependencies() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Hive.initFlutter(); // initialize hive for local storage
-
-  Hive.registerAdapter(
-    ProductAdapter(),
-  ); // register hive box adapter for product
-
-  // await Hive.deleteBoxFromDisk(products); // delete box instance, TO BE DONE ONCE CHANGES ARE MADE TO THE BOX
-
-  await Hive.openBox<Product>(products); // initialize box for hive
-
-  await dotenv.load(
-    fileName: ".credentials",
-  ); // get credentials from credentials environmental file
+  // Run Hive initialization and dotenv loading concurrently
+  await Future.wait([
+    Hive.initFlutter().then((_) async {
+      Hive.registerAdapter(ProductAdapter());
+      await Hive.openBox<Product>(products);
+    }),
+    dotenv.load(fileName: "lib/misc/.credentials"),
+  ]);
 
   // supabase initialization
   final sb = await Supabase.initialize(
