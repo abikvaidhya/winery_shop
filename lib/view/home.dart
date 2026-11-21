@@ -12,7 +12,7 @@ import '../controllers/supabase_storage.dart';
 import '../misc/custom_theme_data.dart';
 import '../misc/enums.dart';
 import '../models/category.dart';
-import '../view/components/customer/customer_home_product_list.dart';
+import 'customer/customer_home_product_list.dart';
 import '../view/components/mobile_home_drawer.dart';
 import '../view/components/product_search_bar.dart';
 import '../view/components/products_tile.dart';

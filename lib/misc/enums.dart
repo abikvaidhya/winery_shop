@@ -17,6 +17,7 @@ enum Credits { paid, pending }
 
 enum HomeState {
   home,
+  pos,
   inventoryReport,
   history,
   dealers,

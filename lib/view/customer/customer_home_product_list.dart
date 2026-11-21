@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../controllers/account.dart';
-import '../../../controllers/cart.dart';
-import '../../../controllers/categories.dart';
-import '../../../controllers/home.dart' as controller_home;
-import '../../../controllers/inventory.dart' as controller_inventory;
+import '../../controllers/account.dart';
+import '../../controllers/cart.dart';
+import '../../controllers/categories.dart';
+import '../../controllers/home.dart' as controller_home;
+import '../../controllers/inventory.dart' as controller_inventory;
 import 'customer_home_category_tile.dart';
 
 class CustomerHomeProductList extends StatelessWidget {

@@ -51,23 +51,58 @@ class CustomDrawer extends StatelessWidget {
                   child: Column(
                     spacing: 20,
                     children: [
-                      // POS
+                      // home
                       Column(
                         children: [
                           GestureDetector(
                             onTap: () {
                               homeController.homeState(HomeState.home);
+                              // inventoryController.selectedDealer(null);
+                              // inventoryController.filterList();
+                            },
+                            child: CircleAvatar(
+                              child: Icon(
+                                homeController.homeState.value == HomeState.home
+                                    ? CupertinoIcons.house_fill
+                                    : CupertinoIcons.house,
+                                fontWeight:
+                                    homeController.homeState.value ==
+                                        HomeState.home
+                                    ? FontWeight.w600
+                                    : null,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Home',
+                            style: TextStyle(
+                              fontWeight:
+                                  homeController.homeState.value ==
+                                      HomeState.home
+                                  ? FontWeight.w600
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // POS
+                      Column(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              homeController.homeState(HomeState.pos);
                               inventoryController.selectedDealer(null);
                               inventoryController.filterList();
                             },
                             child: CircleAvatar(
                               child: Icon(
-                                homeController.homeState.value == HomeState.home
+                                homeController.homeState.value == HomeState.pos
                                     ? CupertinoIcons.cart_fill
                                     : CupertinoIcons.cart,
                                 fontWeight:
                                     homeController.homeState.value ==
-                                        HomeState.home
+                                        HomeState.pos
                                     ? FontWeight.w600
                                     : null,
                               ),
@@ -78,7 +113,7 @@ class CustomDrawer extends StatelessWidget {
                             style: TextStyle(
                               fontWeight:
                                   homeController.homeState.value ==
-                                      HomeState.home
+                                      HomeState.pos
                                   ? FontWeight.w600
                                   : null,
                             ),

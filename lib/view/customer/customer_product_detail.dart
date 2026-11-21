@@ -3,11 +3,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../controllers/account.dart';
-import '../../../controllers/supabase_storage.dart';
-import '../../../misc/constants.dart';
-import '../../../misc/custom_theme_data.dart';
-import '../../../models/product.dart';
+import '../../controllers/account.dart';
+import '../../controllers/supabase_storage.dart';
+import '../../misc/constants.dart';
+import '../../misc/custom_theme_data.dart';
+import '../../models/product.dart';
 
 class CustomerProductDetail extends StatelessWidget {
   CustomerProductDetail({super.key, required this.product});

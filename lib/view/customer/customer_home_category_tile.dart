@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
-import '../../../controllers/inventory.dart';
-import '../../../controllers/supabase_storage.dart';
-import '../../../misc/constants.dart';
-import '../../../misc/custom_theme_data.dart';
-import '../../../models/category.dart';
-import '../../../models/product.dart';
-import '../../product_list.dart';
+import '../../controllers/inventory.dart';
+import '../../controllers/supabase_storage.dart';
+import '../../misc/constants.dart';
+import '../../misc/custom_theme_data.dart';
+import '../../models/category.dart';
+import '../../models/product.dart';
+import '../product_list.dart';
 import 'customer_product_detail.dart';
 
 class CustomerHomeCategoryTile extends StatelessWidget {

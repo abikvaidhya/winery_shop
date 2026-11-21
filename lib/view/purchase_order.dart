@@ -12,8 +12,8 @@ import '../controllers/purchase_order.dart' as controller_purchase_order;
 import '../controllers/dealer.dart' as controller_dealer;
 import '../view/home.dart';
 
-class PurchaseOrder extends StatelessWidget {
-   PurchaseOrder({
+class PurchaseOrder extends StatefulWidget {
+   const PurchaseOrder({
     super.key,
     this.purchaseOrder,
     this.isLamachour = false,
@@ -25,6 +25,11 @@ class PurchaseOrder extends StatelessWidget {
       isReturn;
   final model_purchase_order.PurchaseOrder? purchaseOrder;
 
+  @override
+  State<PurchaseOrder> createState() => _PurchaseOrderState();
+}
+
+class _PurchaseOrderState extends State<PurchaseOrder> {
   final _formKey = GlobalKey<FormState>();
 
   final controller_purchase_order.PurchaseOrder purchaseOrderController = Get.put(
@@ -52,40 +57,40 @@ class PurchaseOrder extends StatelessWidget {
   Widget build(BuildContext context) {
 
 
-    if (purchaseOrder == null || isReturn) {
+    if (widget.purchaseOrder == null || widget.isReturn) {
       initialize();
     }
     else {
-      debugPrint('>> bill number: ${purchaseOrder!.billNumber}');
+      debugPrint('>> bill number: ${widget.purchaseOrder!.billNumber}');
       purchaseOrderController.purchaseOrder.value.billNumber =
-      (purchaseOrder!.billNumber);
+      (widget.purchaseOrder!.billNumber);
       purchaseOrderController.bill.value.text =
           purchaseOrderController.purchaseOrder.value.billNumber;
 
-      purchaseOrderController.purchaseOrder.value.dealer = (purchaseOrder!.dealer);
+      purchaseOrderController.purchaseOrder.value.dealer = (widget.purchaseOrder!.dealer);
 
-      purchaseOrderController.purchaseOrder.value.cheque = (purchaseOrder!.cheque);
+      purchaseOrderController.purchaseOrder.value.cheque = (widget.purchaseOrder!.cheque);
       purchaseOrderController.cheque.value.text =
           purchaseOrderController.purchaseOrder.value.cheque;
-      purchaseOrderController.purchaseOrder.value.chequed = purchaseOrder!.chequed;
-      purchaseOrderController.purchaseOrder.value.paid = purchaseOrder!.paid;
+      purchaseOrderController.purchaseOrder.value.chequed = widget.purchaseOrder!.chequed;
+      purchaseOrderController.purchaseOrder.value.paid = widget.purchaseOrder!.paid;
 
-      purchaseOrderController.purchaseOrder.value.items = (purchaseOrder!.items);
+      purchaseOrderController.purchaseOrder.value.items = (widget.purchaseOrder!.items);
 
       purchaseOrderController.purchaseOrder.value.netTotal =
-      (purchaseOrder!.netTotal);
+      (widget.purchaseOrder!.netTotal);
       purchaseOrderController.netTotal.value.text = purchaseOrderController
           .purchaseOrder
           .value
           .netTotal
           .toStringAsFixed(2);
 
-      purchaseOrderController.purchaseOrder.value.vat = (purchaseOrder!.vat);
+      purchaseOrderController.purchaseOrder.value.vat = (widget.purchaseOrder!.vat);
       purchaseOrderController.vatAmount.value.text = purchaseOrderController.purchaseOrder.value.vat
           .toStringAsFixed(2);
 
       purchaseOrderController.purchaseOrder.value.grossTotal =
-      (purchaseOrder!.grossTotal);
+      (widget.purchaseOrder!.grossTotal);
       purchaseOrderController.grossTotal.value.text = purchaseOrderController
           .purchaseOrder
           .value
@@ -93,7 +98,7 @@ class PurchaseOrder extends StatelessWidget {
           .toStringAsFixed(2);
 
       purchaseOrderController.purchaseOrder.value.discount =
-      (purchaseOrder!.discount);
+      (widget.purchaseOrder!.discount);
       purchaseOrderController.totalDiscount.value.text = purchaseOrderController
           .purchaseOrder
           .value
@@ -101,7 +106,7 @@ class PurchaseOrder extends StatelessWidget {
           .toStringAsFixed(2);
 
       purchaseOrderController.purchaseOrder.value.discountAmount =
-      (purchaseOrder!.discountAmount);
+      (widget.purchaseOrder!.discountAmount);
       purchaseOrderController.totalDiscountAmount.value.text = purchaseOrderController
           .purchaseOrder
           .value
@@ -109,7 +114,7 @@ class PurchaseOrder extends StatelessWidget {
           .toStringAsFixed(2);
     }
 
-    return (purchaseOrder == null)
+    return (widget.purchaseOrder == null)
         ? poUI(context)
         : Scaffold(backgroundColor: Colors.brown.shade100, body: poUI(context));
   }
@@ -124,7 +129,7 @@ class PurchaseOrder extends StatelessWidget {
               () => Row(
                 children: [
                   // header
-                  if (!isLamachour)
+                  if (!widget.isLamachour)
                     Expanded(
                       flex: 2,
                       child: Card(
@@ -144,7 +149,7 @@ class PurchaseOrder extends StatelessWidget {
                                 spacing: 10,
                                 children: [
                                   if (accountController.isMobile.value ||
-                                      purchaseOrder != null)
+                                      widget.purchaseOrder != null)
                                     IconButton(
                                       onPressed: Get.back,
                                       icon: Icon(CupertinoIcons.back),
@@ -175,12 +180,12 @@ class PurchaseOrder extends StatelessWidget {
                                     ),
                                   Expanded(
                                     child: Container(
-                                      padding: purchaseOrder == null
+                                      padding: widget.purchaseOrder == null
                                           ? null
                                           : EdgeInsets.symmetric(
                                               horizontal: 10,
                                             ),
-                                      decoration: purchaseOrder == null
+                                      decoration: widget.purchaseOrder == null
                                           ? BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(20),
@@ -193,7 +198,7 @@ class PurchaseOrder extends StatelessWidget {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          (purchaseOrder == null)
+                                          (widget.purchaseOrder == null)
                                               ? DropdownButtonHideUnderline(
                                                   child: Obx(
                                                     () => DropdownButton(
@@ -385,7 +390,7 @@ class PurchaseOrder extends StatelessWidget {
                                                                 ),
                                                               ],
                                                             ),
-                                                    if (purchaseOrder!
+                                                    if (widget.purchaseOrder!
                                                         .paid)
                                                       Row(
                                                         spacing: 10,
@@ -500,7 +505,7 @@ class PurchaseOrder extends StatelessWidget {
                                 Expanded(
                                   child: Obx(
                                     () => ListView.separated(
-                                      itemCount: purchaseOrder == null
+                                      itemCount: widget.purchaseOrder == null
                                           ? inventoryController.filteredList.length
                                           : purchaseOrderController
                                                 .purchaseOrder
@@ -510,7 +515,7 @@ class PurchaseOrder extends StatelessWidget {
                                       shrinkWrap: true,
                                       physics: AlwaysScrollableScrollPhysics(),
                                       itemBuilder: (BuildContext context, int index) {
-                                        if (purchaseOrder == null) {
+                                        if (widget.purchaseOrder == null) {
                                           int idx = purchaseOrderController
                                               .purchaseOrder
                                               .value
@@ -1041,7 +1046,7 @@ class PurchaseOrder extends StatelessWidget {
                             spacing: 10,
                             children: [
                               // bill details
-                              if (!isReturn && !isLamachour)
+                              if (!widget.isReturn && !widget.isLamachour)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -1057,7 +1062,7 @@ class PurchaseOrder extends StatelessWidget {
                                           controller: purchaseOrderController.bill.value,
                                           textInputAction: TextInputAction.next,
                                           readOnly:
-                                              purchaseOrder != null,
+                                              widget.purchaseOrder != null,
                                           decoration: InputDecoration(
                                             labelText: 'Bill No',
                                             hintText: 'SH-0356',
@@ -1138,7 +1143,7 @@ class PurchaseOrder extends StatelessWidget {
                                 ),
                               ),
 
-                              if (!isReturn)
+                              if (!widget.isReturn)
                                 Column(
                                   spacing: 10,
                                   children: [
@@ -1165,10 +1170,10 @@ class PurchaseOrder extends StatelessWidget {
                                                 textInputAction:
                                                     TextInputAction.next,
                                                 readOnly:
-                                                    purchaseOrder !=
+                                                    widget.purchaseOrder !=
                                                     null,
                                                 onFieldSubmitted: (v) {
-                                                  if (purchaseOrder ==
+                                                  if (widget.purchaseOrder ==
                                                       null) {
                                                     purchaseOrderController
                                                             .totalDiscountAmount
@@ -1226,10 +1231,10 @@ class PurchaseOrder extends StatelessWidget {
                                                 textInputAction:
                                                     TextInputAction.next,
                                                 readOnly:
-                                                    purchaseOrder !=
+                                                    widget.purchaseOrder !=
                                                     null,
                                                 onFieldSubmitted: (v) {
-                                                  if (purchaseOrder ==
+                                                  if (widget.purchaseOrder ==
                                                       null) {
                                                     purchaseOrderController
                                                             .totalDiscount
@@ -1284,7 +1289,7 @@ class PurchaseOrder extends StatelessWidget {
                                             controller:
                                                 purchaseOrderController.vatAmount.value,
                                             readOnly:
-                                                purchaseOrder != null,
+                                                widget.purchaseOrder != null,
                                             textInputAction:
                                                 TextInputAction.next,
                                             onFieldSubmitted: (v) =>
@@ -1318,7 +1323,7 @@ class PurchaseOrder extends StatelessWidget {
                                           controller:
                                               purchaseOrderController.roundOff.value,
                                           readOnly:
-                                              purchaseOrder != null,
+                                              widget.purchaseOrder != null,
                                           textInputAction: TextInputAction.next,
                                           onFieldSubmitted: (v) => purchaseOrderController
                                               .calculateSummary(wo: isWO),
@@ -1346,7 +1351,7 @@ class PurchaseOrder extends StatelessWidget {
                                 child: Obx(
                                   () => TextFormField(
                                     onTap: () {
-                                      if (purchaseOrder == null) {
+                                      if (widget.purchaseOrder == null) {
                                         purchaseOrderController.calculateSummary(
                                           wo: isWO,
                                         );
@@ -1370,7 +1375,7 @@ class PurchaseOrder extends StatelessWidget {
                               ),
 
                               // action buttons
-                              (purchaseOrder == null)
+                              (widget.purchaseOrder == null)
                                   ? Padding(
                                       padding: const EdgeInsets.only(
                                         bottom: 10.0,
@@ -1416,8 +1421,8 @@ class PurchaseOrder extends StatelessWidget {
                                                                       .value!
                                                                       .type ==
                                                                   'snacks',
-                                                              isLamachour: isLamachour,
-                                                              isReturn: isReturn,
+                                                              isLamachour: widget.isLamachour,
+                                                              isReturn: widget.isReturn,
                                                             )
                                                             .then((e) {
                                                               ScaffoldMessenger.of(
@@ -1425,9 +1430,9 @@ class PurchaseOrder extends StatelessWidget {
                                                               ).showSnackBar(
                                                                 SnackBar(
                                                                   content: Text(
-                                                                    (isLamachour)
+                                                                    (widget.isLamachour)
                                                                         ? 'Products added for Lamachour.'
-                                                                        : (isReturn)
+                                                                        : (widget.isReturn)
                                                                         ? "Return bill created."
                                                                         : 'Order summary posted!',
                                                                   ),
