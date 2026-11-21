@@ -1,12 +1,12 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest.dart' as tz;
-import '../models/product.dart';
+
 import '../misc/constants.dart';
+import '../models/product.dart';
 
 final services = GetIt.instance;
 
@@ -23,13 +23,14 @@ initializeDependencies() async {
 
   await Hive.openBox<Product>(products); // initialize box for hive
 
-  final configString = await rootBundle.loadString('lib/misc/supabase_config.json');
-  final config = jsonDecode(configString);
+  await dotenv.load(
+    fileName: ".credentials",
+  ); // get credentials from credentials environmental file
 
   // supabase initialization
   final sb = await Supabase.initialize(
-    url: config['supabase_url'],
-    anonKey: config['supabase_annon_key'],
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
 
   tz.initializeTimeZones(); // timezone adjustment initialization

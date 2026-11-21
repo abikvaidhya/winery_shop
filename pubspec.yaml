@@ -28,7 +28,7 @@ dependencies:
   responsive_builder:
   syncfusion_flutter_charts:
   graphic:
-#  universal_platform:
+  flutter_dotenv:
   package_info_plus:
   timezone:
   hive_flutter:
