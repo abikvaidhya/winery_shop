@@ -10,6 +10,8 @@ import '../models/product.dart';
 
 final services = GetIt.instance;
 
+String supabaseUrl = '', supabaseKey = '';
+
 initializeDependencies() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -19,14 +21,19 @@ initializeDependencies() async {
       Hive.registerAdapter(ProductAdapter());
       await Hive.openBox<Product>(products);
     }),
-    dotenv.load(fileName: "lib/misc/.credentials"),
+
+    dotenv.load(fileName: "lib/misc/.credentials").catchError((e) {
+      // on error, default to environmental variable
+      supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+      supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+    }),
   ]);
 
+  supabaseUrl = dotenv.env['SUPABASE_URL'] ?? supabaseUrl;
+  supabaseKey = dotenv.env['SUPABASE_ANON_KEY'] ?? supabaseKey;
+
   // supabase initialization
-  final sb = await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
-  );
+  final sb = await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
 
   tz.initializeTimeZones(); // timezone adjustment initialization
 
