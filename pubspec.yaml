@@ -54,7 +54,7 @@ flutter:
 
   assets:
     - assets/images/
-    - lib/misc/.credentials
+#    - lib/misc/.credentials # comment on commit
   #   - images/a_dot_ham.jpeg
 
 flutter_icons:
