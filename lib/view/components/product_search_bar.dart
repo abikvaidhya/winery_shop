@@ -6,9 +6,14 @@ import 'package:winery_shop/view/components/barcode_scanner_page.dart';
 import '../../controllers/account.dart';
 import '../../controllers/inventory.dart';
 
-class ProductSearchBar extends StatelessWidget {
-  ProductSearchBar({super.key});
+class ProductSearchBar extends StatefulWidget {
+  const ProductSearchBar({super.key});
 
+  @override
+  State<ProductSearchBar> createState() => _ProductSearchBarState();
+}
+
+class _ProductSearchBarState extends State<ProductSearchBar> {
   // search key
   final searchKey = GlobalKey<FormState>();
 

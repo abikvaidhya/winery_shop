@@ -2,12 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:winery_shop/models/dealer.dart';
-import '../models/category.dart';
+
 import '../misc/constants.dart';
 import '../misc/dependencies.dart';
 import '../misc/enums.dart';
-import '../models/product.dart';
+import '../models/category.dart';
 import '../models/product.dart' as product_model;
+import '../models/product.dart';
 
 class Inventory extends GetxController {
   SB sb = SB.instance; // supabase instance
@@ -70,7 +71,9 @@ class Inventory extends GetxController {
       filteredList.assignAll(productBox.values.toList());
       sortList();
       loading(false);
-      debugPrint('>> ${productBox.values.length} products loaded instantly from local cache');
+      debugPrint(
+        '>> ${productBox.values.length} products loaded instantly from local cache',
+      );
     } else {
       loading(true);
     }
@@ -233,9 +236,8 @@ class Inventory extends GetxController {
   }
 
   // reset local filtered list
-  resetInventory({bool fetch = false}) async {
+  void resetInventory({bool fetch = false}) async {
     searchController.value.clear(); // reset search controller
-
     if (fetch) {
       await fetchAllProducts(); // get all products
       filteredList(productBox.values.toList());
@@ -272,8 +274,8 @@ class Inventory extends GetxController {
       await sb.supabase.client
           .from(products)
           .update({
-        'name': product.name.toString(),
-        'barcode': product.barcode.toString(),
+            'name': product.name.toString(),
+            'barcode': product.barcode.toString(),
             'retail': product.retailPrice.toString(),
             'mrp': product.mrp.toString(),
             'type': product.category.toString(),
